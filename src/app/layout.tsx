@@ -29,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem('churchfriendlies.theme');document.documentElement.dataset.theme=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch(e){}` }} />
       </head>
       <body className="min-h-full font-sans">
-        <main className="mx-auto flex min-h-dvh w-full flex-col px-4 pb-8 pt-4 md:px-8 md:pt-8">
+        <main className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col px-4 pb-8 pt-4 md:px-8 md:pt-8">
           {children}
           <Preferences />
         </main>

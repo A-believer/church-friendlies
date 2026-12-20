@@ -21,7 +21,7 @@ import { QUESTIONS_PER_GAME } from "@/lib/questions";
 
 type Phase = "setup" | "searching" | "vs" | "playing" | "waiting" | "done";
 
-const PER_QUESTION_MAX_MS = 28_000;
+const PER_QUESTION_MAX_MS = 13_000;
 
 export default function BattlePage() {
   const { profile, loaded } = useProfile();
@@ -235,7 +235,7 @@ export default function BattlePage() {
         seed={match.seed}
         onAnswer={onAnswer}
         onFinish={onFinish}
-        topSlot={<OpponentStrip denom={oppInfo?.denomAbbr ?? "Opponent"} progress={opp} />}
+        topSlot={(score) => <BattleScoreboard yourScore={score} opponent={oppInfo?.denomAbbr ?? "Opponent"} progress={opp} />}
       />
     );
   }
@@ -247,7 +247,7 @@ export default function BattlePage() {
         <span className="text-6xl">⏳</span>
         <h2 className="text-xl font-black text-slate-800">You scored {myScore}!</h2>
         <p className="text-slate-500">Waiting for your opponent ({oppInfo?.denomAbbr}) to finish…</p>
-        <div className="w-full"><OpponentStrip denom={oppInfo?.denomAbbr ?? "Opponent"} progress={opp} /></div>
+        <div className="w-full"><BattleScoreboard yourScore={myScore} opponent={oppInfo?.denomAbbr ?? "Opponent"} progress={opp} /></div>
       </div>
     );
   }
@@ -355,17 +355,26 @@ function PlayerBadge({ label, denom, loc, cls }: { label: string; denom: string;
   );
 }
 
-function OpponentStrip({ denom, progress }: { denom: string; progress: PlayerProgress | null }) {
+function BattleScoreboard({ yourScore, opponent, progress }: { yourScore: number; opponent: string; progress: PlayerProgress | null }) {
   const answered = progress?.index ?? 0;
   return (
-    <div className="flex items-center gap-3 rounded-2xl bg-amber-100 px-4 py-2 text-sm">
-      <span className="font-bold text-amber-900">🆚 {denom}</span>
-      <div className="flex flex-1 gap-1">
+    <section aria-label="Live battle scores" aria-live="polite" className="rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-200">
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-center">
+        <div className="rounded-xl bg-indigo-600 px-2 py-2 text-white">
+          <p className="text-xs font-bold">You</p>
+          <p className="text-3xl font-black tabular-nums">{yourScore}</p>
+        </div>
+        <span className="text-sm font-black text-slate-500">VS</span>
+        <div className="rounded-xl bg-amber-100 px-2 py-2 text-amber-900">
+          <p className="truncate text-xs font-bold">{opponent}</p>
+          <p className="text-3xl font-black tabular-nums">{progress?.score ?? 0}</p>
+        </div>
+      </div>
+      <div className="mt-2 flex gap-1" aria-label={`Opponent answered ${answered} of ${QUESTIONS_PER_GAME} questions`}>
         {Array.from({ length: QUESTIONS_PER_GAME }).map((_, i) => (
-          <span key={i} className={`h-2 flex-1 rounded-full ${i < answered ? "bg-amber-500" : "bg-amber-200"}`} />
+          <span key={i} className={`h-1.5 flex-1 rounded-full ${i < answered ? "bg-amber-500" : "bg-slate-200"}`} />
         ))}
       </div>
-      <span className="font-black tabular-nums text-amber-900">{progress?.score ?? 0}</span>
-    </div>
+    </section>
   );
 }

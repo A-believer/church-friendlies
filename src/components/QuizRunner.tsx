@@ -21,7 +21,7 @@ interface Props {
   seed: string;
   onAnswer?: (index: number, result: AnswerResult, totalScore: number, results: AnswerResult[]) => void;
   onFinish: (results: AnswerResult[], totalScore: number) => void;
-  topSlot?: React.ReactNode;
+  topSlot?: (score: number) => React.ReactNode;
 }
 
 const REVEAL_MS = 2200;
@@ -103,13 +103,13 @@ export default function QuizRunner({ questionIds, seed, onAnswer, onFinish, topS
 
   return (
     <div className="flex flex-col gap-4">
-      {topSlot}
+      {topSlot?.(score)}
 
       <div className="flex items-center justify-between text-sm font-semibold text-slate-500">
         <span>
           Question {index + 1}/{questionIds.length}
         </span>
-        <span className="rounded-full bg-amber-100 px-3 py-1 text-amber-700">⭐ {score} pts</span>
+        {!topSlot && <span className="rounded-full bg-amber-100 px-3 py-1 text-amber-700">⭐ {score} pts</span>}
       </div>
 
       {/* timer */}

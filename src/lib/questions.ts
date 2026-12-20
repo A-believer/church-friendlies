@@ -101,11 +101,11 @@ export const QUESTIONS_BY_ID: Record<string, Question> = Object.fromEntries(
   QUESTIONS.map((q) => [q.id, q])
 );
 
-/** Seconds allowed per question, by difficulty. */
+/** Seconds allowed per question. */
 export const TIME_LIMIT: Record<Difficulty, number> = {
-  easy: 15,
-  medium: 20,
-  hard: 25,
+  easy: 10,
+  medium: 10,
+  hard: 10,
 };
 
 export const QUESTIONS_PER_GAME = 5;
