@@ -21,7 +21,7 @@ import { QUESTIONS_PER_GAME } from "@/lib/questions";
 
 type Phase = "setup" | "searching" | "vs" | "playing" | "waiting" | "done";
 
-const PER_QUESTION_MAX_MS = 13_000;
+const PER_QUESTION_MAX_MS = 10_000;
 
 export default function BattlePage() {
   const { profile, loaded } = useProfile();

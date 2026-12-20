@@ -103,9 +103,9 @@ export const QUESTIONS_BY_ID: Record<string, Question> = Object.fromEntries(
 
 /** Seconds allowed per question. */
 export const TIME_LIMIT: Record<Difficulty, number> = {
-  easy: 10,
-  medium: 10,
-  hard: 10,
+  easy: 7,
+  medium: 7,
+  hard: 7,
 };
 
 export const QUESTIONS_PER_GAME = 5;

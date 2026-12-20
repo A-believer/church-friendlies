@@ -124,7 +124,7 @@ export default function SoloPage() {
           <p className="mt-2 text-slate-500">
             {QUESTIONS_PER_GAME} questions · from Novice to Expert
             <br />
-            10 seconds each. Every correct answer earns 1 point.
+            7 seconds each. Every correct answer earns 1 point.
           </p>
         </div>
         <button
