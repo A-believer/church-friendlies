@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   customDenomination,
   resolveDenomination,
@@ -22,16 +22,14 @@ export default function ProfileSetup({ initial, onSave, onCancel }: Props) {
     initial ? { key: initial.denomKey, name: initial.denomName, abbr: initial.denomAbbr, aliases: [] } : null
   );
   const [open, setOpen] = useState(false);
-  const [country, setCountry] = useState(initial?.country ?? "");
-  const [locating, setLocating] = useState(false);
-  const [locationError, setLocationError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const lookup = useRef<Promise<string> | null>(null);
 
-  async function locate() {
-    setLocating(true);
-    setLocationError("");
-    try { setCountry(await detectCountry()); }
-    catch (error) { setLocationError(error instanceof Error ? error.message : "Location lookup failed."); }
-    finally { setLocating(false); }
+  function startLookup() {
+    if (!lookup.current) {
+      lookup.current = detectCountry().catch(() => "Unknown");
+    }
+    return lookup.current;
   }
 
   const suggestions = searchDenominations(text, 6);
@@ -42,21 +40,28 @@ export default function ProfileSetup({ initial, onSave, onCancel }: Props) {
     setSelected(d);
     setText(d.name);
     setOpen(false);
+    if (!initial?.country || initial.country === "Unknown") void startLookup();
   };
 
-  const save = () => {
+  const save = async () => {
     const d = selected ?? resolveDenomination(typed) ?? (typed.length >= 2 ? customDenomination(typed) : null);
     if (!d) return;
+    setSaving(true);
+    let country = initial?.country || "Unknown";
+    if (country === "Unknown") {
+      country = await startLookup();
+    }
     onSave({ denomKey: d.key, denomName: d.name, denomAbbr: d.abbr, country });
+    setSaving(false);
   };
 
-  const canSave = (selected || typed.length >= 2) && country;
+  const canSave = Boolean(selected || typed.length >= 2) && !saving;
 
   return (
     <div className="animate-fade-in rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
       <h2 className="text-xl font-extrabold text-slate-800">Which church do you play for? ⛪</h2>
       <p className="mt-1 text-sm text-slate-500">
-        No names needed. Your points go to your church on the leaderboard.
+        No names needed. With your permission, BigDataCloud will use your location to find your country. You can decline and still play.
       </p>
 
       <label className="mt-5 block text-sm font-bold text-slate-700">Denomination / Church</label>
@@ -111,19 +116,10 @@ export default function ProfileSetup({ initial, onSave, onCancel }: Props) {
         )}
       </div>
 
-      <div className="mt-4">
-        <h3 className="text-sm font-bold text-slate-700">Your country</h3>
-        <p className="mt-1 text-xs text-slate-500">
-          Allow location access to detect your country. BigDataCloud receives your device coordinates and IP for the lookup.
-          Church Friendlies saves only the country.
-        </p>
-        {country && <p className="mt-2 font-bold text-slate-700">📍 {country}</p>}
-        <button type="button" disabled={locating} onClick={() => void locate()}
-          className="mt-2 rounded-xl bg-indigo-50 px-4 py-2 font-bold text-indigo-600 disabled:opacity-50">
-          {locating ? "Detecting country…" : country ? "Update location" : "Allow location access"}
-        </button>
-        {locationError && <p role="alert" className="mt-2 text-sm text-rose-500">{locationError}</p>}
-      </div>
+      <button type="button" onClick={() => pick({ key: "unaffiliated", name: "No Church Affiliation", abbr: "Unaffiliated", aliases: [] })}
+        className="mt-3 rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold text-slate-700">
+        I’m not part of a church
+      </button>
 
       <div className="mt-6 flex gap-3">
         {onCancel && (
@@ -133,10 +129,10 @@ export default function ProfileSetup({ initial, onSave, onCancel }: Props) {
         )}
         <button
           disabled={!canSave}
-          onClick={save}
+          onClick={() => void save()}
           className="h-12 flex-[2] rounded-2xl bg-indigo-600 font-extrabold text-white shadow-md shadow-indigo-200 disabled:opacity-40 active:scale-[0.98]"
         >
-          Save & continue
+          {saving ? "Continuing…" : "Save & continue"}
         </button>
       </div>
     </div>

@@ -7,6 +7,7 @@ export interface Denomination {
 
 /** Nigerian churches & denominations are listed first (prioritised), then global ones. */
 export const DENOMINATIONS: Denomination[] = [
+  { key: "unaffiliated", name: "No Church Affiliation", abbr: "Unaffiliated", aliases: ["none", "no church", "not part of a church", "unaffiliated"] },
   { key: "rccg", name: "Redeemed Christian Church of God", abbr: "RCCG", aliases: ["redeemed"] },
   { key: "lfcww", name: "Living Faith Church Worldwide", abbr: "Winners", aliases: ["winners chapel", "lfc", "lfcww", "living faith"] },
   { key: "dclm", name: "Deeper Christian Life Ministry", abbr: "Deeper Life", aliases: ["dclm", "deeper life bible church", "dlbc"] },

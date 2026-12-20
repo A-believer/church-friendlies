@@ -58,7 +58,7 @@ export default function Home() {
             </button>
           </div>
 
-          <div className="grid gap-3">
+          <div className="grid gap-4 md:grid-cols-2">
             <ModeCard
               href="/solo"
               emoji="🙏"
@@ -75,12 +75,6 @@ export default function Home() {
             />
           </div>
 
-          <div className="mt-auto rounded-2xl bg-white/70 p-4 text-xs text-slate-500 ring-1 ring-slate-100">
-            <p className="font-bold text-slate-600">How scoring works</p>
-            <p className="mt-1">
-              Every correct answer earns 1 point for your church. Your church’s position appears after each game.
-            </p>
-          </div>
         </>
       )}
     </div>

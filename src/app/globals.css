@@ -46,9 +46,48 @@ body {
 :root[data-theme="dark"] .text-slate-500,
 :root[data-theme="dark"] .text-slate-400 { color: #a8b7ca; }
 :root[data-theme="dark"] .text-indigo-600 { color: #a5b4fc; }
-:root[data-theme="dark"] .text-amber-800,
-:root[data-theme="dark"] .text-amber-900 { color: #fde68a; }
+:root[data-theme="dark"] .bg-amber-50.text-amber-800,
+:root[data-theme="dark"] .bg-amber-50 .text-amber-900 { color: #fde68a; }
 :root[data-theme="dark"] .text-rose-700 { color: #fda4af; }
 :root[data-theme="dark"] .ring-slate-100,
 :root[data-theme="dark"] .ring-slate-200 { --tw-ring-color: #475569; }
 :root[data-theme="dark"] .border-slate-200 { border-color: #475569; }
+
+:root:not([data-theme="dark"]) .text-slate-400,
+:root:not([data-theme="dark"]) .text-slate-500 { color: #475569; }
+:root[data-theme="dark"] .text-emerald-600,
+:root[data-theme="dark"] .text-amber-600,
+:root[data-theme="dark"] .text-rose-500 { color: #fcd34d; }
+:root[data-theme="dark"] .text-emerald-600 { color: #6ee7b7; }
+:root[data-theme="dark"] .text-rose-500 { color: #fda4af; }
+:root[data-theme="dark"] .text-amber-700 { color: #92400e; }
+:root[data-theme="dark"] .text-emerald-700 { color: #065f46; }
+:root[data-theme="dark"] .text-sky-700 { color: #075985; }
+:root[data-theme="dark"] .text-fuchsia-700 { color: #86198f; }
+
+.search-arena {
+  background: linear-gradient(145deg, #eef2ff, #fef3c7);
+  border: 1px solid #c7d2fe;
+}
+:root[data-theme="dark"] .search-arena {
+  background: linear-gradient(145deg, #282450, #302b38);
+  border-color: #514b79;
+}
+.search-orbit { position: relative; width: 144px; height: 144px; border: 2px dashed #818cf8; border-radius: 50%; }
+.search-globe {
+  position: absolute; inset: 22px; display: grid; place-items: center;
+  border-radius: 50%; background: #4338ca; font-size: 3rem;
+}
+.search-satellite { position: absolute; inset: 0; text-align: center; color: #b45309; font-size: 1.3rem; animation: orbit 5s linear infinite; }
+.satellite-two { animation-delay: -1.7s; color: #6366f1; }
+.satellite-three { animation-delay: -3.4s; }
+@keyframes orbit {
+  from { transform: rotate(0deg) translateY(-8px) rotate(0deg); }
+  to { transform: rotate(360deg) translateY(-8px) rotate(-360deg); }
+}
+:root[data-theme="dark"] .search-satellite { color: #fcd34d; }
+dialog::backdrop { background: rgb(15 23 42 / 65%); }
+:focus-visible { outline: 3px solid #6366f1; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+}

@@ -17,7 +17,7 @@ export async function GET(request: Request) {
 export async function PATCH(request: Request) {
   if (!sameOrigin(request) || !(await isAdmin())) return NextResponse.json({ error: "Forbidden." }, { status: 403, headers });
   const body = await request.json().catch(() => null);
-  if (!body || typeof body.id !== "string" || !COUNTRIES.includes(body.country) ||
+  if (!body || typeof body.id !== "string" || !(body.country === "Unknown" || COUNTRIES.includes(body.country)) ||
     !Number.isInteger(body.points) || body.points < 0 || body.points > 1050 ||
     typeof body.won !== "boolean" || typeof body.voided !== "boolean") {
     return NextResponse.json({ error: "Invalid activity changes." }, { status: 400, headers });

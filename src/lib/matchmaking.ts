@@ -50,7 +50,6 @@ const RETRY_MS = 2_500;
  */
 export async function joinQueue(
   profile: Profile,
-  sameDenomOnly: boolean,
   onMatched: (matchId: string, uid: string) => void,
   onError: (e: Error) => void
 ): Promise<() => void> {
@@ -76,7 +75,7 @@ export async function joinQueue(
   await setDoc(myRef, {
     uid,
     ...info,
-    sameDenomOnly,
+    sameDenomOnly: false,
     status: "waiting",
     matchId: null,
     heartbeat: serverTimestamp(),
@@ -116,7 +115,7 @@ export async function joinQueue(
         .map((d) => d.data())
         .filter((d) => d.uid !== uid)
         .filter((d) => d.heartbeat instanceof Timestamp && now - d.heartbeat.toMillis() < STALE_MS)
-        .filter((d) => (sameDenomOnly || d.sameDenomOnly ? d.denomKey === profile.denomKey : true))
+        .filter((d) => d.denomKey !== profile.denomKey && !d.sameDenomOnly)
         .sort((a, b) => a.heartbeat.toMillis() - b.heartbeat.toMillis());
 
       for (const c of candidates) {
@@ -127,6 +126,7 @@ export async function joinQueue(
           const [mine, theirs] = await Promise.all([tx.get(myRef), tx.get(theirRef)]);
           if (mine.data()?.status !== "waiting" || theirs.data()?.status !== "waiting") return false;
           const t = theirs.data()!;
+          if (t.denomKey === profile.denomKey || t.sameDenomOnly) return false;
           const match: MatchDoc & { createdAt: unknown; expireAt: Timestamp } = {
             players: [uid, t.uid],
             info: {

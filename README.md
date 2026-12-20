@@ -38,7 +38,9 @@ The password session lasts eight hours. Login throttling is local to each server
 
 ## Data and privacy
 
-Players enter a church or denomination and grant browser location permission to detect their country. The browser sends current coordinates directly to [BigDataCloud](https://www.bigdatacloud.com/docs/article/why-is-reverse-geocoding-api-free), which also sees the requesting IP. Church Friendlies stores only the country and church details. Location access requires HTTPS or localhost. If permission is denied, players can enable it in browser settings and retry. Firebase Anonymous Auth supplies a random ID for matchmaking and activity records.
+Selecting a church or denomination triggers an optional browser location request. When permission is granted, the browser sends current coordinates directly to [BigDataCloud](https://www.bigdatacloud.com/docs/article/why-is-reverse-geocoding-api-free), which also sees the requesting IP. Church Friendlies stores only the country and church details. If permission is denied or lookup fails, the player can continue with an unknown country. Location access requires HTTPS or localhost. Firebase Anonymous Auth supplies a random ID for matchmaking and activity records.
+
+Battles pair players from different denominations. Players without a church can choose No Church Affiliation and receive a Google Maps discovery invitation after their first completed game on that browser.
 
 New completed games are stored in `activities` and update `denominations` in one transaction. Existing leaderboard totals are retained. Games played before activity logging was added cannot be individually edited here. Older matchmaking or leaderboard documents may still contain previously collected location information and require separate cleanup if desired.
 

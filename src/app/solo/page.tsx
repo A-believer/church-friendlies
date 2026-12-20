@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import QuizRunner, { type AnswerResult } from "@/components/QuizRunner";
-import AnswerReview, { SaveStatus } from "@/components/AnswerReview";
+import { SaveStatus } from "@/components/AnswerReview";
+import ResultExtras from "@/components/ResultExtras";
 import TopBar from "@/components/TopBar";
 import { pickQuestionIds, QUESTIONS_PER_GAME } from "@/lib/questions";
 import { useProfile } from "@/lib/profile";
@@ -108,8 +109,7 @@ export default function SoloPage() {
           </button>
           <Link href="/" className="flex h-12 items-center justify-center rounded-2xl bg-white font-extrabold text-slate-700 ring-1 ring-slate-200">Home</Link>
         </div>
-        <h3 className="mt-2 font-extrabold text-slate-700">Review</h3>
-        <AnswerReview results={results} />
+        <ResultExtras results={results} profile={profile} />
       </div>
     );
   }

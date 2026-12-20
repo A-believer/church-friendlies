@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import QuizRunner, { type AnswerResult } from "@/components/QuizRunner";
-import AnswerReview, { SaveStatus } from "@/components/AnswerReview";
+import { SaveStatus } from "@/components/AnswerReview";
+import ResultExtras from "@/components/ResultExtras";
 import TopBar from "@/components/TopBar";
 import { useProfile } from "@/lib/profile";
 import { firebaseConfigured } from "@/lib/firebase";
@@ -25,7 +26,6 @@ const PER_QUESTION_MAX_MS = 28_000;
 export default function BattlePage() {
   const { profile, loaded } = useProfile();
   const [phase, setPhase] = useState<Phase>("setup");
-  const [sameDenomOnly, setSameDenomOnly] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [searchSecs, setSearchSecs] = useState(0);
   const [uid, setUid] = useState("");
@@ -53,7 +53,6 @@ export default function BattlePage() {
     try {
       cancelRef.current = await joinQueue(
         profile,
-        sameDenomOnly,
         (id, myUid) => {
           setUid(myUid);
           setMatchId(id);
@@ -282,8 +281,7 @@ export default function BattlePage() {
             Home
           </Link>
         </div>
-        <h3 className="mt-2 font-extrabold text-slate-700">Your answers</h3>
-        <AnswerReview results={myResults} />
+        <ResultExtras results={myResults} profile={profile} />
       </div>
     );
   }
@@ -294,15 +292,21 @@ export default function BattlePage() {
       <TopBar title="Church Friendlies Battle" />
       {phase === "searching" ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
-          <div className="relative flex h-32 w-32 items-center justify-center">
-            <span className="absolute inset-0 animate-ping rounded-full bg-indigo-300 opacity-40" />
-            <span className="relative flex h-24 w-24 items-center justify-center rounded-full bg-indigo-600 text-4xl">🌍</span>
-          </div>
-          <div>
-            <h2 className="text-xl font-black text-slate-800">Finding a believer…</h2>
-            <p className="mt-1 text-sm text-slate-500">
-              {sameDenomOnly ? `Looking for ${profile.denomAbbr} members` : "Searching worldwide"} · {searchSecs}s
-            </p>
+          <div className="search-arena w-full max-w-xl rounded-3xl px-5 py-10">
+            <div className="search-orbit mx-auto" aria-hidden>
+              <span className="search-satellite satellite-one">✦</span>
+              <span className="search-satellite satellite-two">✧</span>
+              <span className="search-satellite satellite-three">✦</span>
+              <span className="search-globe">🌍</span>
+            </div>
+            <h2 className="mt-6 text-2xl font-black text-slate-800">Finding your challenger</h2>
+            <p className="mt-2 text-sm text-slate-600" role="status">Searching across churches<span className="search-dots">…</span></p>
+            <p className="mt-4 inline-block rounded-full bg-indigo-600 px-4 py-1 text-sm font-bold text-white">{searchSecs}s waiting</p>
+            <p className="mt-5 text-sm text-slate-600"> {[
+              "A fresh set of Bible questions awaits.",
+              "Your answers help your church climb.",
+              "A friendly challenge could be moments away.",
+            ][Math.floor(searchSecs / 8) % 3]}</p>
           </div>
           {searchSecs > 45 && (
             <p className="rounded-2xl bg-amber-50 p-3 text-sm text-amber-800">
@@ -323,21 +327,9 @@ export default function BattlePage() {
             </p>
           </div>
 
-          <div className="grid gap-3">
-            <p className="text-sm font-bold text-slate-700">Who do you want to face?</p>
-            <OptionCard
-              active={!sameDenomOnly}
-              onClick={() => setSameDenomOnly(false)}
-              title="🌍 Anyone, anywhere"
-              desc="Church vs church! Fastest match."
-            />
-            <OptionCard
-              active={sameDenomOnly}
-              onClick={() => setSameDenomOnly(true)}
-              title={`⛪ Only ${profile.denomAbbr} members`}
-              desc="Friendly battle within your church family."
-            />
-          </div>
+          <p className="rounded-2xl bg-white p-4 text-center text-sm font-semibold text-slate-600 ring-1 ring-slate-200">
+            You’ll be matched with a player from a different denomination.
+          </p>
 
           {error && <p className="rounded-2xl bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
 
@@ -350,18 +342,6 @@ export default function BattlePage() {
         </div>
       )}
     </div>
-  );
-}
-
-function OptionCard({ active, onClick, title, desc }: { active: boolean; onClick: () => void; title: string; desc: string }) {
-  return (
-    <button
-      onClick={onClick}
-      className={`rounded-2xl p-4 text-left ring-2 transition ${active ? "bg-indigo-50 ring-indigo-500" : "bg-white ring-slate-200"}`}
-    >
-      <p className="font-extrabold text-slate-800">{title}</p>
-      <p className="text-sm text-slate-500">{desc}</p>
-    </button>
   );
 }
 

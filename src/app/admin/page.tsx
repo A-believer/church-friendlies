@@ -157,6 +157,7 @@ function ActivityCard({ row, onSave }: { row: Activity; onSave: (row: Activity) 
         }}>
           <label className="grid gap-1 text-sm font-bold">Country
             <select value={draft.country} onChange={(e) => setDraft({ ...draft, country: e.target.value })} className="rounded-lg border border-slate-200 bg-white p-2">
+              <option>Unknown</option>
               {COUNTRIES.map((c) => <option key={c}>{c}</option>)}
             </select>
           </label>

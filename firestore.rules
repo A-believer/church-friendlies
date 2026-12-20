@@ -120,6 +120,7 @@ service cloud.firestore {
         && request.resource.data.players is list
         && request.resource.data.players.size() == 2
         && request.auth.uid in request.resource.data.players
+        && request.resource.data.info[request.resource.data.players[0]].denomKey != request.resource.data.info[request.resource.data.players[1]].denomKey
         && request.resource.data.questionIds.size() == 5;
 
       allow update, delete: if false;
