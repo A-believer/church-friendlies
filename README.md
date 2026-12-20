@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Church Friendlies
 
-## Getting Started
+Timed Bible quiz games for churches and denominations. Solo Walk and battles both add completed-game points to the church leaderboard. Battle winners receive a 100-point bonus.
 
-First, run the development server:
+## Setup
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. Create a Firebase project. Enable Anonymous authentication and create a Firestore database.
+2. The supplied Church Friendlies web configuration is in `.env.local`. For another project, update the `NEXT_PUBLIC_FIREBASE_*` values using `.env.example` as a template.
+3. Deploy the included Firestore rules to your project.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+   ```bash
+   npm install -g firebase-tools
+   firebase login
+   firebase use --add
+   firebase deploy --only firestore:rules,firestore:indexes
+   ```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+4. Install dependencies and start the app.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   ```bash
+   npm install
+   npm run dev
+   ```
 
-## Learn More
+Open http://localhost:3000. To test a battle, use separate browser profiles or an incognito window.
 
-To learn more about Next.js, take a look at the following resources:
+## Admin dashboard
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Type `/admin` into the address bar. The app has no admin navigation link. Set these server-only environment variables in `.env.local` and in your deployment environment.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `ADMIN_PASSWORD` must be at least 12 characters. Use a unique password.
+- `ADMIN_SESSION_SECRET` must be at least 32 characters. Generate a random value, for example with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+- `FIREBASE_SERVICE_ACCOUNT_JSON` is the single-line JSON content of a service account key for the same Firebase project. Grant the account Firestore access, such as the Cloud Datastore User role. Keep the key in your deployment secret store and never commit it.
 
-## Deploy on Vercel
+Restart the server after changing environment variables. Use HTTPS in production. The dashboard shows player profiles, recent completed games, waiting players and recent battles. Administrators can correct points, country and battle wins, or void and restore games. Corrections also update church totals. The dashboard uses anonymous Firebase IDs to group games from the same browser.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The password session lasts eight hours. Login throttling is local to each server instance. Add a shared rate limiter or hosting-level protection for a public deployment. Rotating the session secret invalidates existing sessions.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Data and privacy
+
+Players enter a church or denomination and grant browser location permission to detect their country. The browser sends current coordinates directly to [BigDataCloud](https://www.bigdatacloud.com/docs/article/why-is-reverse-geocoding-api-free), which also sees the requesting IP. Church Friendlies stores only the country and church details. Location access requires HTTPS or localhost. If permission is denied, players can enable it in browser settings and retry. Firebase Anonymous Auth supplies a random ID for matchmaking and activity records.
+
+New completed games are stored in `activities` and update `denominations` in one transaction. Existing leaderboard totals are retained. Games played before activity logging was added cannot be individually edited here. Older matchmaking or leaderboard documents may still contain previously collected location information and require separate cleanup if desired.
+
+The quiz answers and scoring run in the browser. Firestore rules constrain score ranges and link each leaderboard update to a new activity, but cannot verify that a player answered honestly. For a competitive deployment, move answer validation and score calculation to a trusted server.
+
+## Church directory
+
+The searchable directory prioritizes Nigerian churches and includes churches across Africa. Players can enter a church that is missing. Directory research included [Churchlist Nigeria](https://churchlist.ng/church-denominations-in-nigeria/), the [Christian Council of Ghana](https://www.christiancouncilofghana.org/Pages/Member-Churches.php), [National Council of Churches of Kenya](https://ncck.org/membership-of-ncck/), [South African Council of Churches](https://sacc.org.za/members/) and [Global Mission Database](https://www.globalmissiondata.org/denominations.php?b=Ghana&submit=Search). No directory can guarantee complete coverage.
+
+## Scoring
+
+Novice questions award 100 points, Disciple 150 and Expert 200, plus up to 50 speed points per correct answer. Each game has five questions. The maximum solo score is 950 and a battle win can add 100.
+
+The bank contains 200 questions with Scripture references. Run `npm run test:questions` to check IDs, options and game selection.
+# church-friendlies
