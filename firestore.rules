@@ -1,0 +1,138 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    match /players/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['denomKey', 'denomName', 'denomAbbr', 'country', 'updatedAt'])
+        && request.resource.data.denomKey is string
+        && request.resource.data.denomKey.matches('^[a-zA-Z0-9_-]{1,60}$')
+        && request.resource.data.denomName is string && request.resource.data.denomName.size() > 0 && request.resource.data.denomName.size() <= 60
+        && request.resource.data.denomAbbr is string && request.resource.data.denomAbbr.size() > 0 && request.resource.data.denomAbbr.size() <= 60
+        && request.resource.data.country is string && request.resource.data.country.size() > 0 && request.resource.data.country.size() <= 80
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    function matchPath(id) {
+      return /databases/$(database)/documents/matches/$(id);
+    }
+
+    function activityPath(id) {
+      return /databases/$(database)/documents/activities/$(id);
+    }
+    function denomPath(id) {
+      return /databases/$(database)/documents/denominations/$(id);
+    }
+    function denomFieldsOk() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name', 'abbr', 'totalPoints', 'rankingPoints', 'gamesPlayed', 'wins', 'lastActivityId', 'updatedAt'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 60
+        && d.abbr is string && d.abbr.size() > 0 && d.abbr.size() <= 60
+        && d.totalPoints is int && d.rankingPoints is int && d.gamesPlayed is int && d.wins is int
+        && d.lastActivityId is string && d.lastActivityId.size() == 20
+        && d.updatedAt == request.time;
+    }
+    function newActivityMatches(key) {
+      let id = request.resource.data.lastActivityId;
+      let a = getAfter(activityPath(id)).data;
+      return !exists(activityPath(id)) && a.uid == request.auth.uid
+        && a.denomKey == key && a.denomName == request.resource.data.name
+        && a.denomAbbr == request.resource.data.abbr;
+    }
+
+    match /denominations/{key} {
+      allow read: if true;
+
+      allow create: if signedIn() && denomFieldsOk()
+        && key.matches('^[a-zA-Z0-9_-]{1,60}$') && newActivityMatches(key)
+        && request.resource.data.totalPoints == getAfter(activityPath(request.resource.data.lastActivityId)).data.points
+        && request.resource.data.rankingPoints == request.resource.data.totalPoints
+        && request.resource.data.gamesPlayed == 1
+        && request.resource.data.wins == (getAfter(activityPath(request.resource.data.lastActivityId)).data.won ? 1 : 0);
+
+      allow update: if signedIn() && denomFieldsOk()
+        && request.resource.data.name == resource.data.name && request.resource.data.abbr == resource.data.abbr
+        && newActivityMatches(key)
+        && request.resource.data.totalPoints - resource.data.totalPoints == getAfter(activityPath(request.resource.data.lastActivityId)).data.points
+        && request.resource.data.rankingPoints == resource.data.get('rankingPoints', 0) + getAfter(activityPath(request.resource.data.lastActivityId)).data.points
+        && request.resource.data.gamesPlayed == resource.data.gamesPlayed + 1
+        && request.resource.data.wins - resource.data.wins == (getAfter(activityPath(request.resource.data.lastActivityId)).data.won ? 1 : 0);
+
+      allow delete: if false;
+    }
+
+    match /activities/{id} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'denomKey', 'denomName', 'denomAbbr', 'country', 'mode', 'points', 'scoringVersion', 'won', 'voided', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.denomKey is string
+        && request.resource.data.denomKey.matches('^[a-zA-Z0-9_-]{1,60}$')
+        && request.resource.data.country is string && request.resource.data.country.size() > 0 && request.resource.data.country.size() <= 80
+        && request.resource.data.mode in ['solo', 'battle']
+        && request.resource.data.points is int && request.resource.data.points >= 0
+        && request.resource.data.scoringVersion == 2 && request.resource.data.points <= 5
+        && request.resource.data.won is bool && (request.resource.data.mode != 'solo' || !request.resource.data.won)
+        && request.resource.data.voided == false && request.resource.data.createdAt == request.time
+        && getAfter(denomPath(request.resource.data.denomKey)).data.lastActivityId == id;
+      allow update, delete: if false;
+    }
+
+    // ── Matchmaking queue ────────────────────────────────────────────────
+    match /queue/{uid} {
+      allow read: if signedIn();
+
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.status == 'waiting';
+
+      allow update: if signedIn() && (
+        // my own entry (heartbeat / matched)
+        (request.auth.uid == uid && request.resource.data.uid == uid)
+        ||
+        // another player pairing with me: only allowed to flip waiting -> matched,
+        // and only if a match containing both of us is created in the same transaction
+        (
+          resource.data.status == 'waiting'
+          && request.resource.data.status == 'matched'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'matchId'])
+          && request.auth.uid in getAfter(matchPath(request.resource.data.matchId)).data.players
+          && uid in getAfter(matchPath(request.resource.data.matchId)).data.players
+        )
+      );
+
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
+    // ── Matches ──────────────────────────────────────────────────────────
+    match /matches/{matchId} {
+      allow read: if signedIn() && request.auth.uid in resource.data.players;
+
+      allow create: if signedIn()
+        && request.resource.data.players is list
+        && request.resource.data.players.size() == 2
+        && request.auth.uid in request.resource.data.players
+        && request.resource.data.questionIds.size() == 5;
+
+      allow update, delete: if false;
+
+      match /progress/{uid} {
+        allow read: if signedIn() && request.auth.uid in get(matchPath(matchId)).data.players;
+        allow write: if signedIn()
+          && request.auth.uid == uid
+          && request.auth.uid in get(matchPath(matchId)).data.players
+          && request.resource.data.score is int
+          && request.resource.data.score >= 0
+          && request.resource.data.score <= 5;
+      }
+    }
+  }
+}

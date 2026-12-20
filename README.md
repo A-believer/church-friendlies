@@ -1,6 +1,6 @@
 # Church Friendlies
 
-Timed Bible quiz games for churches and denominations. Solo Walk and battles both add completed-game points to the church leaderboard. Battle winners receive a 100-point bonus.
+Timed Bible quiz games for churches and denominations. Each correct answer earns one point in solo and battle games. Players see their church’s position after a completed game.
 
 ## Setup
 
@@ -50,7 +50,7 @@ The searchable directory prioritizes Nigerian churches and includes churches acr
 
 ## Scoring
 
-Novice questions award 100 points, Disciple 150 and Expert 200, plus up to 50 speed points per correct answer. Each game has five questions. The maximum solo score is 950 and a battle win can add 100.
+Every correct answer earns 1 point, with no speed or win bonus. Each game has five questions. Church rankings use points earned under this scoring system. Older weighted totals are retained for historical records and do not affect the new ranking. Tied churches share a position.
 
 The bank contains 200 questions with Scripture references. Run `npm run test:questions` to check IDs, options and game selection.
 # church-friendlies

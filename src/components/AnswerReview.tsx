@@ -1,0 +1,50 @@
+"use client";
+
+import { QUESTIONS_BY_ID } from "@/lib/questions";
+import type { AnswerResult } from "./QuizRunner";
+
+export default function AnswerReview({ results }: { results: AnswerResult[] }) {
+  return (
+    <ul className="grid gap-2">
+      {results.map((r, i) => {
+        const q = QUESTIONS_BY_ID[r.questionId];
+        return (
+          <li key={r.questionId} className="rounded-2xl bg-white p-3 text-sm ring-1 ring-slate-100">
+            <div className="flex items-start gap-2">
+              <span className="text-base">{r.correct ? "✅" : "❌"}</span>
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold text-slate-700">
+                  {i + 1}. {q.question}
+                </p>
+                <p className="mt-0.5 text-slate-500">
+                  Answer: <b className="text-emerald-600">{q.options[0]}</b>
+                  {!r.correct && r.chosen && (
+                    <>
+                      {" "}· You: <span className="text-rose-500">{r.chosen}</span>
+                    </>
+                  )}
+                </p>
+                <p className="text-xs text-slate-400">📖 {q.reference}</p>
+              </div>
+              <span className="font-bold text-amber-600">+{r.points}</span>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export function SaveStatus({ state, rank, church }: { state: "idle" | "saving" | "saved" | "error" | "offline"; rank: number | null; church: string }) {
+  if (state === "saving") return <p className="text-center text-xs text-slate-400">Saving your church’s points…</p>;
+  if (state === "saved") return (
+    <div role="status" className="rounded-2xl bg-white p-4 text-center ring-1 ring-slate-200">
+      <p className="text-sm font-bold text-slate-600">{church} · Church ranking</p>
+      <p className="text-3xl font-black text-indigo-600">{rank === null ? "Unavailable" : `#${rank.toLocaleString()}`}</p>
+      <p className="text-sm text-slate-500">Keep playing to help your church rise!</p>
+    </div>
+  );
+  if (state === "error") return <p className="text-center text-xs text-rose-500">Couldn’t save points. Check your connection.</p>;
+  if (state === "offline") return <p className="text-center text-xs text-amber-600">Church ranking is offline.</p>;
+  return null;
+}

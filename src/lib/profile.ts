@@ -1,20 +1,18 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { formatLocation } from "./locations";
 
 export interface Profile {
   denomKey: string;
   denomName: string;
   denomAbbr: string;
   country: string;
-  region: string;
 }
 
-const STORAGE_KEY = "faithclash.profile.v1";
+const STORAGE_KEY = "churchfriendlies.profile.v3";
 
 export function profileLocation(p: Profile) {
-  return formatLocation(p.country, p.region);
+  return p.country;
 }
 
 export function useProfile() {
@@ -23,9 +21,19 @@ export function useProfile() {
 
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (raw) setProfileState(JSON.parse(raw));
+      const raw = localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem("faithfriendlies.profile.v2") ?? localStorage.getItem("faithclash.profile.v1");
+      if (raw) {
+        const old = JSON.parse(raw);
+        if (old.denomKey && old.denomName && old.denomAbbr && old.country) {
+          const clean = { denomKey: old.denomKey, denomName: old.denomName, denomAbbr: old.denomAbbr, country: old.country };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
+          localStorage.removeItem("faithclash.profile.v1");
+          localStorage.removeItem("faithfriendlies.profile.v2");
+          // Hydrate the saved browser profile after mounting.
+          // eslint-disable-next-line react-hooks/set-state-in-effect
+          setProfileState(clean);
+        }
+      }
     } catch {
       /* ignore */
     }

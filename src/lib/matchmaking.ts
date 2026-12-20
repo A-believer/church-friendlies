@@ -80,6 +80,7 @@ export async function joinQueue(
     status: "waiting",
     matchId: null,
     heartbeat: serverTimestamp(),
+    expireAt: Timestamp.fromMillis(Date.now() + 86_400_000),
   });
 
   const stop = () => {
@@ -126,7 +127,7 @@ export async function joinQueue(
           const [mine, theirs] = await Promise.all([tx.get(myRef), tx.get(theirRef)]);
           if (mine.data()?.status !== "waiting" || theirs.data()?.status !== "waiting") return false;
           const t = theirs.data()!;
-          const match: MatchDoc & { createdAt: unknown } = {
+          const match: MatchDoc & { createdAt: unknown; expireAt: Timestamp } = {
             players: [uid, t.uid],
             info: {
               [uid]: info,
@@ -140,6 +141,7 @@ export async function joinQueue(
             questionIds: pickQuestionIds(),
             seed: matchRef.id,
             createdAt: serverTimestamp(),
+            expireAt: Timestamp.fromMillis(Date.now() + 86_400_000),
           };
           tx.set(matchRef, match);
           tx.update(theirRef, { status: "matched", matchId: matchRef.id });

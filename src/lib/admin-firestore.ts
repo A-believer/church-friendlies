@@ -1,0 +1,127 @@
+import { createSign } from "node:crypto";
+
+type Value = { stringValue?: string; integerValue?: string; booleanValue?: boolean; timestampValue?: string; arrayValue?: { values?: Value[] } };
+type FireDocument = { name: string; fields: Record<string, Value>; updateTime: string };
+export type Activity = {
+  id: string; uid: string; denomKey: string; denomName: string; denomAbbr: string;
+  country: string; mode: "solo" | "battle"; points: number; won: boolean; voided: boolean; createdAt: string; scoringVersion: number;
+};
+
+let cached: { token: string; expires: number } | undefined;
+function config() {
+  const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+  if (!raw) throw new Error("Firestore admin credentials are not configured.");
+  const account = JSON.parse(raw) as { project_id: string; client_email: string; private_key: string };
+  if (!account.project_id || !account.client_email || !account.private_key) throw new Error("Invalid admin credentials.");
+  return account;
+}
+async function accessToken() {
+  if (cached && cached.expires > Date.now() + 60_000) return cached.token;
+  const account = config();
+  const now = Math.floor(Date.now() / 1000);
+  const encode = (v: object) => Buffer.from(JSON.stringify(v)).toString("base64url");
+  const unsigned = `${encode({ alg: "RS256", typ: "JWT" })}.${encode({
+    iss: account.client_email, scope: "https://www.googleapis.com/auth/datastore",
+    aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600,
+  })}`;
+  const signature = createSign("RSA-SHA256").update(unsigned).sign(account.private_key.replace(/\\n/g, "\n"), "base64url");
+  const res = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: `${unsigned}.${signature}` }),
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error("Could not authenticate with Firestore.");
+  const data = await res.json() as { access_token: string; expires_in: number };
+  cached = { token: data.access_token, expires: Date.now() + data.expires_in * 1000 };
+  return cached.token;
+}
+function root() {
+  return `projects/${config().project_id}/databases/(default)/documents`;
+}
+async function firestore(path: string, init: RequestInit = {}) {
+  const token = await accessToken();
+  const res = await fetch(`https://firestore.googleapis.com/v1/${root()}${path}`, {
+    ...init, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, cache: "no-store",
+  });
+  if (!res.ok) throw new Error(res.status === 409 || res.status === 412 ? "Activity changed. Refresh and try again." : "Firestore request failed.");
+  return res.json();
+}
+function decode(doc: FireDocument): Activity {
+  const f = doc.fields;
+  const str = (key: string) => f[key]?.stringValue ?? "";
+  return {
+    id: doc.name.split("/").at(-1)!, uid: str("uid"), denomKey: str("denomKey"),
+    denomName: str("denomName"), denomAbbr: str("denomAbbr"), country: str("country"),
+    mode: str("mode") as Activity["mode"], points: Number(f.points?.integerValue ?? 0),
+    scoringVersion: Number(f.scoringVersion?.integerValue ?? 1),
+    won: f.won?.booleanValue ?? false, voided: f.voided?.booleanValue ?? false,
+    createdAt: f.createdAt?.timestampValue ?? "",
+  };
+}
+export async function listActivities(pageToken = "") {
+  const params = new URLSearchParams({ pageSize: "100", orderBy: "createdAt desc" });
+  if (pageToken) params.set("pageToken", pageToken);
+  const data = await firestore(`/activities?${params}`) as { documents?: FireDocument[]; nextPageToken?: string };
+  return { activities: (data.documents ?? []).map(decode), nextPageToken: data.nextPageToken ?? "" };
+}
+export async function listPlayers(pageToken = "") {
+  const params = new URLSearchParams({ pageSize: "100", orderBy: "updatedAt desc" });
+  if (pageToken) params.set("pageToken", pageToken);
+  const data = await firestore(`/players?${params}`) as { documents?: FireDocument[]; nextPageToken?: string };
+  return {
+    players: (data.documents ?? []).map((d) => ({
+      uid: d.name.split("/").at(-1)!, church: d.fields.denomName?.stringValue ?? "",
+      country: d.fields.country?.stringValue ?? "", updatedAt: d.fields.updatedAt?.timestampValue ?? "",
+    })),
+    nextPageToken: data.nextPageToken ?? "",
+  };
+}
+export async function livePlayers() {
+  const queue = await firestore("/queue?pageSize=100&orderBy=heartbeat%20desc") as { documents?: FireDocument[] };
+  const matches = await firestore("/matches?pageSize=20&orderBy=createdAt%20desc") as { documents?: FireDocument[] };
+  const waiting = (queue.documents ?? []).filter((d) =>
+    d.fields.status?.stringValue === "waiting" && Date.now() - Date.parse(d.fields.heartbeat?.timestampValue ?? "") < 25_000
+  ).map((d) => d.fields.uid?.stringValue ?? "");
+  const recent = (matches.documents ?? []).filter((d) =>
+    Date.now() - Date.parse(d.fields.createdAt?.timestampValue ?? "") < 180_000
+  );
+  const battles = await Promise.all(recent.map(async (d) => {
+    const id = d.name.split("/").at(-1)!;
+    const progress = await firestore(`/matches/${id}/progress?pageSize=2`) as { documents?: FireDocument[] };
+    return (d.fields.players?.arrayValue?.values ?? []).map((p) => {
+      const uid = p.stringValue ?? "";
+      const fields = progress.documents?.find((x) => x.name.endsWith(`/${uid}`))?.fields;
+      return { uid, points: Number(fields?.score?.integerValue ?? 0), done: fields?.done?.booleanValue ?? false };
+    });
+  }));
+  return { waiting, battles: battles.filter((players) => players.some((p) => !p.done)) };
+}
+export async function editActivity(id: string, changes: Pick<Activity, "country" | "points" | "won" | "voided">) {
+  if (!/^[a-zA-Z0-9]{20}$/.test(id)) throw new Error("Invalid activity ID.");
+  const doc = await firestore(`/activities/${id}`) as FireDocument;
+  const old = decode(doc);
+  if (changes.points > (old.scoringVersion === 2 ? 5 : old.mode === "solo" ? 950 : 1050) || (old.mode === "solo" && changes.won)) {
+    throw new Error("Invalid score or win for this mode.");
+  }
+  if (!/^[a-zA-Z0-9_-]{1,60}$/.test(old.denomKey)) throw new Error("Invalid denomination.");
+  const active = !changes.voided;
+  const delta = (active ? changes.points : 0) - (!old.voided ? old.points : 0);
+  const gamesDelta = Number(active) - Number(!old.voided);
+  const winsDelta = Number(active && changes.won) - Number(!old.voided && old.won);
+  const integer = (n: number) => ({ integerValue: String(n) });
+  const fields = {
+    country: { stringValue: changes.country }, points: integer(changes.points),
+    won: { booleanValue: changes.won }, voided: { booleanValue: changes.voided },
+  };
+  await firestore(":commit", { method: "POST", body: JSON.stringify({ writes: [
+    { update: { name: doc.name, fields }, updateMask: { fieldPaths: Object.keys(fields) }, currentDocument: { updateTime: doc.updateTime } },
+    { transform: { document: `${root()}/denominations/${old.denomKey}`, fieldTransforms: [
+      { fieldPath: "totalPoints", increment: integer(delta) },
+      ...(old.scoringVersion === 2 ? [{ fieldPath: "rankingPoints", increment: integer(delta) }] : []),
+      { fieldPath: "gamesPlayed", increment: integer(gamesDelta) },
+      { fieldPath: "wins", increment: integer(winsDelta) },
+      { fieldPath: "updatedAt", setToServerValue: "REQUEST_TIME" },
+    ] }, currentDocument: { exists: true } },
+  ] }) });
+  return { ...old, ...changes };
+}

@@ -1,3 +1,5 @@
+import { EXTRA_QUESTIONS } from "./additional-questions";
+
 export type Difficulty = "easy" | "medium" | "hard";
 
 export interface Question {
@@ -9,13 +11,13 @@ export interface Question {
   reference: string;
 }
 
-export const QUESTIONS: Question[] = [
+const BASE_QUESTIONS: Question[] = [
   // ───────────── EASY (novice) ─────────────
   { id: "e1", difficulty: "easy", question: "Who built the ark?", options: ["Noah", "Moses", "Abraham", "Elijah"], reference: "Genesis 6:13-14" },
   { id: "e2", difficulty: "easy", question: "What is the first book of the Bible?", options: ["Genesis", "Exodus", "Matthew", "Psalms"], reference: "Genesis 1:1" },
   { id: "e3", difficulty: "easy", question: "In which town was Jesus born?", options: ["Bethlehem", "Nazareth", "Jerusalem", "Capernaum"], reference: "Matthew 2:1" },
   { id: "e4", difficulty: "easy", question: "Who killed the giant Goliath?", options: ["David", "Saul", "Samson", "Jonathan"], reference: "1 Samuel 17:50" },
-  { id: "e5", difficulty: "easy", question: "How many disciples did Jesus choose?", options: ["12", "7", "10", "70"], reference: "Mark 3:14" },
+  { id: "e5", difficulty: "easy", question: "How many apostles did Jesus appoint in Mark's account?", options: ["12", "7", "10", "70"], reference: "Mark 3:14" },
   { id: "e6", difficulty: "easy", question: "Who was swallowed by a great fish?", options: ["Jonah", "Peter", "Jeremiah", "Paul"], reference: "Jonah 1:17" },
   { id: "e7", difficulty: "easy", question: "What was the name of the mother of Jesus?", options: ["Mary", "Martha", "Elizabeth", "Sarah"], reference: "Matthew 1:18" },
   { id: "e8", difficulty: "easy", question: "Who led the Israelites out of Egypt?", options: ["Moses", "Joshua", "Aaron", "Joseph"], reference: "Exodus 3:10" },
@@ -40,7 +42,7 @@ export const QUESTIONS: Question[] = [
   // ───────────── MEDIUM (growing) ─────────────
   { id: "m1", difficulty: "medium", question: "Who was the first king of Israel?", options: ["Saul", "David", "Solomon", "Samuel"], reference: "1 Samuel 10:1" },
   { id: "m2", difficulty: "medium", question: "Who wrote most of the letters (epistles) in the New Testament?", options: ["Paul", "Peter", "John", "James"], reference: "Romans – Philemon" },
-  { id: "m3", difficulty: "medium", question: "What was the apostle Paul's name before his conversion?", options: ["Saul", "Simon", "Silas", "Stephen"], reference: "Acts 13:9" },
+  { id: "m3", difficulty: "medium", question: "What other name does Acts give for Saul?", options: ["Paul", "Simon", "Silas", "Stephen"], reference: "Acts 13:9" },
   { id: "m4", difficulty: "medium", question: "Which book first records the Ten Commandments?", options: ["Exodus", "Deuteronomy", "Leviticus", "Genesis"], reference: "Exodus 20" },
   { id: "m5", difficulty: "medium", question: "Who was sold into slavery by his brothers?", options: ["Joseph", "Benjamin", "Jacob", "Reuben"], reference: "Genesis 37:28" },
   { id: "m6", difficulty: "medium", question: "How many plagues did God send on Egypt?", options: ["10", "7", "12", "40"], reference: "Exodus 7–12" },
@@ -77,7 +79,7 @@ export const QUESTIONS: Question[] = [
   { id: "h9", difficulty: "hard", question: "Who explained Scripture to the Ethiopian eunuch and baptized him?", options: ["Philip", "Peter", "Paul", "Barnabas"], reference: "Acts 8:35-38" },
   { id: "h10", difficulty: "hard", question: "What is the shortest book in the Old Testament?", options: ["Obadiah", "Jonah", "Haggai", "Ruth"], reference: "Obadiah (21 verses)" },
   { id: "h11", difficulty: "hard", question: "Which young man fell from a window while Paul was preaching?", options: ["Eutychus", "Onesimus", "Tychicus", "Trophimus"], reference: "Acts 20:9" },
-  { id: "h12", difficulty: "hard", question: "Which book of the Bible never directly mentions the name of God?", options: ["Esther", "Ruth", "Jonah", "Lamentations"], reference: "Esther" },
+  { id: "h12", difficulty: "hard", question: "Which book's Hebrew text does not explicitly mention God?", options: ["Esther", "Ruth", "Jonah", "Lamentations"], reference: "Hebrew text of Esther" },
   { id: "h13", difficulty: "hard", question: "Which woman was a prophetess and judge of Israel?", options: ["Deborah", "Jael", "Miriam", "Huldah"], reference: "Judges 4:4" },
   { id: "h14", difficulty: "hard", question: "Which Babylonian king saw a hand writing on the wall?", options: ["Belshazzar", "Nebuchadnezzar", "Darius", "Cyrus"], reference: "Daniel 5:1-5" },
   { id: "h15", difficulty: "hard", question: "What Babylonian name was given to Hananiah?", options: ["Shadrach", "Meshach", "Abednego", "Belteshazzar"], reference: "Daniel 1:7" },
@@ -93,6 +95,8 @@ export const QUESTIONS: Question[] = [
   { id: "h25", difficulty: "hard", question: "Who was the mother of the prophet Samuel?", options: ["Hannah", "Peninnah", "Elizabeth", "Rachel"], reference: "1 Samuel 1:20" },
 ];
 
+export const QUESTIONS: Question[] = [...BASE_QUESTIONS, ...EXTRA_QUESTIONS];
+
 export const QUESTIONS_BY_ID: Record<string, Question> = Object.fromEntries(
   QUESTIONS.map((q) => [q.id, q])
 );
@@ -104,15 +108,7 @@ export const TIME_LIMIT: Record<Difficulty, number> = {
   hard: 25,
 };
 
-export const BASE_POINTS: Record<Difficulty, number> = {
-  easy: 100,
-  medium: 150,
-  hard: 200,
-};
-
-export const MAX_TIME_BONUS = 50;
 export const QUESTIONS_PER_GAME = 5;
-export const BATTLE_WIN_BONUS = 100;
 
 function shuffle<T>(arr: T[]): T[] {
   const a = [...arr];
@@ -149,9 +145,6 @@ export function shuffledOptions(q: Question, seed: string): string[] {
   return a;
 }
 
-export function scoreAnswer(q: Question, correct: boolean, secondsLeft: number): number {
-  if (!correct) return 0;
-  const limit = TIME_LIMIT[q.difficulty];
-  const bonus = Math.round((Math.max(0, secondsLeft) / limit) * MAX_TIME_BONUS);
-  return BASE_POINTS[q.difficulty] + bonus;
+export function scoreAnswer(correct: boolean): number {
+  return correct ? 1 : 0;
 }

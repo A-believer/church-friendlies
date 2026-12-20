@@ -1,72 +1,63 @@
 import {
   doc,
-  setDoc,
+  runTransaction,
+  deleteField,
   increment,
   serverTimestamp,
   collection,
   query,
-  orderBy,
-  limit,
-  onSnapshot,
-  type Unsubscribe,
+  getCountFromServer,
+  where,
 } from "firebase/firestore";
 import { getFirebase, ensureSignedIn } from "./firebase";
 import type { Profile } from "./profile";
-import { profileLocation } from "./profile";
-
-export interface DenominationStats {
-  key: string;
-  name: string;
-  abbr: string;
-  totalPoints: number;
-  gamesPlayed: number;
-  wins: number;
-  lastLocation?: string;
-}
 
 /** Adds a finished game's points to the player's denomination on the leaderboard. */
-export async function recordGame(profile: Profile, points: number, won: boolean) {
-  await ensureSignedIn();
+export async function recordGame(profile: Profile, points: number, won: boolean, mode: "solo" | "battle") {
+  const user = await ensureSignedIn();
   const { db } = getFirebase();
-  await setDoc(
-    doc(db, "denominations", profile.denomKey),
-    {
-      name: profile.denomName,
-      abbr: profile.denomAbbr,
-      totalPoints: increment(Math.max(0, Math.round(points))),
+  const score = Math.max(0, Math.min(5, Math.round(points)));
+  const activityRef = doc(collection(db, "activities"));
+  const denomRef = doc(db, "denominations", profile.denomKey);
+  const rankingPoints = await runTransaction(db, async (tx) => {
+    const existing = (await tx.get(denomRef)).data();
+    const name = existing?.name ?? profile.denomName;
+    const abbr = existing?.abbr ?? profile.denomAbbr;
+    tx.set(denomRef, {
+      name,
+      abbr,
+      totalPoints: increment(score),
+      rankingPoints: increment(score),
       gamesPlayed: increment(1),
       wins: increment(won ? 1 : 0),
-      lastLocation: profileLocation(profile),
+      lastActivityId: activityRef.id,
+      lastLocation: deleteField(),
       updatedAt: serverTimestamp(),
-    },
-    { merge: true }
-  );
-}
-
-export function subscribeLeaderboard(
-  cb: (rows: DenominationStats[]) => void,
-  onError: (e: Error) => void,
-  max = 50
-): Unsubscribe {
-  const { db } = getFirebase();
-  const q = query(collection(db, "denominations"), orderBy("totalPoints", "desc"), limit(max));
-  return onSnapshot(
-    q,
-    (snap) =>
-      cb(
-        snap.docs.map((d) => {
-          const x = d.data();
-          return {
-            key: d.id,
-            name: x.name,
-            abbr: x.abbr,
-            totalPoints: x.totalPoints ?? 0,
-            gamesPlayed: x.gamesPlayed ?? 0,
-            wins: x.wins ?? 0,
-            lastLocation: x.lastLocation,
-          };
-        })
-      ),
-    onError
-  );
+    }, { merge: true });
+    tx.set(activityRef, {
+      uid: user.uid,
+      denomKey: profile.denomKey,
+      denomName: name,
+      denomAbbr: abbr,
+      country: profile.country,
+      mode,
+      points: score,
+      scoringVersion: 2,
+      won,
+      voided: false,
+      createdAt: serverTimestamp(),
+    });
+    tx.set(doc(db, "players", user.uid), {
+      denomKey: profile.denomKey, denomName: name, denomAbbr: abbr,
+      country: profile.country, updatedAt: serverTimestamp(),
+    });
+    return (existing?.rankingPoints ?? 0) + score as number;
+  });
+  try {
+    const above = await getCountFromServer(query(collection(db, "denominations"), where("rankingPoints", ">", rankingPoints)));
+    return above.data().count + 1;
+  } catch {
+    // The game is already saved. A rank lookup failure must not cause a second save.
+    return null;
+  }
 }
