@@ -5,6 +5,7 @@ import { selectQuestions } from "./question-bank";
 import { LEVELS, TIME_LIMIT, LEVEL_INFO, QUESTIONS_PER_GAME, type Difficulty, type Question } from "./questions";
 import { BATTLE_REVEAL_MS, BATTLE_START_DELAY_MS } from "./battle-timing";
 import { roundXp } from "./player-xp";
+import { canPlayDifficulty, DIFFICULTY_UNLOCK } from "./game-unlocks";
 
 // All documents in gameRounds and battleQuestionSets are server-only.
 type Fields = Record<string, { stringValue?: string; integerValue?: string; booleanValue?: boolean; timestampValue?: string; arrayValue?: { values?: { stringValue?: string }[] }; mapValue?: { fields: Fields } }>;
@@ -52,6 +53,71 @@ function view(id: string, r: Round) {
 export const validId = (id: unknown): id is string => typeof id === "string" && /^[a-zA-Z0-9]{20}$/.test(id);
 const roundPath = (id: string) => `gameRounds/${id}`;
 const battleId = (matchId: string, uid: string) => digest(`battle:${matchId}:${uid}`).slice(0, 20);
+type Identity = { gamerId: string; referrerUid?: string; referralState?: "pending" | "rewarded" };
+export const REFERRAL_XP = 100;
+const identityPath = (uid: string) => `playerIdentity/${uid}`;
+function identity(doc: Doc): Identity { return JSON.parse(doc.fields.state.stringValue!) as Identity; }
+
+export async function getPlayerIdentity(uid: string): Promise<{ gamerId: string; referralState?: string; referrals: number }> {
+  let doc = await read(identityPath(uid));
+  for (let attempt = 0; !doc && attempt < 5; attempt++) {
+    const gamerId = randomBytes(6).toString("hex").toUpperCase();
+    try {
+      await commit([
+        stateWrite(identityPath(uid), { gamerId }, { exists: false }),
+        stateWrite(`gamerIds/${gamerId}`, { uid }, { exists: false }),
+      ]);
+    } catch (e) {
+      doc = await read(identityPath(uid));
+      if (!doc && attempt === 4) throw e;
+      continue;
+    }
+    doc = await read(identityPath(uid));
+  }
+  if (!doc) throw new GameError(503, "Gamer ID unavailable.");
+  const data = identity(doc);
+  const xp = await read(`playerXp/${uid}`);
+  return { gamerId: data.gamerId, referralState: data.referralState, referrals: Number(xp?.fields.referrals?.integerValue ?? 0) };
+}
+
+export async function claimReferral(uid: string, code: unknown, createdAt: number | null) {
+  if (typeof code !== "string" || !/^[A-F0-9]{12}$/.test(code)) throw new GameError(400, "Enter a valid gamer ID.");
+  if (!createdAt || createdAt > Date.now() + 60_000 || Date.now() - createdAt > 86400_000) {
+    throw new GameError(403, "Referral codes are for new accounts within their first 24 hours.");
+  }
+  await getPlayerIdentity(uid);
+  const [mine, target, xp] = await Promise.all([read(identityPath(uid)), read(`gamerIds/${code}`), read(`playerXp/${uid}`)]);
+  if (!mine || !target) throw new GameError(404, "Gamer ID not found.");
+  const data = identity(mine);
+  const referrerUid = JSON.parse(target.fields.state.stringValue!).uid as string;
+  if (!referrerUid || referrerUid === uid) throw new GameError(400, "You cannot use your own gamer ID.");
+  if (data.referrerUid) {
+    if (data.referrerUid === referrerUid) return { referralState: data.referralState };
+    throw new GameError(409, "A referral is already linked to this account.");
+  }
+  if (Number(xp?.fields.games?.integerValue ?? 0) > 0) throw new GameError(409, "Referral must be linked before your first completed game.");
+  const next: Identity = { ...data, referrerUid, referralState: "pending" };
+  try {
+    await commit([
+      stateWrite(identityPath(uid), next, { updateTime: mine.updateTime }),
+      { update: { name: name(`playerXp/${uid}`), fields: xp ? {} : { xp: int(0), games: int(0) } },
+        ...(xp ? { updateMask: { fieldPaths: [] } } : {}),
+        currentDocument: xp ? { updateTime: xp.updateTime } : { exists: false } },
+    ]);
+  } catch (e) {
+    const latest = await read(identityPath(uid));
+    if (latest && identity(latest).referrerUid === referrerUid) return { referralState: identity(latest).referralState };
+    throw e;
+  }
+  return { referralState: "pending" };
+}
+async function requireDifficulty(uid: string, level: Difficulty) {
+  if (DIFFICULTY_UNLOCK[level] <= 1) return;
+  const xp = await read(`playerXp/${uid}`);
+  if (!canPlayDifficulty(level, Number(xp?.fields.xp?.integerValue ?? 0))) {
+    throw new GameError(403, `Reach player level ${DIFFICULTY_UNLOCK[level]} to unlock this difficulty.`);
+  }
+}
 function validateProfile(profile: unknown): GameProfile {
   if (!profile || typeof profile !== "object") throw new GameError(400, "Invalid profile.");
   const p = profile as Record<string, unknown>;
@@ -92,11 +158,14 @@ export async function startRound(uid: string, level: unknown, matchId?: unknown,
     const players = match?.fields.players?.arrayValue?.values?.map(v => v.stringValue) ?? [];
     if (!match || players.length !== 2 || new Set(players).size !== 2 || !players.includes(uid)) throw new GameError(403, "Match unavailable.");
     opponentUid = players.find(player => player !== uid);
+    const otherChurch = opponentUid ? match.fields.info?.mapValue?.fields?.[opponentUid]?.mapValue?.fields?.denomKey?.stringValue : undefined;
+    if (!otherChurch || otherChurch === gameProfile.denomKey) throw new GameError(403, "Battle requires different denominations.");
     if (match.fields.info?.mapValue?.fields?.[uid]?.mapValue?.fields?.denomKey?.stringValue !== gameProfile.denomKey) {
       throw new GameError(403, "Your church does not match this battle.");
     }
     difficulty = match.fields.level?.stringValue as Difficulty;
     if (!LEVELS.includes(difficulty)) throw new GameError(400, "Invalid match level.");
+    await requireDifficulty(uid, difficulty);
     id = battleId(matchId, uid);
     const existing = await read(roundPath(id));
     if (existing) return view(id, state(existing));
@@ -114,6 +183,7 @@ export async function startRound(uid: string, level: unknown, matchId?: unknown,
     if (!set) throw new GameError(503, "Match unavailable.");
     questions = JSON.parse(set.fields.state.stringValue!) as Question[];
   } else {
+    await requireDifficulty(uid, difficulty);
     questions = await select(difficulty);
   }
   const now = Date.now();
@@ -254,6 +324,25 @@ export async function finishRound(uid: string, id: unknown, attempt = 0): Promis
     country: str(p.country), mode: str(r.mode), points: int(r.score), scoringVersion: int(5),
     level: str(r.level), won: bool(won), voided: bool(false), xp: int(xp), daily: bool(Boolean(r.daily)),
   };
+  const referralWrites: object[] = [];
+  if (xp > 0) {
+    const player = await read(identityPath(uid));
+    const data = player ? identity(player) : null;
+    if (player && data?.referrerUid && data.referralState === "pending") {
+      referralWrites.push(
+        stateWrite(identityPath(uid), { ...data, referralState: "rewarded" }, { updateTime: player.updateTime }),
+        { update: { name: name(`playerXp/${data.referrerUid}`), fields: {} }, updateMask: { fieldPaths: [] },
+          updateTransforms: [
+            { fieldPath: "xp", increment: int(REFERRAL_XP) },
+            { fieldPath: "referrals", increment: int(1) },
+            { fieldPath: "updatedAt", setToServerValue: "REQUEST_TIME" },
+          ] },
+        { update: { name: name(`referralRewards/${uid}`), fields: {
+          referrerUid: str(data.referrerUid), referredUid: str(uid), xp: int(REFERRAL_XP), activityId: str(id),
+        } }, updateTransforms: [{ fieldPath: "createdAt", setToServerValue: "REQUEST_TIME" }], currentDocument: { exists: false } },
+      );
+    }
+  }
   const transforms = [
     { fieldPath: "totalPoints", increment: int(r.score) }, { fieldPath: "rankingPoints", increment: int(r.score) },
     { fieldPath: "gamesPlayed", increment: int(1) }, { fieldPath: "wins", increment: int(Number(won)) },
@@ -280,6 +369,7 @@ export async function finishRound(uid: string, id: unknown, attempt = 0): Promis
           { fieldPath: "updatedAt", setToServerValue: "REQUEST_TIME" },
         ] },
       denomWrite,
+      ...referralWrites,
     ]);
   } catch (e) {
     if (attempt < 4 && e instanceof Error && /Activity changed/.test(e.message)) {

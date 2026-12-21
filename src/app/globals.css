@@ -681,6 +681,15 @@ main:has(.admin-shell) { max-width: 78rem; }
 @media (prefers-reduced-motion: reduce) {
   .xp-reward-card, .xp-track span { animation: none !important; }
 }
+.referral-strip, .referral-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.referral-strip { border: 1px solid var(--line); border-radius: 18px; padding: 12px 16px; background: var(--surface); font-weight: 800; color: var(--ink); }
+.referral-id { display: grid; gap: 4px; border: 1px solid var(--line); border-radius: 16px; background: var(--soft); padding: 14px; }
+.referral-id strong { font-size: 1.3rem; letter-spacing: .08em; overflow-wrap: anywhere; }
+.referral-banner { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 60; width: min(92vw, 500px); padding: 12px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); box-shadow: 0 8px 28px #21152f33; }
+.progress-band { display: grid; grid-template-columns: 90px minmax(0, 1fr) 52px; align-items: center; gap: 10px; font-size: .85rem; }
+.progress-band strong { text-align: right; }
+.progress-band-track { height: 9px; border-radius: 9px; background: var(--soft); overflow: hidden; }
+.progress-band-track > div { height: 100%; border-radius: inherit; background: linear-gradient(90deg,#75529a,#d5a367); }
 .church-actions { flex-wrap: wrap; }
 .home-page { gap: 16px; }
 @media (max-width: 560px) {

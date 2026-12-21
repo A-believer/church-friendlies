@@ -9,6 +9,7 @@ import AppMotion from "@/components/AppMotion";
 import AccountCenter from "@/components/AccountCenter";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
 import XpCelebration from "@/components/XpCelebration";
+import ReferralCenter from "@/components/ReferralCenter";
 import Link from "next/link";
 import "./globals.css";
 
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <ProgressSync />
         <AccountCenter />
         <XpCelebration />
+        <ReferralCenter />
         <Suspense fallback={null}><AnalyticsTracker /></Suspense>
         <main className="mx-auto flex min-h-dvh w-full max-w-4xl flex-col px-4 pb-8 pt-4 md:px-8 md:pt-8">
           <AppMotion>{children}</AppMotion>

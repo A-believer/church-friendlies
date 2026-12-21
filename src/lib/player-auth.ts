@@ -4,6 +4,22 @@ import { createHash } from "node:crypto";
 const verified = new Map<string, { uid: string; until: number }>();
 const pending = new Map<string, Promise<string | null>>();
 
+// Used only when accepting a referral. Firebase supplies the account creation time.
+export async function playerCreatedAt(request: Request, uid: string): Promise<number | null> {
+  const token = request.headers.get("authorization")?.match(/^Bearer ([A-Za-z0-9._-]+)$/)?.[1];
+  const key = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
+  if (!token || token.length > 8192 || !key) return null;
+  const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(key)}`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idToken: token }),
+    cache: "no-store", signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok) return null;
+  const data = await res.json() as { users?: { localId?: string; createdAt?: string; disabled?: boolean }[] };
+  const user = data.users?.[0];
+  const created = Number(user?.createdAt);
+  return user?.localId === uid && !user.disabled && Number.isFinite(created) && created > 0 ? created : null;
+}
+
 export async function verifiedPlayer(request: Request): Promise<string | null> {
   const token = request.headers.get("authorization")?.match(/^Bearer ([A-Za-z0-9._-]+)$/)?.[1];
   const key = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;

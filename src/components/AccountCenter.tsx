@@ -65,11 +65,18 @@ export default function AccountCenter() {
     if (!firebaseConfigured) return;
     let stop: (() => void) | undefined;
     let previous: number | undefined;
+    let previousReferrals: number | undefined;
     const unsubscribe = onAuthStateChanged(getFirebase().auth, u => {
       setGoogle(Boolean(u && !u.isAnonymous));
-      stop?.(); previous = undefined;
+      stop?.(); previous = undefined; previousReferrals = undefined;
       if (u) stop = onSnapshot(doc(getFirebase().db, "playerXp", u.uid), snap => {
         const level = xpProgress(Number(snap.data()?.xp ?? 0)).level;
+        const referrals = Number(snap.data()?.referrals ?? 0);
+        if (previousReferrals !== undefined && referrals > previousReferrals) {
+          window.dispatchEvent(new CustomEvent("player-xp-earned", { detail: (referrals - previousReferrals) * 100 }));
+          void trackEvent("referral_completed", { count: referrals - previousReferrals });
+        }
+        previousReferrals = referrals;
         if (previous !== undefined && level > previous) {
           void trackEvent("player_level_up", { level });
         }

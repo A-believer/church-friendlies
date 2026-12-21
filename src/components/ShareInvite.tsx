@@ -7,10 +7,13 @@ import { firebaseConfigured } from "@/lib/firebase";
 import { LEVEL_INFO, LEVELS, type Difficulty } from "@/lib/questions";
 import type { Profile } from "@/lib/profile";
 import ControlIcon from "./ControlIcon";
+import { DIFFICULTY_UNLOCK } from "@/lib/game-unlocks";
+import { usePlayerLevel } from "@/lib/use-player-level";
 
 export default function ShareInvite({ profile, onProfileChange }: {
   profile: Profile; onProfileChange: (profile: Profile) => void;
 }) {
+  const player = usePlayerLevel();
   const dialog = useRef<HTMLDialogElement>(null);
   const [name, setName] = useState("");
   const [friendName, setFriendName] = useState("");
@@ -73,7 +76,9 @@ export default function ShareInvite({ profile, onProfileChange }: {
         </label>
         <label className="admin-filter">Difficulty
           <select className="admin-input" value={level} onChange={e => setLevel(e.target.value as Difficulty)}>
-            {LEVELS.map(l => <option key={l} value={l}>{LEVEL_INFO[l].name}</option>)}
+            {LEVELS.map(l => <option key={l} value={l} disabled={player.level < DIFFICULTY_UNLOCK[l]}>
+              {LEVEL_INFO[l].name}{player.level < DIFFICULTY_UNLOCK[l] ? " · Level " + DIFFICULTY_UNLOCK[l] : ""}
+            </option>)}
           </select>
         </label>
         <p className="text-xs text-slate-500">Your name and church will appear on the challenge link. The first eligible friend to accept joins.</p>

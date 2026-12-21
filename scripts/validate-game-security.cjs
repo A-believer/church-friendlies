@@ -60,7 +60,7 @@ assert.equal(xpRules.xpProgress(999999).fraction, 1);
 assert.equal(xpRules.roundXp(1, 5, true), 110);
 const game = load("src/lib/game-security.ts", { "./admin-firestore": { firestore }, "./question-store": { gameQuestions: async () => bank },
   "./question-bank": selector, "./questions": shared, "./battle-timing": load("src/lib/battle-timing.ts"),
-  "./player-xp": load("src/lib/player-xp.ts") });
+  "./player-xp": xpRules, "./game-unlocks": load("src/lib/game-unlocks.ts", { "./player-xp": xpRules }) });
 async function main() {
   const profile = { denomKey: "church", denomName: "Church", denomAbbr: "CH", country: "Ghana" };
   const first = await game.startRound("alice", "easy", undefined, profile);
@@ -108,13 +108,32 @@ async function main() {
   assert.deepEqual(await game.finishRound("daily-a", dailyA.roundId), { ...dailySaved, awarded: false });
   assert.equal((await game.startRound("daily-a", "easy", undefined, profile, true)).finished, true);
   now += 4000;
+  await assert.rejects(() => game.startRound("locked", "hard", undefined, profile), /level 3/);
+  const inviter = await game.getPlayerIdentity("inviter");
+  const newPlayer = await game.getPlayerIdentity("new-player");
+  await assert.rejects(() => game.claimReferral("inviter", inviter.gamerId, now), /own gamer ID/);
+  await assert.rejects(() => game.claimReferral("new-player", inviter.gamerId, now - 86400001), /new accounts/);
+  await game.claimReferral("new-player", inviter.gamerId, now);
+  await assert.rejects(() => game.claimReferral("new-player", newPlayer.gamerId, now), /own gamer ID/);
+  let referred = await game.startRound("new-player", "easy", undefined, profile);
+  const referredId = referred.roundId;
+  for (let i = 0; i < 5; i++) {
+    if (i) referred = await game.resumeRound("new-player", referredId);
+    referred = await game.answerRound("new-player", referredId, i, "right");
+  }
+  await game.finishRound("new-player", referredId);
+  await game.finishRound("new-player", referredId);
+  assert.equal(docs.get("playerXp/inviter").fields.xp.integerValue, "100");
+  assert.equal(docs.get("playerXp/inviter").fields.referrals.integerValue, "1");
+  assert.equal((await game.getPlayerIdentity("new-player")).referralState, "rewarded");
+  now += 4000;
   const matchId = "abcdefghijklmnopqrst";
   docs.set("matches/" + matchId, { fields: { info: { mapValue: { fields: Object.fromEntries(["bob", "carol"].map(uid =>
-    [uid, { mapValue: { fields: { denomKey: { stringValue: profile.denomKey } } } }])) } },
+    [uid, { mapValue: { fields: { denomKey: { stringValue: uid === "bob" ? profile.denomKey : "other" } } } }])) } },
     players: { arrayValue: { values: ["bob", "carol"].map(stringValue => ({ stringValue })) } },
     level: { stringValue: "easy" }, createdAt: { timestampValue: new Date(now).toISOString() } }, updateTime: "match" });
   const bob = await game.startRound("bob", "easy", matchId, profile);
-  const carol = await game.startRound("carol", "easy", matchId, profile);
+  const carol = await game.startRound("carol", "easy", matchId, { ...profile, denomKey: "other" });
   assert.equal(bob.question, null);
   await assert.rejects(() => game.startRound("mallory", "easy", matchId, profile), /unavailable/);
   await assert.rejects(() => game.answerRound("bob", bob.roundId, 0, "right"), /not started/);
@@ -144,6 +163,11 @@ async function main() {
       now += 10_000;
       const uid = mode + level;
       const opponent = uid + "other";
+      if (level === "hard" || level === "expert") {
+        for (const player of [uid, opponent]) docs.set("playerXp/" + player, {
+          fields: { xp: { integerValue: "500" }, games: { integerValue: "5" } }, updateTime: String(++version),
+        });
+      }
       const otherProfile = { ...profile, denomKey: "other", denomName: "Other", denomAbbr: "OT" };
       const id = crypto.randomBytes(10).toString("hex");
       if (mode !== "solo") docs.set("matches/" + id, {

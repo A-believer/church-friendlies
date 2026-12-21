@@ -11,6 +11,7 @@ import ShareInvite from "@/components/ShareInvite";
 import { PlayerCard } from "@/components/AccountCenter";
 import InfoButton from "@/components/InfoButton";
 import BrandMark from "@/components/BrandMark";
+import { ReferralButton } from "@/components/ReferralCenter";
 import { trackEvent } from "@/lib/analytics";
 import { profileLocation, useProfile, type Profile } from "@/lib/profile";
 import { firebaseConfigured } from "@/lib/firebase";
@@ -76,6 +77,7 @@ export default function Home() {
           <button className="font-bold underline" onClick={() => save(profile)}>Retry</button>
         </p>}
         <PlayerCard name={profile.displayName} />
+        <div className="referral-strip"><span>Invite new players for XP</span><ReferralButton /></div>
         <section className="daily-feature" aria-label="Daily Faith Challenge">
           <div className="daily-heading"><span className="daily-mark" aria-hidden>✦</span><span>Daily challenge</span>
             <InfoButton title="Daily Faith Challenge">Play five Bible questions for a bonus of 15 XP. Everyone gets the same set, which refreshes at 00:00 UTC. One scored attempt is available each day.</InfoButton>

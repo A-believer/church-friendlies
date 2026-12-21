@@ -6,6 +6,7 @@ import BrandMark from "@/components/BrandMark";
 import GameStatsPanel from "@/components/GameStatsPanel";
 import SocialGraphics from "@/components/SocialGraphics";
 import QuestionManager from "@/components/QuestionManager";
+import AdminProgression from "@/components/AdminProgression";
 import { COUNTRIES } from "@/lib/locations";
 import { ADMIN_PAGE_SIZE } from "@/lib/admin-pagination";
 import type { Activity, ActivitySort, BoardEntry, Standings, StandingKey } from "@/lib/admin-firestore";
@@ -107,6 +108,7 @@ const sections = [
   { key: "graphics", label: "Social graphics", description: "Create shareable stats", icon: "chart" },
   { key: "visitors", label: "Visitors", description: "Traffic and browser IDs", icon: "visitors" },
   { key: "players", label: "Players", description: "Player profiles", icon: "person" },
+  { key: "progression", label: "XP & referrals", description: "Levels and rewards", icon: "trophy" },
 ] as const;
 type Section = typeof sections[number]["key"];
 
@@ -242,6 +244,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
         onNext={() => { if (report?.nextPageToken) { setVisitTokens((t) => [...t.slice(0, visitPage + 1), report.nextPageToken]); setVisitPage((p) => p + 1); setReport(null); } }} />
     </section>}
     {tab === "players" && <PlayerTable refresh={refresh} />}
+    {tab === "progression" && <AdminProgression refresh={refresh} />}
     {tab === "live" && <LivePanel refresh={refresh} />}
     {selectedVisitor && <Modal title="Visitor details" onClose={() => setSelectedVisitor(null)}>
       <dl className="admin-details"><dt>Browser ID</dt><dd className="break-all">{selectedVisitor.id}</dd>
