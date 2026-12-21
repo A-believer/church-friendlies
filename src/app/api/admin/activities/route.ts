@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAdmin, sameOrigin } from "@/lib/admin-auth";
-import { editActivity, listActivities } from "@/lib/admin-firestore";
+import { ACTIVITY_SORTS, editActivity, listActivities, type ActivitySort } from "@/lib/admin-firestore";
 import { COUNTRIES } from "@/lib/locations";
 
 
@@ -8,8 +8,17 @@ const headers = { "Cache-Control": "no-store" };
 export async function GET(request: Request) {
   if (!(await isAdmin())) return NextResponse.json({ error: "Sign in required." }, { status: 401, headers });
   try {
-    const token = new URL(request.url).searchParams.get("pageToken") ?? "";
-    return NextResponse.json(await listActivities(token), { headers });
+    const params = new URL(request.url).searchParams;
+    const sort = params.get("sort") ?? "createdAt";
+    const direction = params.get("direction") ?? "desc";
+    const filter = params.get("filter") ?? "";
+    const country = params.get("country") ?? "";
+    if (!ACTIVITY_SORTS.includes(sort as ActivitySort) || !["asc", "desc"].includes(direction)
+      || !["", "solo", "battle", "active", "voided"].includes(filter)
+      || (country && country !== "Unknown" && !COUNTRIES.includes(country))) {
+      return NextResponse.json({ error: "Invalid table options." }, { status: 400, headers });
+    }
+    return NextResponse.json(await listActivities(params.get("pageToken") ?? "", sort as ActivitySort, direction as "asc" | "desc", filter, country), { headers });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not load activities.";
     return NextResponse.json({ error: message }, { status: 503, headers });

@@ -1,11 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import { Nunito } from "next/font/google";
 import Preferences from "@/components/Preferences";
+import VisitTracker from "@/components/VisitTracker";
+import Link from "next/link";
 import "./globals.css";
 
 const nunito = Nunito({ variable: "--font-nunito", subsets: ["latin"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://church-friendlies.vercel.app"),
   title: "Church Friendlies — Bible Quiz Games",
   description:
     "Know the Word? Put your Bible knowledge to the test with quick quizzes and friendly church vs church challenges. Play, discover, and help your church rise.",
@@ -13,6 +16,13 @@ export const metadata: Metadata = {
     title: "Church Friendlies — Play the Word",
     description: "Five questions. One friendly challenge. Test your Bible knowledge and help your church rise.",
     type: "website",
+    images: [{ url: "/promos/church-friendlies-social.png", width: 1200, height: 630, alt: "Church Friendlies Bible quiz artwork with a stained-glass book" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Church Friendlies — Bible Quiz Games",
+    description: "Five questions. One friendly challenge.",
+    images: ["/promos/church-friendlies-social.png"],
   },
 };
 
@@ -29,9 +39,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem('churchfriendlies.theme');document.documentElement.dataset.theme=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch(e){}` }} />
       </head>
       <body className="min-h-full font-sans">
+        <VisitTracker />
         <main className="mx-auto flex min-h-dvh w-full max-w-4xl flex-col px-4 pb-8 pt-4 md:px-8 md:pt-8">
           {children}
-          <Preferences />
+          <footer className="mt-6 flex items-end justify-between">
+            <Link href="/privacy" className="text-sm font-semibold text-slate-500">Privacy</Link>
+            <Preferences />
+          </footer>
         </main>
       </body>
     </html>

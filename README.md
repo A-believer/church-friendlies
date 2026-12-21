@@ -46,6 +46,14 @@ The local `.env.local` file can contain single-line JSON. Keep it and any downlo
 
 The password session lasts eight hours. Login throttling is local to each server instance. Add a shared rate limiter or hosting-level protection for a public deployment. Rotating the session secret invalidates existing sessions.
 
+The dashboard includes sortable, paginated activity tables, game and country filters, detail dialogs and controls for editing scores, wins, country and void status. The Leaderboard tab shows leading and trailing churches, with an optional country filter. Country rankings sum active games recorded in that country under the current scoring system. Player profiles and live match updates are also available.
+
+Visitor statistics start when the tracking feature is deployed. Each browser stores a random ID locally. The server stores its hash once per browser and once per UTC day in `visitors` and `visitDays/{day}/visitors`. The dashboard counts unique browsers, so clearing storage or using another browser can count again. These are not authenticated user counts. The app does not store IP addresses in these records. Configure retention and hosting-level rate limiting for your deployment.
+
+## Promotional assets
+
+The two PNGs and a 12-second silent MP4 are in `public/promos`. Run `npm run render:promos` to regenerate them and the Open Graph image. The social image is also used for link previews. Set `NEXT_PUBLIC_SITE_URL` to your production origin if it differs from the default Vercel URL.
+
 ## Data and privacy
 
 Selecting a church or denomination triggers an optional browser location request. When permission is granted, the browser sends current coordinates directly to [BigDataCloud](https://www.bigdatacloud.com/docs/article/why-is-reverse-geocoding-api-free), which also sees the requesting IP. Church Friendlies stores only the country and church details. If permission is denied or lookup fails, the player can continue with an unknown country. Location access requires HTTPS or localhost. Firebase Anonymous Auth supplies a random ID for matchmaking and activity records.

@@ -1,4 +1,4 @@
-import { createSign } from "node:crypto";
+import { createHash, createSign } from "node:crypto";
 
 type Value = { stringValue?: string; integerValue?: string; booleanValue?: boolean; timestampValue?: string; arrayValue?: { values?: Value[] } };
 type FireDocument = { name: string; fields: Record<string, Value>; updateTime: string };
@@ -76,11 +76,132 @@ function decode(doc: FireDocument): Activity {
     createdAt: f.createdAt?.timestampValue ?? "",
   };
 }
-export async function listActivities(pageToken = "") {
-  const params = new URLSearchParams({ pageSize: "100", orderBy: "createdAt desc" });
+export const ACTIVITY_SORTS = ["createdAt", "denomName", "country", "points", "mode"] as const;
+export type ActivitySort = typeof ACTIVITY_SORTS[number];
+export async function listActivities(pageToken = "", sort: ActivitySort = "createdAt", direction: "asc" | "desc" = "desc", filter = "", country = "") {
+  let cursor = { token: "", offset: 0 };
+  if (pageToken) {
+    try {
+      const parsed = JSON.parse(Buffer.from(pageToken, "base64url").toString()) as typeof cursor;
+      if (typeof parsed.token !== "string" || !Number.isInteger(parsed.offset) || parsed.offset < 0 || parsed.offset > 25) throw new Error();
+      cursor = parsed;
+    } catch { throw new Error("Invalid page token. Refresh the table."); }
+  }
+  const activities: Activity[] = [];
+  for (let scan = 0; scan < 12; scan++) {
+    const params = new URLSearchParams({ pageSize: "25", orderBy: `${sort} ${direction}` });
+    if (cursor.token) params.set("pageToken", cursor.token);
+    const data = await firestore(`/activities?${params}`) as { documents?: FireDocument[]; nextPageToken?: string };
+    const docs = data.documents ?? [];
+    for (let i = cursor.offset; i < docs.length; i++) {
+      const row = decode(docs[i]);
+      const matchesFilter = !filter || row.mode === filter || (filter === "voided" && row.voided) || (filter === "active" && !row.voided);
+      if (matchesFilter && (!country || row.country === country)) activities.push(row);
+      if (activities.length === 25) {
+        const next = i + 1 < docs.length ? { token: cursor.token, offset: i + 1 }
+          : data.nextPageToken ? { token: data.nextPageToken, offset: 0 } : null;
+        return { activities, nextPageToken: next ? Buffer.from(JSON.stringify(next)).toString("base64url") : "" };
+      }
+    }
+    if (!data.nextPageToken) return { activities, nextPageToken: "" };
+    cursor = { token: data.nextPageToken, offset: 0 };
+  }
+  return { activities, nextPageToken: Buffer.from(JSON.stringify(cursor)).toString("base64url") };
+}
+
+export type BoardEntry = { key: string; name: string; points: number; rank: number };
+export async function adminLeaderboard(country = "") {
+  const scores = new Map<string, { name: string; points: number }>();
+  if (!country) {
+    let token = "";
+    do {
+      const params = new URLSearchParams({ pageSize: "300", orderBy: "rankingPoints desc" });
+      if (token) params.set("pageToken", token);
+      const data = await firestore(`/denominations?${params}`) as { documents?: FireDocument[]; nextPageToken?: string };
+      for (const doc of data.documents ?? []) {
+        if (doc.fields.rankingPoints?.integerValue === undefined) continue;
+        const key = doc.name.split("/").at(-1)!;
+        scores.set(key, { name: doc.fields.name?.stringValue ?? key, points: Number(doc.fields.rankingPoints.integerValue) });
+      }
+      token = data.nextPageToken ?? "";
+    } while (token);
+  } else {
+    let last = "";
+    do {
+      const query = {
+        from: [{ collectionId: "activities" }],
+        where: { fieldFilter: { field: { fieldPath: "country" }, op: "EQUAL", value: { stringValue: country } } },
+        orderBy: [{ field: { fieldPath: "__name__" }, direction: "ASCENDING" }],
+        limit: 300,
+        ...(last ? { startAt: { values: [{ referenceValue: last }], before: false } } : {}),
+      };
+      const data = await firestore(":runQuery", { method: "POST", body: JSON.stringify({ structuredQuery: query }) }) as { document?: FireDocument }[];
+      const docs = data.flatMap((item) => item.document ? [item.document] : []);
+      for (const doc of docs) {
+        const f = doc.fields;
+        if (f.voided?.booleanValue || f.scoringVersion?.integerValue !== "2") continue;
+        const key = f.denomKey?.stringValue;
+        if (!key) continue;
+        const entry = scores.get(key) ?? { name: f.denomName?.stringValue ?? key, points: 0 };
+        entry.points += Number(f.points?.integerValue ?? 0);
+        scores.set(key, entry);
+      }
+      last = docs.length === 300 ? docs[docs.length - 1].name : "";
+    } while (last);
+  }
+  let previous = -1, rank = 0;
+  const entries: BoardEntry[] = [...scores].map(([key, value]) => ({ key, ...value, rank: 0 }))
+    .sort((a, b) => b.points - a.points || a.name.localeCompare(b.name) || a.key.localeCompare(b.key))
+    .map((entry, index) => {
+      if (entry.points !== previous) rank = index + 1;
+      previous = entry.points;
+      return { ...entry, rank };
+    });
+  return { entries, leaders: entries.filter((e) => e.rank === 1), trailing: entries.filter((e) => e.points === entries.at(-1)?.points) };
+}
+
+export function validDay(day: string) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(day) && !Number.isNaN(Date.parse(day)) && new Date(day).toISOString().slice(0, 10) === day;
+}
+
+// One random browser ID per visitor, with a separate record per UTC day.
+export async function recordVisit(browserId: string, day: string) {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(browserId) || !validDay(day)) {
+    throw new Error("Invalid visit.");
+  }
+  const id = createHash("sha256").update(browserId).digest("hex");
+  const token = await accessToken();
+  const fields = { firstSeen: { timestampValue: new Date().toISOString() }, day: { stringValue: day } };
+  for (const path of [`visitors/${id}`, `visitDays/${day}/visitors/${id}`]) {
+    const res = await fetch(`https://firestore.googleapis.com/v1/${root()}/${path}?currentDocument.exists=false`, {
+      method: "PATCH", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ fields }), cache: "no-store",
+    });
+    if (!res.ok && res.status !== 409 && res.status !== 412) throw new Error(`Visit recording failed (HTTP ${res.status}).`);
+  }
+}
+
+async function countVisitors(parent = "") {
+  const data = await firestore(`${parent}:runAggregationQuery`, {
+    method: "POST", body: JSON.stringify({ structuredAggregationQuery: {
+      structuredQuery: { from: [{ collectionId: "visitors" }] }, aggregations: [{ alias: "total", count: {} }],
+    } }),
+  }) as { result?: { aggregateFields?: { total?: { integerValue?: string } } } }[];
+  return Number(data[0]?.result?.aggregateFields?.total?.integerValue ?? 0);
+}
+
+export async function visitorReport(day: string, pageToken = "") {
+  if (!validDay(day)) throw new Error("Choose a valid date.");
+  const today = new Date().toISOString().slice(0, 10);
+  const params = new URLSearchParams({ pageSize: "25", orderBy: "firstSeen desc" });
   if (pageToken) params.set("pageToken", pageToken);
-  const data = await firestore(`/activities?${params}`) as { documents?: FireDocument[]; nextPageToken?: string };
-  return { activities: (data.documents ?? []).map(decode), nextPageToken: data.nextPageToken ?? "" };
+  const [total, todayCount, dayCount, data] = await Promise.all([
+    countVisitors(), countVisitors(`/visitDays/${today}`), countVisitors(`/visitDays/${day}`),
+    firestore(`/visitDays/${day}/visitors?${params}`) as Promise<{ documents?: FireDocument[]; nextPageToken?: string }>,
+  ]);
+  return { total, todayCount, dayCount, day, visitors: (data.documents ?? []).map((d) => ({
+    id: d.name.split("/").at(-1)!, firstSeen: d.fields.firstSeen?.timestampValue ?? "", day,
+  })), nextPageToken: data.nextPageToken ?? "" };
 }
 export async function listPlayers(pageToken = "") {
   const params = new URLSearchParams({ pageSize: "100", orderBy: "updatedAt desc" });
