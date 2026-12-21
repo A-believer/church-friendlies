@@ -50,10 +50,10 @@ export default function Preferences() {
         <ThemeIcon dark={dark} />
         <span>Theme</span>
       </button>
-      {open && <div className="absolute bottom-12 right-0 z-20 grid w-36 gap-1 rounded-2xl bg-white p-2 shadow-lg ring-1 ring-slate-200">
+      {open && <div className="theme-menu">
         {(["light", "dark", "system"] as const).map((choice) => (
           <button key={choice} type="button" aria-pressed={theme === choice} onClick={() => choose(choice)}
-            className={`flex items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-semibold text-slate-700 ${theme === choice ? "bg-indigo-50" : ""}`}>
+            className="theme-option">
             {choice === "system" ? <span aria-hidden>▣</span> : <ThemeIcon dark={choice === "dark"} />}
             {choice[0].toUpperCase() + choice.slice(1)} {theme === choice && <span aria-hidden>✓</span>}
           </button>

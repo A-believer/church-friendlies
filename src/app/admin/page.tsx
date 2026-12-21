@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import TopBar from "@/components/TopBar";
+import Link from "next/link";
+import BrandMark from "@/components/BrandMark";
 import GameStatsPanel from "@/components/GameStatsPanel";
 import { COUNTRIES } from "@/lib/locations";
 import type { Activity, ActivitySort, BoardEntry, Standings, StandingKey } from "@/lib/admin-firestore";
@@ -56,11 +57,16 @@ export default function AdminPage() {
     } catch { setError("Sign out failed. Try again."); }
   }
   return <div className="admin-shell">
-    <TopBar title="Admin dashboard" />
+    <header className="admin-topbar">
+      <Link href="/" className="admin-brand"><BrandMark size={34} /><span>Church Friendlies</span></Link>
+      <span className="admin-topbar-label">Administration</span>
+    </header>
     {error && <p role="alert" className="admin-error">{error}</p>}
     {auth === "checking" && <p role="status">Checking session…</p>}
-    {auth === "signedOut" && <form onSubmit={login} className="admin-panel grid gap-3">
+    {auth === "signedOut" && <form onSubmit={login} className="admin-panel admin-signin grid gap-3">
+      <p className="admin-eyebrow">Administration</p>
       <h2 className="text-xl font-black">Admin sign in</h2>
+      <p className="admin-note">Enter your administrator password to access the dashboard.</p>
       <label htmlFor="admin-password">Password</label>
       <input id="admin-password" type="password" autoComplete="current-password" required value={password}
         onChange={(e) => setPassword(e.target.value)} className="admin-input" />
@@ -70,9 +76,39 @@ export default function AdminPage() {
   </div>;
 }
 
+const sections = [
+  { key: "stats", label: "Game stats", description: "Performance and trends", icon: "chart" },
+  { key: "live", label: "Live activity", description: "Current battles and queue", icon: "pulse" },
+  { key: "activities", label: "Activities", description: "Review game records", icon: "list" },
+  { key: "leaderboard", label: "Leaderboard", description: "Church standings", icon: "trophy" },
+  { key: "visitors", label: "Visitors", description: "Traffic and browser IDs", icon: "visitors" },
+  { key: "players", label: "Players", description: "Player profiles", icon: "person" },
+] as const;
+type Section = typeof sections[number]["key"];
+
+function SectionIcon({ name }: { name: typeof sections[number]["icon"] }) {
+  const paths = {
+    chart: "M4 19h16M7 15v-4m5 4V5m5 10V8",
+    pulse: "M2 12h5l3-7 4 14 3-7h5",
+    list: "M9 6h11M9 12h11M9 18h11M4 6h1m-1 6h1m-1 6h1",
+    trophy: "M8 3h8v6a4 4 0 0 1-8 0V3Zm0 2H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v5m-4 3h8m-6-3h4",
+    visitors: "M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2m2-15a4 4 0 0 1 0 8m2 1a5 5 0 0 1 3 5v1M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z",
+    person: "M4 20v-2a7 7 0 0 1 7-7h2a7 7 0 0 1 7 7v2M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z",
+  };
+  return <svg aria-hidden width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]} /></svg>;
+}
+
 function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [day, setDay] = useState(today);
-  const [tab, setTab] = useState<"stats" | "activities" | "leaderboard" | "visitors" | "players">("stats");
+  const [tab, setTab] = useState<Section>("stats");
+  const [compactNav, setCompactNav] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 850px)");
+    const update = () => setCompactNav(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
   const [report, setReport] = useState<Report | null>(null);
   const [reportError, setReportError] = useState("");
   const [visitTokens, setVisitTokens] = useState([""]);
@@ -93,13 +129,35 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
   }
   const [selectedVisitor, setSelectedVisitor] = useState<Visitor | null>(null);
   return <>
-    <div className="admin-heading">
-      <div><p className="admin-eyebrow">Overview</p><h2>Dashboard</h2></div>
+    <div className="admin-heading admin-page-heading">
+      <div><p className="admin-eyebrow">Control center</p><h2>Dashboard</h2><p className="admin-note">Monitor games, manage records and explore community activity.</p></div>
       <div className="flex flex-wrap gap-2">
         <button className="admin-button" onClick={() => setRefresh((v) => v + 1)}>Refresh</button>
         <button className="admin-button" onClick={onLogout}>Sign out</button>
       </div>
     </div>
+    <div className="admin-workspace">
+    <div className="admin-navigation" role="tablist" aria-label="Dashboard sections" aria-orientation={compactNav ? "horizontal" : "vertical"}>
+      <p className="admin-eyebrow" aria-hidden>Workspace</p>
+      {sections.map((section, index) => <button key={section.key} type="button" role="tab" id={`admin-tab-${section.key}`}
+        aria-selected={tab === section.key} aria-controls="admin-tab-panel" tabIndex={tab === section.key ? 0 : -1}
+        onKeyDown={e => {
+          const previous = compactNav ? "ArrowLeft" : "ArrowUp";
+          const next = compactNav ? "ArrowRight" : "ArrowDown";
+          if (![previous, next, "Home", "End"].includes(e.key)) return;
+          e.preventDefault();
+          const target = e.key === "Home" ? 0 : e.key === "End" ? sections.length - 1
+            : (index + (e.key === next ? 1 : -1) + sections.length) % sections.length;
+          setTab(sections[target].key);
+          document.getElementById(`admin-tab-${sections[target].key}`)?.focus();
+        }}
+        onClick={() => setTab(section.key)} className="admin-nav-item">
+        <span className="admin-nav-icon"><SectionIcon name={section.icon} /></span>
+        <span><strong>{section.label}</strong><small>{section.description}</small></span>
+      </button>)}
+    </div>
+    <div className="admin-content" id="admin-tab-panel" role="tabpanel" aria-labelledby={`admin-tab-${tab}`} tabIndex={0}>
+    {tab === "visitors" && <>
     <section aria-label="Visitor statistics" className="admin-stats">
       <Stat label="All-time visitors" value={report?.total} />
       <Stat label="Today (UTC)" value={report?.todayCount} />
@@ -107,12 +165,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
     </section>
     {reportError && <p role="alert" className="admin-error">{reportError}</p>}
     <p className="admin-note">Visitors are unique browser IDs recorded since tracking began. Dates use UTC.</p>
-    <div className="admin-tabs" role="tablist" aria-label="Dashboard sections">
-      {(["stats", "activities", "leaderboard", "visitors", "players"] as const).map((name) =>
-        <button key={name} role="tab" aria-selected={tab === name} onClick={() => setTab(name)}>
-          {name === "stats" ? "Game stats" : name[0].toUpperCase() + name.slice(1)}
-        </button>)}
-    </div>
+    </>}
     {tab === "stats" && <GameStatsPanel refresh={refresh} />}
     {tab === "activities" && <ActivityTable refresh={refresh} />}
     {tab === "leaderboard" && <LeaderboardTable refresh={refresh} />}
@@ -133,11 +186,13 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
         onNext={() => { if (report?.nextPageToken) { setVisitTokens((t) => [...t.slice(0, visitPage + 1), report.nextPageToken]); setVisitPage((p) => p + 1); } }} />
     </section>}
     {tab === "players" && <PlayerTable refresh={refresh} />}
-    <LivePanel refresh={refresh} />
+    {tab === "live" && <LivePanel refresh={refresh} />}
     {selectedVisitor && <Modal title="Visitor details" onClose={() => setSelectedVisitor(null)}>
       <dl className="admin-details"><dt>Browser ID</dt><dd className="break-all">{selectedVisitor.id}</dd>
         <dt>Day (UTC)</dt><dd>{selectedVisitor.day}</dd><dt>First visit that day</dt><dd>{formatDate(selectedVisitor.firstSeen)}</dd></dl>
     </Modal>}
+    </div>
+    </div>
   </>;
 }
 
