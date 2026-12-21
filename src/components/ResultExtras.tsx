@@ -31,7 +31,7 @@ export default function ResultExtras({ results, profile }: { results: AnswerResu
   }, [profile.denomKey]);
   return (
     <>
-      {showInvite && <section className="share-panel" aria-label="Invite after your first game">
+      {showInvite && <section data-scroll-reveal className="share-panel" aria-label="Invite after your first game">
         <div className="min-w-0 flex-1">
           <h2 className="font-black">Invite your friends</h2>
           <p className="text-sm text-slate-500">

@@ -70,7 +70,7 @@ export default function Home() {
           Your profile is saved on this device. Cloud sync failed.{" "}
           <button className="font-bold underline" onClick={() => save(profile)}>Retry</button>
         </p>}
-        <section className="church-panel">
+        <section data-scroll-reveal className="church-panel">
           <div className="church-symbol" aria-hidden>✦</div>
           <div className="min-w-0 flex-1">
             <p className="panel-label">Playing for</p>
@@ -80,7 +80,7 @@ export default function Home() {
           <button onClick={() => setEditing(true)} className="invite-trigger">Change</button>
         </section>
         <MyDenominationRank profile={profile} />
-        <section aria-labelledby="game-heading" className="game-section">
+        <section data-scroll-reveal aria-labelledby="game-heading" className="game-section">
           <div className="section-heading">
             <h2 id="game-heading">Choose a game</h2>
             <span>5 questions per game</span>
@@ -90,7 +90,7 @@ export default function Home() {
             <ModeCard href="/battle" icon="rivals" title="Church Friendlies Battle" desc="Answer the same questions as a player from another church." />
           </div>
         </section>
-        <section className="share-panel">
+        <section data-scroll-reveal className="share-panel">
           <div><h2 className="font-black">Invite your church friends</h2>
             <p className="text-sm text-slate-500">Share a link that opens your church’s invite.</p></div>
           <ShareInvite profile={profile} onProfileChange={save} />

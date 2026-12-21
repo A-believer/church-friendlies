@@ -9,6 +9,7 @@
     "postbuild": "node scripts/check-security.cjs --build",
     "security:check": "node scripts/check-security.cjs",
     "test:game-security": "node scripts/validate-game-security.cjs",
+    "test:quiz-ux": "node scripts/validate-quiz-ux.cjs",
     "start": "next start",
     "lint": "eslint",
     "test:questions": "node scripts/validate-questions.cjs",
@@ -37,6 +38,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "jsdom": "^26.1.0",
     "sharp": "^0.35.6",
     "tailwindcss": "4.3.3",
     "typescript": "^5"

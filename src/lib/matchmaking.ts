@@ -1,7 +1,6 @@
 import {
   collection,
   doc,
-  getDocs,
   limit,
   onSnapshot,
   query,
@@ -69,6 +68,7 @@ export async function joinQueue(
   let serverOffset = 0; // serverTime - localTime, so heartbeats from other clocks compare fairly
   const timers: ReturnType<typeof setInterval>[] = [];
   let unsub: Unsubscribe | null = null;
+  let queueUnsub: Unsubscribe | null = null;
 
   const info: PlayerInfo = {
     denomKey: profile.denomKey,
@@ -92,6 +92,7 @@ export async function joinQueue(
     stopped = true;
     timers.forEach(clearInterval);
     unsub?.();
+    queueUnsub?.();
   };
 
   unsub = onSnapshot(
@@ -113,19 +114,18 @@ export async function joinQueue(
   );
 
   let matching = false;
+  let waitingPlayers: Record<string, unknown>[] = [];
   const tryMatch = async () => {
     if (stopped || matched || matching) return;
     matching = true;
     try {
-      const snap = await getDocs(query(queueCol, where("status", "==", "waiting"), limit(30)));
       const now = Date.now() + serverOffset;
-      const candidates = snap.docs
-        .map((d) => d.data())
+      const candidates = waitingPlayers
         .filter((d) => d.uid !== uid)
         .filter((d) => d.heartbeat instanceof Timestamp && now - d.heartbeat.toMillis() < STALE_MS)
         .filter((d) => (d.level ?? "medium") === level)
         .filter((d) => d.denomKey !== profile.denomKey && !d.sameDenomOnly)
-        .sort((a, b) => a.heartbeat.toMillis() - b.heartbeat.toMillis());
+        .sort((a, b) => (a.heartbeat as Timestamp).toMillis() - (b.heartbeat as Timestamp).toMillis());
 
       for (const c of candidates) {
         if (stopped || matched) return;
@@ -140,7 +140,7 @@ export async function joinQueue(
             players: [uid, t.uid],
             info: {
               [uid]: info,
-              [t.uid]: {
+              [t.uid as string]: {
                 denomKey: t.denomKey,
                 denomName: t.denomName,
                 denomAbbr: t.denomAbbr,
@@ -167,14 +167,17 @@ export async function joinQueue(
     }
   };
 
+  // Listen for changes instead of downloading the whole waiting queue on every retry.
+  queueUnsub = onSnapshot(query(queueCol, where("status", "==", "waiting"), limit(30)), snap => {
+    waitingPlayers = snap.docs.map(d => d.data());
+    void tryMatch();
+  }, onError);
   timers.push(setInterval(tryMatch, RETRY_MS));
   timers.push(
     setInterval(() => {
       if (!stopped && !matched) updateDoc(myRef, { heartbeat: serverTimestamp() }).catch(() => {});
     }, HEARTBEAT_MS)
   );
-  tryMatch();
-
   return () => {
     const wasMatched = matched;
     stop();
@@ -189,6 +192,7 @@ export function subscribeMatch(matchId: string, cb: (m: MatchDoc) => void, onErr
     (s) => {
       // Wait for the server timestamp before starting the shared countdown.
       if (s.exists() && s.data().createdAt instanceof Timestamp) cb(s.data() as MatchDoc);
+      else if (!s.exists() && !s.metadata.fromCache) onError(new Error("Match not found."));
     },
     onError
   );

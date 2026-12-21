@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { gameRequest } from "@/lib/game-client";
-import { LEVEL_INFO, QUESTIONS_PER_GAME, type Difficulty, type Question } from "@/lib/questions";
+import { LEVEL_INFO, QUESTIONS_PER_GAME, TIME_LIMIT, type Difficulty, type Question } from "@/lib/questions";
 import type { Profile } from "@/lib/profile";
+import { BATTLE_REVEAL_MS } from "@/lib/battle-timing";
 
 export interface AnswerResult {
   questionId: string;
@@ -12,32 +14,65 @@ export interface AnswerResult {
   correct: boolean;
   points: number;
 }
-type PublicQuestion = Omit<Question, "reference">;
-type View = { roundId: string; score: number; index: number; finished: boolean; answers: AnswerResult[];
-  question: PublicQuestion | null; starts: number; deadline: number; serverNow: number };
+
+type View = { roundId: string; score: number; index: number; finished: boolean; awaitingNext: boolean; answers: AnswerResult[];
+  question: Omit<Question, "reference"> | null; starts: number; deadline: number; serverNow: number;
+  opponentAnswer?: { index: number; choice: string | null } | null };
 
 type Props = {
   level: Difficulty; profile: Profile; matchId?: string;
+  opponent?: { name: string; answered: number };
   onFinish: (results: AnswerResult[], score: number, roundId: string) => void;
   topSlot?: (score: number) => React.ReactNode;
+  waitingSlot?: React.ReactNode;
 };
 
-export default function QuizRunner({ level, profile, matchId, onFinish, topSlot }: Props) {
+function Clock({ deadline, offset, level, revealed }: { deadline: number; offset: number; level: Difficulty; revealed: boolean }) {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    if (revealed) return;
+    const timer = setInterval(() => setNow(Date.now()), 200);
+    return () => clearInterval(timer);
+  }, [revealed]);
+  const remaining = Math.max(0, deadline - (now + offset));
+  const fraction = Math.min(1, remaining / (TIME_LIMIT[level] * 1000));
+  return <div className="flex items-center gap-2">
+    {revealed && <span>Answer revealed</span>}
+    <div role="timer" aria-label={revealed ? "Answer revealed" : `${Math.ceil(remaining / 1000)} seconds remaining`}
+      className={`relative grid h-14 w-14 place-items-center rounded-full ${fraction < 0.25 && !revealed ? "text-rose-600" : "text-indigo-600"}`}>
+      <svg viewBox="0 0 48 48" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden>
+        <circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" strokeOpacity=".16" strokeWidth="3" />
+        <circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"
+          strokeDasharray="131.947" strokeDashoffset={131.947 * (1 - (revealed ? 0 : fraction))}
+          style={{ transition: "stroke-dashoffset 200ms linear" }} />
+      </svg>
+      <span className="text-lg font-black tabular-nums">{revealed ? "✓" : Math.ceil(remaining / 1000)}</span>
+    </div>
+  </div>;
+}
+
+export default function QuizRunner({ level, profile, matchId, opponent, onFinish, topSlot, waitingSlot }: Props) {
   const [view, setView] = useState<View | null>(null);
   const [reveal, setReveal] = useState<AnswerResult | null>(null);
+  const [nextView, setNextView] = useState<View | null>(null);
+  const [opponentChoice, setOpponentChoice] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [now, setNow] = useState(Date.now);
   const [offset, setOffset] = useState(0);
+  const [retry, setRetry] = useState(0);
   const starting = useRef<Promise<View> | null>(null);
   const submitting = useRef(false);
   const pendingChoice = useRef<string | null>(null);
+  const revealAt = useRef(0);
+  const questionHeading = useRef<HTMLHeadingElement>(null);
   const finishRef = useRef(onFinish);
+  const finishedId = useRef("");
   useEffect(() => { finishRef.current = onFinish; }, [onFinish]);
+  const questionId = view?.question?.id;
+  useEffect(() => { if (questionId) questionHeading.current?.focus(); }, [questionId]);
 
   function apply(v: View) {
     setOffset(v.serverNow - Date.now());
-    setNow(Date.now());
     setView(v);
   }
   useEffect(() => {
@@ -46,11 +81,6 @@ export default function QuizRunner({ level, profile, matchId, onFinish, topSlot 
     starting.current.then(v => { if (active) apply(v); }).catch(e => { if (active) setError(e.message); });
     return () => { active = false; };
   }, [level, profile, matchId]);
-
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 100);
-    return () => clearInterval(timer);
-  }, []);
 
   async function submit(choice: string | null) {
     if (!view || view.finished || reveal || submitting.current) return;
@@ -61,81 +91,146 @@ export default function QuizRunner({ level, profile, matchId, onFinish, topSlot 
       const next = await gameRequest<View & { result: AnswerResult }>({
         action: "answer", roundId: view.roundId, index: view.index, choice,
       });
+      revealAt.current = Date.now();
       setReveal(next.result);
+      setNextView(next);
+      setOpponentChoice(null);
       setOffset(next.serverNow - Date.now());
-      // Keep the displayed question until the reveal has finished.
-      setTimeout(() => {
-        setReveal(null);
-        setNow(Date.now());
-        setView(next);
-        submitting.current = false;
-        setBusy(false);
-      }, matchId ? 1500 : 1500);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not submit answer.");
-      submitting.current = false; setBusy(false);
-    }
+    } finally { submitting.current = false; setBusy(false); }
   }
-  const serverNow = now + offset;
+
+  async function continueSolo() {
+    if (!nextView || submitting.current) return;
+    submitting.current = true;
+    setBusy(true); setError("");
+    try {
+      const ready = nextView.finished ? nextView : await gameRequest<View>({ action: "resume", roundId: nextView.roundId });
+      setReveal(null); setNextView(null); apply(ready);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not load the next question.");
+    } finally { submitting.current = false; setBusy(false); }
+  }
+
+  // Keep the previous question mounted while the server prepares the next slot.
+  const roundId = view?.roundId;
+  const awaitingBattle = Boolean(matchId && reveal && nextView);
+  const initialWaiting = Boolean(view && !view.question && !view.finished && !reveal);
+  const nextIndex = nextView?.index;
+  const opponentAnswered = opponent?.answered ?? 0;
   useEffect(() => {
-    if (view && !view.finished && !reveal && !error && !busy && serverNow > view.deadline) {
-      const timer = setTimeout(() => void submit(null), 0);
-      return () => clearTimeout(timer);
+    if (!roundId || (!awaitingBattle && !initialWaiting)) return;
+    let active = true;
+    let timer: ReturnType<typeof setTimeout>;
+    let failures = 0;
+    const schedule = (delay: number) => { timer = setTimeout(load, Math.max(50, delay)); };
+    async function load() {
+      try {
+        const ready = await gameRequest<View>({ action: "resume", roundId });
+        if (!active) return;
+        failures = 0;
+        setError("");
+        setOffset(ready.serverNow - Date.now());
+        if (ready.opponentAnswer?.index === (nextIndex ?? 0) - 1) setOpponentChoice(ready.opponentAnswer.choice);
+        if (ready.finished && awaitingBattle) {
+          scheduleFinish(ready, Math.max(0, revealAt.current + BATTLE_REVEAL_MS - Date.now()));
+        } else if (ready.question) {
+          setReveal(null); setNextView(null); apply(ready);
+        } else {
+          schedule(ready.starts - ready.serverNow + 60);
+        }
+      } catch {
+        if (!active) return;
+        setError("Connection interrupted. Reconnecting…");
+        schedule(Math.min(8000, 500 * 2 ** failures++));
+      }
     }
-    // The clock drives timeouts. The submit handler uses the current view.
+    function scheduleFinish(ready: View, delay: number) {
+      timer = setTimeout(() => {
+        if (!active) return;
+        setReveal(null); setNextView(null); apply(ready);
+      }, delay);
+    }
+    // Fetch immediately to discover whether both players have answered.
+    if (awaitingBattle) schedule(0);
+    else schedule((view?.starts ?? 0) - (Date.now() + offset) + 60);
+    return () => { active = false; clearTimeout(timer); };
+    // A new opponent answer can bring the next slot forward.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [now, view, reveal, error, busy]);
+  }, [roundId, awaitingBattle, initialWaiting, nextIndex, opponentAnswered, retry]);
+
+  const deadline = view?.deadline;
+  useEffect(() => {
+    if (!deadline || !view?.question || reveal || busy || error) return;
+    const timer = setTimeout(() => void submit(null), Math.max(0, deadline - (Date.now() + offset) + 50));
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deadline, questionId, reveal, busy, error, offset]);
 
   useEffect(() => {
-    if (view?.finished) finishRef.current(view.answers, view.score, view.roundId);
+    if (view?.finished && finishedId.current !== view.roundId) {
+      finishedId.current = view.roundId;
+      finishRef.current(view.answers, view.score, view.roundId);
+    }
   }, [view]);
 
-  useEffect(() => {
-    if (!view || view.finished || view.question || error) return;
-    let active = true;
-    const timer = setTimeout(() => {
-      gameRequest<View>({ action: "resume", roundId: view.roundId })
-      .then(v => { if (active) apply(v); })
-        .catch(e => { if (active) setError(e.message); });
-    }, Math.max(50, view.starts - (Date.now() + offset) + 50));
-    return () => { active = false; clearTimeout(timer); };
-  }, [view, error, offset]);
-
+  if (!view && !error && waitingSlot) return <>{waitingSlot}<p role="status" className="text-center text-sm">Preparing your questions…</p></>;
   if (!view) return <div role="status" className="quiz-question rounded-3xl p-6">
     {error ? <><p role="alert">{error}</p><button className="admin-button" onClick={() => {
-      starting.current = gameRequest<View>({ action: "start", level, profile, ...(matchId ? { matchId } : {}) });
       setError("");
+      starting.current = gameRequest<View>({ action: "start", level, profile, ...(matchId ? { matchId } : {}) });
       starting.current.then(apply).catch(e => setError(e.message));
     }}>Try again</button></> : "Loading secure round…"}
   </div>;
-  if (!view.question) return <div role="status">
-    {error ? <><p role="alert">{error}</p><button className="admin-button" onClick={() => setError("")}>Retry</button></> : "Waiting for the next question…"}
+  if (!view.question) return <div role="status" className="space-y-4">
+    {waitingSlot}{topSlot?.(view.score)}
+    <div className="quiz-question rounded-3xl p-6 text-center">
+      {error ? <><p>{error}</p><button className="admin-button" onClick={() => setRetry(v => v + 1)}>Retry</button></> : "Preparing your question…"}
+    </div>
   </div>;
   const q = view.question;
-  const seconds = Math.max(0, Math.ceil((view.deadline - serverNow) / 1000));
   return <div className="quiz-runner flex flex-col gap-6">
-    {topSlot?.(view.score)}
+    {topSlot?.(reveal && nextView ? nextView.score : view.score)}
     <div className="flex items-center justify-between text-sm font-semibold text-slate-500">
       <span>Question {view.index + 1}/{QUESTIONS_PER_GAME}</span>
-      <span role="timer">{reveal ? "Answer revealed" : `${seconds} sec`}</span>
+      <Clock deadline={view.deadline} offset={offset} level={level} revealed={Boolean(reveal)} />
     </div>
-    <div className="quiz-question rounded-3xl p-6 shadow-sm md:p-8">
-      <span className="text-xs font-bold">{LEVEL_INFO[q.difficulty].name} · {LEVEL_INFO[q.difficulty].weight} pts</span>
-      <h2 className="mt-5 text-xl font-extrabold leading-relaxed md:text-2xl">{q.question}</h2>
-    </div>
-    <div className="grid gap-4">
-      {q.options.map((opt, i) => {
-        const correct = reveal?.question.options[0] === opt;
-        const chosen = reveal?.chosen === opt;
-        const cls = correct ? "bg-emerald-500 ring-emerald-500 text-white" : chosen ? "bg-rose-500 ring-rose-500 text-white" : "bg-white ring-slate-200 text-slate-800";
-        return <button key={opt} disabled={busy || Boolean(reveal) || serverNow < view.starts}
-          onClick={() => void submit(opt)}
-          className={`flex min-h-14 items-center gap-3 rounded-2xl px-4 py-3 text-left text-base font-semibold ring-2 transition ${cls}`}>
-          <span className="font-black">{correct ? "✓" : chosen ? "✗" : "ABCD"[i]}</span>{opt}
-        </button>;
-      })}
-    </div>
-    {reveal && <p role="status" className="text-center text-sm">{reveal.chosen === null ? "Time up." : reveal.correct ? "Correct!" : "Not quite."} · {reveal.question.reference}</p>}
-    {error && <div role="alert"><p>{error}</p><button className="admin-button" onClick={() => { setError(""); void submit(pendingChoice.current); }}>Retry submission</button></div>}
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div key={q.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0 }} transition={{ duration: 0.16 }} className="flex flex-col gap-5">
+        <div className="quiz-question rounded-3xl p-6 shadow-sm md:p-8">
+          <span className="text-xs font-bold">{LEVEL_INFO[q.difficulty].name} · {LEVEL_INFO[q.difficulty].weight} pts</span>
+          <h2 ref={questionHeading} tabIndex={-1} className="mt-5 text-xl font-extrabold leading-relaxed focus:outline-none md:text-2xl">{q.question}</h2>
+        </div>
+        <div className="grid gap-4">
+          {q.options.map((opt, i) => {
+            const correct = reveal?.question.options[0] === opt;
+            const chosen = reveal?.chosen === opt;
+            const cls = correct ? "bg-emerald-500 ring-emerald-500 text-white" : chosen ? "bg-rose-500 ring-rose-500 text-white" : "bg-white ring-slate-200 text-slate-800";
+            return <motion.button key={opt} whileTap={{ scale: 0.985 }} disabled={busy || Boolean(reveal)}
+              onClick={() => void submit(opt)}
+              className={`flex min-h-14 items-center gap-3 rounded-2xl px-4 py-3 text-left text-base font-semibold ring-2 ${cls}`}>
+              <span className="font-black">{correct ? "✓" : chosen ? "✗" : "ABCD"[i]}</span>
+              <span className="flex-1">{opt}</span>
+              {reveal && opponentChoice === opt && opponent && <span className="rounded-full bg-indigo-700 px-2 py-1 text-xs text-white">{opponent.name}</span>}
+            </motion.button>;
+          })}
+        </div>
+      </motion.div>
+    </AnimatePresence>
+    {reveal && <div role="status" className="space-y-2 text-center text-sm">
+      <p>{reveal.chosen === null ? "Time up." : reveal.correct ? "Correct!" : "Not quite."} · {reveal.question.reference}</p>
+      {matchId ? <div className="mx-auto flex max-w-sm items-center justify-center gap-3 rounded-2xl bg-indigo-50 px-4 py-3 text-indigo-800">
+        <motion.span aria-hidden className="h-4 w-4 rounded-full border-2 border-indigo-200 border-t-indigo-600"
+          animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: "linear" }} />
+        <span>{error || (opponentAnswered < (nextIndex ?? 0) ? "Waiting for your opponent" : "Preparing the next question")}</span>
+      </div> :
+        <button className="compact-button compact-primary" disabled={busy} onClick={() => void continueSolo()}>
+          {busy ? "Loading…" : nextView?.finished ? "See results" : "Next question"}
+        </button>}
+    </div>}
+    {error && <div role="alert"><p>{error}</p>{!reveal &&
+      <button className="admin-button" onClick={() => { setError(""); void submit(pendingChoice.current); }}>Retry submission</button>}</div>}
   </div>;
 }

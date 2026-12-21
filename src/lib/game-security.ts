@@ -8,9 +8,9 @@ import { BATTLE_REVEAL_MS, BATTLE_START_DELAY_MS } from "./battle-timing";
 // All documents in gameRounds and battleQuestionSets are server-only.
 type Fields = Record<string, { stringValue?: string; integerValue?: string; booleanValue?: boolean; timestampValue?: string; arrayValue?: { values?: { stringValue?: string }[] }; mapValue?: { fields: Fields } }>;
 type Doc = { name: string; fields: Fields; updateTime: string };
-type Result = { questionId: string; question: Question; chosen: string | null; correct: boolean; points: number };
+type Result = { questionId: string; question: Question; chosen: string | null; correct: boolean; points: number; answeredAt?: number };
 type GameProfile = { denomKey: string; denomName: string; denomAbbr: string; country: string };
-type Round = { uid: string; profile: GameProfile; level: Difficulty; mode: "solo" | "battle"; matchId?: string; battleStart?: number; questions: Question[]; answers: Result[]; index: number; score: number; starts: number; deadline: number; finished: boolean; activityId?: string };
+type Round = { uid: string; profile: GameProfile; level: Difficulty; mode: "solo" | "battle"; matchId?: string; opponentUid?: string; battleStart?: number; questions: Question[]; answers: Result[]; index: number; score: number; starts: number; deadline: number; finished: boolean; awaitingNext?: boolean; activityId?: string };
 export class GameError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
@@ -45,8 +45,8 @@ function publicQuestion(q: Question) {
   return { id: q.id, difficulty: q.difficulty, question: q.question, options: shuffled(q.options) };
 }
 function view(id: string, r: Round) {
-  return { roundId: id, score: r.score, index: r.index, finished: r.finished, answers: r.answers,
-    question: r.finished || Date.now() < r.starts ? null : publicQuestion(r.questions[r.index]), deadline: r.deadline, starts: r.starts, serverNow: Date.now() };
+  return { roundId: id, score: r.score, index: r.index, finished: r.finished, awaitingNext: Boolean(r.awaitingNext), answers: r.answers,
+    question: r.finished || r.awaitingNext || Date.now() < r.starts ? null : publicQuestion(r.questions[r.index]), deadline: r.deadline, starts: r.starts, serverNow: Date.now() };
 }
 export const validId = (id: unknown): id is string => typeof id === "string" && /^[a-zA-Z0-9]{20}$/.test(id);
 const roundPath = (id: string) => `gameRounds/${id}`;
@@ -68,11 +68,13 @@ export async function startRound(uid: string, level: unknown, matchId?: unknown,
   let id = randomBytes(10).toString("hex");
   let questions: Question[];
   let battleStart: number | undefined;
+  let opponentUid: string | undefined;
   if (matchId !== undefined) {
     if (!validId(matchId)) throw new GameError(400, "Invalid match.");
     const match = await read(`matches/${matchId}`);
     const players = match?.fields.players?.arrayValue?.values?.map(v => v.stringValue) ?? [];
     if (!match || players.length !== 2 || new Set(players).size !== 2 || !players.includes(uid)) throw new GameError(403, "Match unavailable.");
+    opponentUid = players.find(player => player !== uid);
     if (match.fields.info?.mapValue?.fields?.[uid]?.mapValue?.fields?.denomKey?.stringValue !== gameProfile.denomKey) {
       throw new GameError(403, "Your church does not match this battle.");
     }
@@ -100,7 +102,7 @@ export async function startRound(uid: string, level: unknown, matchId?: unknown,
   const now = Date.now();
   const starts = battleStart ?? now;
   const r: Round = { uid, profile: gameProfile, level: difficulty, mode: matchId ? "battle" : "solo",
-    ...(matchId ? { matchId: matchId as string, battleStart } : {}), questions, answers: [], index: 0, score: 0, starts,
+    ...(matchId ? { matchId: matchId as string, battleStart, opponentUid } : {}), questions, answers: [], index: 0, score: 0, starts,
     deadline: starts + TIME_LIMIT[difficulty] * 1000, finished: false };
   // Serialize starts per account to limit rapid question harvesting.
   const throttlePath = `gameStartLimits/${digest(uid)}`;
@@ -130,22 +132,28 @@ export async function answerRound(uid: string, id: unknown, index: unknown, choi
   }
   if (r.finished || index !== r.index) throw new GameError(409, "Answer already submitted.");
   const now = Date.now();
-  if (now < r.starts) throw new GameError(409, "Question has not started.");
+  if (r.awaitingNext || now < r.starts) throw new GameError(409, "Question has not started.");
   const q = r.questions[r.index];
   if (choice !== null && !q.options.includes(choice)) throw new GameError(400, "Invalid choice.");
   const chosen = now > r.deadline + 1000 ? null : choice;
   const correct = chosen === q.options[0];
   const points = correct ? LEVEL_INFO[r.level].weight : 0;
-  const result = { questionId: q.id, question: q, chosen, correct, points };
+  const result = { questionId: q.id, question: q, chosen, correct, points,
+    ...(r.mode === "battle" ? { answeredAt: Math.min(now, r.deadline) } : {}) };
   r.answers.push(result);
   r.score += points;
   r.index++;
   r.finished = r.index === QUESTIONS_PER_GAME;
   if (!r.finished) {
-    r.starts = r.battleStart !== undefined
-      ? r.battleStart + r.index * (TIME_LIMIT[r.level] * 1000 + BATTLE_REVEAL_MS)
-      : now + BATTLE_REVEAL_MS;
-    r.deadline = r.starts + TIME_LIMIT[r.level] * 1000;
+    if (r.battleStart !== undefined) {
+      r.starts = r.deadline + BATTLE_REVEAL_MS;
+      r.deadline = r.starts + TIME_LIMIT[r.level] * 1000;
+    } else {
+      // Solo players can read the explanation before starting the next clock.
+      r.awaitingNext = true;
+      r.starts = 0;
+      r.deadline = 0;
+    }
   }
   const writes: object[] = [stateWrite(roundPath(id), r, { updateTime: doc.updateTime })];
   if (r.matchId) writes.push({ update: { name: name(`matches/${r.matchId}/progress/${uid}`),
@@ -159,7 +167,43 @@ export async function resumeRound(uid: string, id: unknown) {
   if (!validId(id)) throw new GameError(400, "Invalid round.");
   const doc = await read(roundPath(id));
   if (!doc || state(doc).uid !== uid) throw new GameError(403, "Round unavailable.");
-  return view(id, state(doc));
+  const r = state(doc);
+  if (r.matchId && r.index > 0) {
+    const match = r.opponentUid ? null : await read(`matches/${r.matchId}`);
+    const other = r.opponentUid ?? match?.fields.players?.arrayValue?.values?.map(v => v.stringValue).find(v => v && v !== uid);
+    const opponent = other ? await read(roundPath(battleId(r.matchId, other))) : null;
+    const index = r.index - 1;
+    const theirs = opponent ? state(opponent).answers[index] : undefined;
+    const mine = r.answers[index];
+    if (theirs && mine?.answeredAt !== undefined && theirs.answeredAt !== undefined && !r.finished) {
+      const earlier = Math.max(mine.answeredAt, theirs.answeredAt) + BATTLE_REVEAL_MS;
+      if (earlier < r.starts) {
+        r.starts = earlier;
+        r.deadline = earlier + TIME_LIMIT[r.level] * 1000;
+        try { await commit([stateWrite(roundPath(id), r, { updateTime: doc.updateTime })]); }
+        catch {
+          const latest = await read(roundPath(id));
+          if (!latest) throw new GameError(409, "Round changed. Please retry.");
+          return { ...view(id, state(latest)), opponentAnswer: { index, choice: theirs.chosen } };
+        }
+      }
+    }
+    return { ...view(id, r), opponentAnswer: theirs ? { index, choice: theirs.chosen } : null };
+  }
+  if (r.mode === "solo" && r.awaitingNext && !r.finished) {
+    r.awaitingNext = false;
+    r.starts = Date.now();
+    r.deadline = r.starts + TIME_LIMIT[r.level] * 1000;
+    try {
+      await commit([stateWrite(roundPath(id), r, { updateTime: doc.updateTime })]);
+    } catch (e) {
+      // A repeated continue request may have already started the next question.
+      const latest = await read(roundPath(id));
+      if (!latest || state(latest).awaitingNext) throw e;
+      return view(id, state(latest));
+    }
+  }
+  return view(id, r);
 }
 
 export async function finishRound(uid: string, id: unknown, attempt = 0): Promise<{ activityId: string }> {

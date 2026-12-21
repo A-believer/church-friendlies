@@ -19,15 +19,13 @@ import {
   type MatchDoc,
   type PlayerProgress,
 } from "@/lib/matchmaking";
-import { BATTLE_START_DELAY_MS } from "@/lib/battle-timing";
+import { BATTLE_REVEAL_MS, BATTLE_START_DELAY_MS } from "@/lib/battle-timing";
 import { finishGame } from "@/lib/leaderboard";
-import { QUESTIONS_PER_GAME, LEVEL_INFO, type Difficulty } from "@/lib/questions";
+import { QUESTIONS_PER_GAME, LEVEL_INFO, TIME_LIMIT, type Difficulty } from "@/lib/questions";
 
 import { LevelFeedback, readProgress, saveLevelResult } from "@/components/LevelExperience";
 
 type Phase = "setup" | "searching" | "vs" | "playing" | "waiting" | "done";
-
-const PER_QUESTION_MAX_MS = 17_200;
 
 export default function BattlePage() {
   const router = useRouter();
@@ -86,6 +84,9 @@ export default function BattlePage() {
         (e) => {
           if (generation !== searchGeneration.current) return;
           console.error(e);
+          searchGeneration.current++;
+          cancelRef.current?.();
+          cancelRef.current = null;
           setError("Connection problem. Please try again.");
           setPhase("setup");
         },
@@ -122,6 +123,8 @@ export default function BattlePage() {
   useEffect(() => {
     if (!matchId) return;
     return subscribeMatch(matchId, setMatch, () => {
+      cancelRef.current?.();
+      cancelRef.current = null;
       setError("This match could not be opened. Check the invite or your connection.");
       setMatchId(""); setPhase("setup");
     });
@@ -155,11 +158,12 @@ export default function BattlePage() {
 
   // opponent inactivity timeout (only while we wait for them)
   useEffect(() => {
-    if (phase !== "waiting" || opp?.done) return;
-    const remaining = (QUESTIONS_PER_GAME - (opp?.index ?? 0)) * PER_QUESTION_MAX_MS + 20_000;
+    if (phase !== "waiting" || opp?.done || startsAt === undefined) return;
+    const remaining = Math.max(0, startsAt + QUESTIONS_PER_GAME * TIME_LIMIT[match?.level ?? level] * 1000
+      + (QUESTIONS_PER_GAME - 1) * BATTLE_REVEAL_MS + 10_000 - Date.now());
     const t = setTimeout(() => setOppGone(true), remaining);
     return () => clearTimeout(t);
-  }, [phase, opp]);
+  }, [phase, opp?.done, startsAt, match?.level, level]);
 
   // finish when both done
   useEffect(() => {
@@ -175,7 +179,7 @@ export default function BattlePage() {
 
   // record to leaderboard once
   useEffect(() => {
-    if (phase !== "done" || recorded.current || !profile || !roundId) return;
+    if (phase !== "done" || recorded.current || !profile || !roundId || (oppGone && !opp?.done)) return;
     recorded.current = true;
     if (!firebaseConfigured) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -183,7 +187,7 @@ export default function BattlePage() {
     finishGame(roundId)
       .then((position) => { setRank(position); setSave("saved"); })
       .catch(() => setSave("error"));
-  }, [phase, profile, roundId]);
+  }, [phase, profile, roundId, oppGone, opp?.done]);
 
   const onFinish = useCallback(
     (results: AnswerResult[], total: number, id: string) => {
@@ -235,8 +239,7 @@ export default function BattlePage() {
   }
 
   // ── VS screen ──
-  if (phase === "vs" && oppInfo) {
-    return (
+  const versus = phase === "vs" && oppInfo ? (
       <div className="flex flex-1 flex-col items-center justify-center gap-6 text-center">
         <PlayerBadge label={profile.displayName ? `You · ${profile.displayName}` : "You"} denom={profile.denomAbbr} loc={match!.info[uid].location} cls="bg-indigo-600 text-white" />
         <span className="animate-pop text-5xl font-black text-amber-500">VS</span>
@@ -245,16 +248,17 @@ export default function BattlePage() {
           Starting in <b key={vsCount} className="animate-pop inline-block text-2xl text-indigo-600">{vsCount}</b>
         </p>
       </div>
-    );
-  }
+  ) : undefined;
 
   // ── playing ──
-  if (phase === "playing" && match) {
+  if ((phase === "vs" || phase === "playing") && match) {
     return (
       <QuizRunner
         level={match.level ?? level}
         profile={profile}
         matchId={matchId}
+        opponent={{ name: oppInfo?.denomName ?? "Opponent", answered: opp?.index ?? 0 }}
+        waitingSlot={versus}
         onFinish={onFinish}
         topSlot={(score) => <BattleScoreboard yourScore={score} opponent={oppInfo?.denomAbbr ?? "Opponent"} progress={opp} />}
       />
@@ -275,7 +279,8 @@ export default function BattlePage() {
 
   // ── results ──
   if (phase === "done") {
-    const title = outcome === "win" ? "You won!" : outcome === "lose" ? "Opponent wins" : "It’s a draw!";
+    const incomplete = oppGone && !opp?.done;
+    const title = incomplete ? "Battle ended" : outcome === "win" ? "You won!" : outcome === "lose" ? "Opponent wins" : "It’s a draw!";
     return (
       <div className="flex flex-col gap-4">
         <TopBar title="Church Friendlies Battle — Results" />
@@ -295,10 +300,12 @@ export default function BattlePage() {
         </div>
         <RoundActions level={nextLevel ?? match?.level ?? level} onLevel={setNextLevel} onReplay={resetAll} busy={save === "saving"} battle />
         <LevelFeedback level={match?.level ?? level} correct={myResults.filter(r => r.correct).length} progress={progress} />
-        <SaveStatus state={save} rank={rank} church={profile.denomName} onRetry={() => {
+        {incomplete ? <p role="status" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+          Your opponent didn’t finish. This battle wasn’t added to the church rankings.
+        </p> : <SaveStatus state={save} rank={rank} church={profile.denomName} onRetry={() => {
           setSave("saving");
           finishGame(roundId).then(position => { setRank(position); setSave("saved"); }).catch(() => setSave("error"));
-        }} />
+        }} />}
         <ResultExtras results={myResults} profile={profile} />
       </div>
     );
@@ -314,6 +321,7 @@ export default function BattlePage() {
       {searchSecs > 45 && <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">Matching can take longer when fewer players are online. You can cancel and try Solo Walk.</p>}
     </section>
     <button onClick={cancelSearch} className="min-h-12 rounded-2xl bg-slate-200 font-bold text-slate-700">Cancel search</button>
+    <Link href="/solo" onClick={cancelSearch} className="text-center text-sm font-semibold text-indigo-600 underline">Play solo instead</Link>
   </div>;
   return <GameSetup mode="battle" level={level} onLevel={setLevel} onStart={() => void startSearch()} error={error} />;
 }

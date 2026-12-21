@@ -41,9 +41,10 @@ async function firestore(path, init = {}) {
   return {};
 }
 const shared = load("src/lib/questions.ts");
-const bank = Array.from({ length: 8 }, (_, i) => ({
-  id: "q" + i, difficulty: "easy", question: "Question " + i, options: ["right", "a", "b", "c"], reference: "Ref " + i,
-}));
+const bank = ["easy", "medium", "hard", "expert"].flatMap(difficulty =>
+  Array.from({ length: 8 }, (_, i) => ({
+    id: difficulty + i, difficulty, question: "Question " + i, options: ["right", "a", "b", "c"], reference: "Ref " + i,
+  })));
 const selector = load("src/lib/question-bank.ts", { "./questions": shared });
 const game = load("src/lib/game-security.ts", { "./admin-firestore": { firestore }, "./question-store": { managedQuestions: async () => bank },
   "./question-bank": selector, "./questions": shared, "./battle-timing": load("src/lib/battle-timing.ts") });
@@ -63,6 +64,8 @@ async function main() {
   assert.equal(retry.result.chosen, "right");
   await assert.rejects(() => game.answerRound("alice", first.roundId, 1, "right"), /not started/);
   for (let i = 1; i < 5; i++) {
+    assert.equal(view.awaitingNext, true);
+    view = await game.resumeRound("alice", first.roundId);
     now = view.starts + 1;
     view = await game.answerRound("alice", first.roundId, i, i === 4 ? "right" : "a");
   }
@@ -90,12 +93,74 @@ async function main() {
     bv = await game.answerRound("bob", bob.roundId, i, "right");
     if (i === 0) await assert.rejects(() => game.finishRound("bob", bob.roundId), /incomplete/);
     cv = await game.answerRound("carol", carol.roundId, i, "a");
+    if (i === 0) {
+      const synced = await game.resumeRound("bob", bob.roundId);
+      assert.equal(synced.opponentAnswer.choice, "a");
+      assert.ok(synced.starts < bv.starts, "Both answers advance the next slot early.");
+      bv = synced;
+      await game.resumeRound("carol", carol.roundId);
+    }
     now = bv.starts + 1;
   }
   assert.equal(bv.score, 5);
   assert.equal(cv.score, 0);
   await game.finishRound("bob", bob.roundId);
   assert.equal(docs.get("activities/" + bob.roundId).fields.won.booleanValue, true);
+  // Exercise complete rounds at every difficulty in both modes, including timeouts.
+  for (const level of shared.LEVELS) {
+    for (const mode of ["solo", "battle", "challenge"]) {
+      now += 10_000;
+      const uid = mode + level;
+      const opponent = uid + "other";
+      const otherProfile = { ...profile, denomKey: "other", denomName: "Other", denomAbbr: "OT" };
+      const id = crypto.randomBytes(10).toString("hex");
+      if (mode !== "solo") docs.set("matches/" + id, {
+        fields: {
+          players: { arrayValue: { values: [uid, opponent].map(stringValue => ({ stringValue })) } },
+          info: { mapValue: { fields: Object.fromEntries([uid, opponent].map(p =>
+            [p, { mapValue: { fields: { denomKey: { stringValue: p === uid ? profile.denomKey : otherProfile.denomKey } } } }])) } },
+          level: { stringValue: level }, createdAt: { timestampValue: new Date(now).toISOString() },
+        }, updateTime: "match",
+      });
+      let round = await game.startRound(uid, level, mode !== "solo" ? id : undefined, profile);
+      const roundId = round.roundId;
+      let otherRound;
+      if (mode !== "solo") {
+        otherRound = await game.startRound(opponent, level, id, otherProfile);
+        now = round.starts + 1; round = await game.resumeRound(uid, roundId);
+      }
+      for (let i = 0; i < shared.QUESTIONS_PER_GAME; i++) {
+        assert.equal(round.question.difficulty, level);
+        assert.equal(round.question.reference, undefined);
+        now = i === 2 ? round.deadline + 1100 : Math.max(now, round.starts + 1);
+        round = await game.answerRound(uid, roundId, i, "right");
+        if (otherRound) {
+          await game.answerRound(opponent, otherRound.roundId, i, "a");
+          await game.resumeRound(opponent, otherRound.roundId);
+        }
+        if (i < shared.QUESTIONS_PER_GAME - 1) {
+          if (mode === "solo" || now < round.starts) assert.equal(round.question, null);
+          if (mode === "solo") {
+            now += 60_000; // Reading feedback never consumes the next question's time.
+            round = await game.resumeRound(uid, roundId);
+            assert.equal(round.deadline - round.starts, shared.TIME_LIMIT[level] * 1000);
+          } else {
+            now = Math.max(now, round.starts + 1);
+            round = await game.resumeRound(uid, roundId);
+          }
+        }
+      }
+      assert.equal(round.finished, true);
+      assert.equal(round.score, 4 * shared.LEVEL_INFO[level].weight);
+      if (mode !== "solo") {
+        assert.equal((await game.finishRound(uid, roundId)).activityId, roundId);
+        assert.equal(docs.get("activities/" + roundId).fields.won.booleanValue, true);
+        await game.finishRound(opponent, otherRound.roundId);
+      } else {
+        assert.equal((await game.finishRound(uid, roundId)).activityId, roundId);
+      }
+    }
+  }
   console.log("Game security checks passed.");
 }
 main().catch(e => { console.error(e); process.exitCode = 1; }).finally(() => { Date.now = realNow; });

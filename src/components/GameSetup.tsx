@@ -10,7 +10,7 @@ export default function GameSetup({ mode, level, onLevel, onStart, error, starti
   const battle = mode === "battle";
   return <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
     <TopBar title={battle ? "Church Battle" : "Solo Walk"} />
-    <section className="rounded-3xl bg-indigo-600 p-5 text-white shadow-sm">
+    <section data-scroll-reveal className="rounded-3xl bg-indigo-600 p-5 text-white shadow-sm">
       <p className="text-xs font-bold uppercase tracking-widest text-indigo-200">{battle ? "Head to head" : "Individual practice"}</p>
       <h2 className="mt-1 text-2xl font-black">{battle ? "Challenge another church" : "Test your Bible knowledge"}</h2>
       <p className="mt-2 text-sm text-indigo-100">{battle
@@ -22,7 +22,7 @@ export default function GameSetup({ mode, level, onLevel, onStart, error, starti
       </div>
     </section>
     <LevelPicker value={level} onChange={onLevel} />
-    <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+    <section data-scroll-reveal className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
       <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Your round</p>
       <p className="mt-1 font-black text-slate-800">{LEVEL_INFO[level].name} · {TIME_LIMIT[level]} seconds per question</p>
       <p className="mt-1 text-sm text-slate-500">Up to {QUESTIONS_PER_GAME * LEVEL_INFO[level].weight} points for your church.</p>

@@ -15,7 +15,7 @@ import { firebaseConfigured } from "@/lib/firebase";
 
 import { LevelFeedback, readProgress, saveLevelResult } from "@/components/LevelExperience";
 
-type Phase = "intro" | "countdown" | "playing" | "done";
+type Phase = "intro" | "playing" | "done";
 
 export default function SoloPage() {
   const { profile, loaded } = useProfile();
@@ -23,41 +23,25 @@ export default function SoloPage() {
   const [roundLevel, setRoundLevel] = useState<Difficulty>("easy");
   const [progress, setProgress] = useState(readProgress);
   const [phase, setPhase] = useState<Phase>("intro");
-  const [starting, setStarting] = useState(false);
-  const [error, setError] = useState("");
-  const [count, setCount] = useState(3);
   const [results, setResults] = useState<AnswerResult[]>([]);
   const [score, setScore] = useState(0);
   const [rank, setRank] = useState<number | null>(null);
   const [roundId, setRoundId] = useState("");
   const [save, setSave] = useState<"idle" | "saving" | "saved" | "error" | "offline">("idle");
 
-  const start = async () => {
-    if (starting) return;
-    setStarting(true); setError("");
-    setStarting(false);
+  const start = () => {
     setRoundLevel(level);
     setResults([]);
     setScore(0);
     setRank(null);
     setSave("idle");
-    setPhase("countdown");
-    setCount(3);
-    let c = 3;
-    const t = setInterval(() => {
-      c -= 1;
-      setCount(c);
-      if (c <= 0) {
-        clearInterval(t);
-        setPhase("playing");
-      }
-    }, 800);
+    setPhase("playing");
   };
 
   const finish = useCallback(
     async (r: AnswerResult[], total: number, roundId: string) => {
       setRoundId(roundId);
-      setProgress(saveLevelResult(level, r.filter(x => x.correct).length));
+      setProgress(saveLevelResult(roundLevel, r.filter(x => x.correct).length));
       setResults(r);
       setScore(total);
       setPhase("done");
@@ -72,7 +56,7 @@ export default function SoloPage() {
         setSave("error");
       }
     },
-    [profile, level]
+    [profile, roundLevel]
   );
 
   if (!loaded) return null;
@@ -81,16 +65,6 @@ export default function SoloPage() {
       <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
         <p className="text-slate-600">Tell us your church first.</p>
         <Link href="/" className="rounded-2xl bg-indigo-600 px-6 py-3 font-bold text-white">Set up</Link>
-      </div>
-    );
-  }
-
-  if (phase === "countdown") {
-    return (
-      <div className="flex flex-1 items-center justify-center">
-        <span key={count} className="animate-pop text-8xl font-black text-indigo-600">
-          {count > 0 ? count : "Go!"}
-        </span>
       </div>
     );
   }
@@ -114,7 +88,7 @@ export default function SoloPage() {
           <p className="mt-1 font-bold">{correct}/{QUESTIONS_PER_GAME} correct</p>
           <p className="mt-2 text-sm text-indigo-100">{msg}</p>
         </div>
-        <RoundActions level={level} onLevel={setLevel} onReplay={() => void start()} busy={starting || save === "saving"} />
+        <RoundActions level={level} onLevel={setLevel} onReplay={start} busy={save === "saving"} />
         <LevelFeedback level={roundLevel} correct={correct} progress={progress} />
         <SaveStatus state={save} rank={rank} church={profile.denomName} onRetry={() => {
           setSave("saving");
@@ -125,5 +99,5 @@ export default function SoloPage() {
     );
   }
 
-  return <GameSetup mode="solo" level={level} onLevel={setLevel} onStart={() => void start()} error={error} starting={starting} />;
+  return <GameSetup mode="solo" level={level} onLevel={setLevel} onStart={start} />;
 }
