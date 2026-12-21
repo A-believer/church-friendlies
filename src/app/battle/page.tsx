@@ -254,7 +254,7 @@ export default function BattlePage() {
 
   // ── results ──
   if (phase === "done") {
-    const title = outcome === "win" ? "Victory! 🏆" : outcome === "lose" ? "Good fight! 🙏" : "It’s a draw! 🤝";
+    const title = outcome === "win" ? "You won!" : outcome === "lose" ? "Opponent wins" : "It’s a draw!";
     return (
       <div className="flex flex-col gap-4">
         <TopBar title="Church Friendlies Battle — Results" />

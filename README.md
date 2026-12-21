@@ -34,6 +34,16 @@ Type `/admin` into the address bar. The app has no admin navigation link. Set th
 
 Restart the server after changing environment variables. Use HTTPS in production. The dashboard shows player profiles, recent completed games, waiting players and recent battles. Administrators can correct points, country and battle wins, or void and restore games. Corrections also update church totals. The dashboard uses anonymous Firebase IDs to group games from the same browser.
 
+### If the dashboard returns 503
+
+Run `npm run check:firebase-admin` locally to check the service account and make a read-only Firestore request. The check prints no credentials or player data. If it succeeds but the deployed dashboard fails, check the deployment environment separately.
+
+On Vercel, open the project’s Settings → Environment Variables. Set `FIREBASE_SERVICE_ACCOUNT_JSON` to the complete service-account JSON from the same project as `NEXT_PUBLIC_FIREBASE_PROJECT_ID`. Paste the JSON as the value, preserving the escaped newline characters in `private_key`. Do not wrap the entire value in extra quotes in the Vercel form. Set `ADMIN_PASSWORD` and `ADMIN_SESSION_SECRET` in the same environment. Redeploy after saving.
+
+For a Firestore 403, grant the service account Cloud Datastore User access in Google Cloud IAM and confirm the default Firestore database exists. Service accounts use IAM access. Browser clients still need the deployed Firestore rules and Anonymous authentication.
+
+The local `.env.local` file can contain single-line JSON. Keep it and any downloaded service-account key files out of version control.
+
 The password session lasts eight hours. Login throttling is local to each server instance. Add a shared rate limiter or hosting-level protection for a public deployment. Rotating the session secret invalidates existing sessions.
 
 ## Data and privacy
@@ -41,6 +51,8 @@ The password session lasts eight hours. Login throttling is local to each server
 Selecting a church or denomination triggers an optional browser location request. When permission is granted, the browser sends current coordinates directly to [BigDataCloud](https://www.bigdatacloud.com/docs/article/why-is-reverse-geocoding-api-free), which also sees the requesting IP. Church Friendlies stores only the country and church details. If permission is denied or lookup fails, the player can continue with an unknown country. Location access requires HTTPS or localhost. Firebase Anonymous Auth supplies a random ID for matchmaking and activity records.
 
 Battles pair players from different denominations. Players without a church can choose No Church Affiliation and receive a Google Maps discovery invitation after their first completed game on that browser.
+
+The home screen includes a share button after a church is saved. Its link prefills the recipient’s church selection for review. Existing profiles remain unchanged until the recipient saves.
 
 New completed games are stored in `activities` and update `denominations` in one transaction. Existing leaderboard totals are retained. Games played before activity logging was added cannot be individually edited here. Older matchmaking or leaderboard documents may still contain previously collected location information and require separate cleanup if desired.
 

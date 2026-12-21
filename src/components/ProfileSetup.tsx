@@ -58,15 +58,16 @@ export default function ProfileSetup({ initial, onSave, onCancel }: Props) {
   const canSave = Boolean(selected || typed.length >= 2) && !saving;
 
   return (
-    <div className="animate-fade-in rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
-      <h2 className="text-xl font-extrabold text-slate-800">Which church do you play for? ⛪</h2>
+    <div className="profile-setup animate-fade-in rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
+      <h2 className="text-xl font-extrabold text-slate-800">Which church do you play for?</h2>
       <p className="mt-1 text-sm text-slate-500">
-        No names needed. With your permission, BigDataCloud will use your location to find your country. You can decline and still play.
+        Choose your church to get started. If you allow location access, a location service will find your country. You can decline and still play.
       </p>
 
-      <label className="mt-5 block text-sm font-bold text-slate-700">Denomination / Church</label>
+      <label htmlFor="church-name" className="mt-5 block text-sm font-bold text-slate-700">Church or denomination</label>
       <div className="relative mt-1.5">
         <input
+          id="church-name"
           value={text}
           maxLength={60}
           onChange={(e) => {
@@ -77,7 +78,7 @@ export default function ProfileSetup({ initial, onSave, onCancel }: Props) {
           onFocus={() => setOpen(true)}
           onBlur={() => setTimeout(() => setOpen(false), 150)}
           placeholder="e.g. RCCG, Winners, Deeper Life, Catholic…"
-          className="h-12 w-full rounded-2xl border-2 border-slate-200 px-4 text-base outline-none focus:border-indigo-500"
+          className="h-12 w-full rounded-2xl border-2 border-slate-200 bg-white px-4 pr-24 text-base outline-none focus:border-indigo-500"
           autoComplete="off"
         />
         {selected && (

@@ -12,6 +12,7 @@ export default function AdminPage() {
   const [signedIn, setSignedIn] = useState(false);
   const [password, setPassword] = useState("");
   const [rows, setRows] = useState<Activity[]>([]);
+  const [activitiesLoaded, setActivitiesLoaded] = useState(false);
   const [next, setNext] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -30,10 +31,12 @@ export default function AdminPage() {
   }
   const load = useCallback(async (token = "") => {
     const res = await fetch(`/api/admin/activities${token ? `?pageToken=${encodeURIComponent(token)}` : ""}`, { cache: "no-store" });
-    if (res.status === 401) { setSignedIn(false); return; }
+    if (res.status === 401) { setSignedIn(false); setActivitiesLoaded(false); return; }
     const data = await res.json();
     setSignedIn(true);
-    if (!res.ok) { setMessage(data.error); return; }
+    if (!res.ok) { setMessage(data.error || "Could not load activities."); setActivitiesLoaded(false); return; }
+    setMessage("");
+    setActivitiesLoaded(true);
     setRows((old) => token ? [...old, ...data.activities] : data.activities);
     setNext(data.nextPageToken);
   }, []);
@@ -73,7 +76,7 @@ export default function AdminPage() {
     try {
       const res = await fetch("/api/admin/session", { method: "DELETE" });
       if (!res.ok) throw new Error();
-      setSignedIn(false); setRows([]); setNext(""); setMessage(""); setLive(null); setPlayers(null); setPlayerNext("");
+      setSignedIn(false); setRows([]); setActivitiesLoaded(false); setNext(""); setMessage(""); setLive(null); setPlayers(null); setPlayerNext("");
     } catch { setMessage("Could not sign out. Try again."); }
   }
   async function save(row: Activity) {
@@ -128,7 +131,7 @@ export default function AdminPage() {
           </div>
           <p className="text-sm text-slate-500">Anonymous player IDs identify games from the same browser. Editing or voiding a game adjusts its church’s leaderboard totals.</p>
           <button onClick={() => { setMessage(""); load().catch(() => setMessage("Refresh failed.")); }} className="rounded-xl bg-white p-3 font-bold text-slate-700 ring-1 ring-slate-200">Refresh activities</button>
-          {rows.length === 0 && <p className="text-slate-500">No activities found.</p>}
+          {activitiesLoaded && rows.length === 0 && <p className="text-slate-500">No completed games found.</p>}
           {rows.map((row) => <ActivityCard key={row.id} row={row} onSave={save} />)}
           {next && <button onClick={() => load(next).catch(() => setMessage("Could not load more activities."))} className="rounded-xl bg-indigo-600 p-3 font-bold text-white">Load more</button>}
         </>

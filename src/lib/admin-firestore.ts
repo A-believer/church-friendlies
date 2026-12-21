@@ -11,8 +11,16 @@ let cached: { token: string; expires: number } | undefined;
 function config() {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
   if (!raw) throw new Error("Firestore admin credentials are not configured.");
-  const account = JSON.parse(raw) as { project_id: string; client_email: string; private_key: string };
+  let account: { project_id: string; client_email: string; private_key: string };
+  try {
+    account = JSON.parse(raw);
+  } catch {
+    throw new Error("FIREBASE_SERVICE_ACCOUNT_JSON is not valid JSON. Set it to the complete service-account key JSON.");
+  }
   if (!account.project_id || !account.client_email || !account.private_key) throw new Error("Invalid admin credentials.");
+  if (process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID && account.project_id !== process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID) {
+    throw new Error("The service account and web app use different Firebase projects.");
+  }
   return account;
 }
 async function accessToken() {
@@ -24,13 +32,18 @@ async function accessToken() {
     iss: account.client_email, scope: "https://www.googleapis.com/auth/datastore",
     aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600,
   })}`;
-  const signature = createSign("RSA-SHA256").update(unsigned).sign(account.private_key.replace(/\\n/g, "\n"), "base64url");
+  let signature: string;
+  try {
+    signature = createSign("RSA-SHA256").update(unsigned).sign(account.private_key.replace(/\\n/g, "\n"), "base64url");
+  } catch {
+    throw new Error("The service-account private key is invalid.");
+  }
   const res = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: `${unsigned}.${signature}` }),
     cache: "no-store",
   });
-  if (!res.ok) throw new Error("Could not authenticate with Firestore.");
+  if (!res.ok) throw new Error("Google rejected the service account. Check that the key is active and belongs to this project.");
   const data = await res.json() as { access_token: string; expires_in: number };
   cached = { token: data.access_token, expires: Date.now() + data.expires_in * 1000 };
   return cached.token;
@@ -43,11 +56,16 @@ async function firestore(path: string, init: RequestInit = {}) {
   const res = await fetch(`https://firestore.googleapis.com/v1/${root()}${path}`, {
     ...init, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, cache: "no-store",
   });
-  if (!res.ok) throw new Error(res.status === 409 || res.status === 412 ? "Activity changed. Refresh and try again." : "Firestore request failed.");
+  if (!res.ok) {
+    if (res.status === 409 || res.status === 412) throw new Error("Activity changed. Refresh and try again.");
+    if (res.status === 403) throw new Error("The service account lacks Firestore access. Grant Cloud Datastore User in Google Cloud IAM.");
+    if (res.status === 404) throw new Error("Firestore database or document was not found. Check the project and database.");
+    throw new Error(`Firestore returned HTTP ${res.status}. Check the server logs and project configuration.`);
+  }
   return res.json();
 }
 function decode(doc: FireDocument): Activity {
-  const f = doc.fields;
+  const f = doc.fields ?? {};
   const str = (key: string) => f[key]?.stringValue ?? "";
   return {
     id: doc.name.split("/").at(-1)!, uid: str("uid"), denomKey: str("denomKey"),

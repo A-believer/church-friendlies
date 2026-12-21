@@ -10,8 +10,9 @@ export async function GET(request: Request) {
   try {
     const token = new URL(request.url).searchParams.get("pageToken") ?? "";
     return NextResponse.json(await listActivities(token), { headers });
-  } catch {
-    return NextResponse.json({ error: "Could not load activities. Check server credentials and Firestore access." }, { status: 503, headers });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Could not load activities.";
+    return NextResponse.json({ error: message }, { status: 503, headers });
   }
 }
 export async function PATCH(request: Request) {

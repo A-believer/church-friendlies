@@ -46,8 +46,9 @@ export default function Preferences() {
   return (
     <div ref={container} className="relative mt-6 self-end">
       <button type="button" aria-label="Choose theme" aria-expanded={open} onClick={() => setOpen(!open)}
-        className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-slate-700 ring-1 ring-slate-200">
+        className="theme-toggle">
         <ThemeIcon dark={dark} />
+        <span>Theme</span>
       </button>
       {open && <div className="absolute bottom-12 right-0 z-20 grid w-36 gap-1 rounded-2xl bg-white p-2 shadow-lg ring-1 ring-slate-200">
         {(["light", "dark", "system"] as const).map((choice) => (

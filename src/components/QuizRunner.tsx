@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   QUESTIONS_BY_ID,
   TIME_LIMIT,
@@ -33,6 +34,7 @@ const DIFF_LABEL: Record<Question["difficulty"], { text: string; cls: string }> 
 };
 
 export default function QuizRunner({ questionIds, seed, onAnswer, onFinish, topSlot }: Props) {
+  const reducedMotion = useReducedMotion();
   const [index, setIndex] = useState(0);
   const [chosen, setChosen] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
@@ -127,12 +129,14 @@ export default function QuizRunner({ questionIds, seed, onAnswer, onFinish, topS
         </span>
       </div>
 
-      <div className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
+      <motion.div key={q.id} initial={reducedMotion ? false : { opacity: 0, y: 9 }}
+        animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}
+        className="quiz-question rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
         <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${diff.cls}`}>
           {diff.text}
         </span>
         <h2 className="mt-3 text-xl font-bold leading-snug text-slate-800">{q.question}</h2>
-      </div>
+      </motion.div>
 
       <div className="grid gap-3">
         {options.map((opt, i) => {
@@ -143,9 +147,10 @@ export default function QuizRunner({ questionIds, seed, onAnswer, onFinish, topS
           else if (revealed && isChosen) cls = "bg-rose-500 ring-rose-500 text-white";
           else if (revealed) cls = "bg-white ring-slate-200 text-slate-400";
           return (
-            <button
+            <motion.button
               key={opt}
               disabled={revealed}
+              whileTap={reducedMotion || revealed ? undefined : { scale: 0.98 }}
               onClick={() => submit(opt)}
               className={`flex min-h-14 items-center gap-3 rounded-2xl px-4 py-3 text-left text-base font-semibold ring-2 transition ${cls}`}
             >
@@ -155,7 +160,7 @@ export default function QuizRunner({ questionIds, seed, onAnswer, onFinish, topS
                 {revealed && isCorrect ? "✓" : revealed && isChosen ? "✗" : "ABCD"[i]}
               </span>
               {opt}
-            </button>
+            </motion.button>
           );
         })}
       </div>

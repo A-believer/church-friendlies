@@ -90,9 +90,9 @@ export default function SoloPage() {
   if (phase === "done") {
     const correct = results.filter((r) => r.correct).length;
     const msg =
-      correct === 5 ? "Well done, good and faithful servant! 🙌" :
-      correct >= 3 ? "Great job! Keep studying the Word 📖" :
-      "Keep going — “Study to show thyself approved” 💪";
+      correct === 5 ? "You answered every question correctly." :
+      correct >= 3 ? "Review your answers or play again." :
+      "Review the answers and try another quiz.";
     return (
       <div className="flex flex-col gap-4">
         <TopBar title="Solo Walk — Results" />
@@ -120,9 +120,9 @@ export default function SoloPage() {
       <div className="animate-fade-in flex flex-1 flex-col items-center justify-center gap-6 text-center">
         <span className="text-7xl">🙏</span>
         <div>
-          <h2 className="text-2xl font-black text-slate-800">Ready, {profile.denomAbbr} saint?</h2>
+          <h2 className="text-2xl font-black text-slate-800">Ready for a solo quiz?</h2>
           <p className="mt-2 text-slate-500">
-            {QUESTIONS_PER_GAME} questions · from Novice to Expert
+            {QUESTIONS_PER_GAME} Bible questions
             <br />
             7 seconds each. Every correct answer earns 1 point.
           </p>
