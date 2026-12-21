@@ -180,7 +180,7 @@ export default function BattlePage() {
     if (!firebaseConfigured) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSave("saving");
-    finishGame(profile, roundId)
+    finishGame(roundId)
       .then((position) => { setRank(position); setSave("saved"); })
       .catch(() => setSave("error"));
   }, [phase, profile, roundId]);
@@ -253,6 +253,7 @@ export default function BattlePage() {
     return (
       <QuizRunner
         level={match.level ?? level}
+        profile={profile}
         matchId={matchId}
         onFinish={onFinish}
         topSlot={(score) => <BattleScoreboard yourScore={score} opponent={oppInfo?.denomAbbr ?? "Opponent"} progress={opp} />}
@@ -294,7 +295,10 @@ export default function BattlePage() {
         </div>
         <RoundActions level={nextLevel ?? match?.level ?? level} onLevel={setNextLevel} onReplay={resetAll} busy={save === "saving"} battle />
         <LevelFeedback level={match?.level ?? level} correct={myResults.filter(r => r.correct).length} progress={progress} />
-        <SaveStatus state={save} rank={rank} church={profile.denomName} />
+        <SaveStatus state={save} rank={rank} church={profile.denomName} onRetry={() => {
+          setSave("saving");
+          finishGame(roundId).then(position => { setRank(position); setSave("saved"); }).catch(() => setSave("error"));
+        }} />
         <ResultExtras results={myResults} profile={profile} />
       </div>
     );

@@ -29,6 +29,7 @@ export default function SoloPage() {
   const [results, setResults] = useState<AnswerResult[]>([]);
   const [score, setScore] = useState(0);
   const [rank, setRank] = useState<number | null>(null);
+  const [roundId, setRoundId] = useState("");
   const [save, setSave] = useState<"idle" | "saving" | "saved" | "error" | "offline">("idle");
 
   const start = async () => {
@@ -55,6 +56,7 @@ export default function SoloPage() {
 
   const finish = useCallback(
     async (r: AnswerResult[], total: number, roundId: string) => {
+      setRoundId(roundId);
       setProgress(saveLevelResult(level, r.filter(x => x.correct).length));
       setResults(r);
       setScore(total);
@@ -63,7 +65,7 @@ export default function SoloPage() {
       if (!firebaseConfigured) return setSave("offline");
       setSave("saving");
       try {
-        setRank(await finishGame(profile, roundId));
+        setRank(await finishGame(roundId));
         setSave("saved");
       } catch (e) {
         console.error(e);
@@ -94,7 +96,7 @@ export default function SoloPage() {
   }
 
   if (phase === "playing") {
-    return <QuizRunner level={roundLevel} onFinish={finish} />;
+    return <QuizRunner level={roundLevel} profile={profile} onFinish={finish} />;
   }
 
   if (phase === "done") {
@@ -114,7 +116,10 @@ export default function SoloPage() {
         </div>
         <RoundActions level={level} onLevel={setLevel} onReplay={() => void start()} busy={starting || save === "saving"} />
         <LevelFeedback level={roundLevel} correct={correct} progress={progress} />
-        <SaveStatus state={save} rank={rank} church={profile.denomName} />
+        <SaveStatus state={save} rank={rank} church={profile.denomName} onRetry={() => {
+          setSave("saving");
+          finishGame(roundId).then(position => { setRank(position); setSave("saved"); }).catch(() => setSave("error"));
+        }} />
         <ResultExtras results={results} profile={profile} />
       </div>
     );

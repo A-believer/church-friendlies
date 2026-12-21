@@ -34,7 +34,7 @@ export default function AnswerReview({ results }: { results: AnswerResult[] }) {
   );
 }
 
-export function SaveStatus({ state, rank, church }: { state: "idle" | "saving" | "saved" | "error" | "offline"; rank: number | null; church: string }) {
+export function SaveStatus({ state, rank, church, onRetry }: { state: "idle" | "saving" | "saved" | "error" | "offline"; rank: number | null; church: string; onRetry?: () => void }) {
   if (state === "saving") return <p className="text-center text-xs text-slate-400">Saving your church’s points…</p>;
   if (state === "saved") return (
     <div role="status" className="rounded-2xl bg-white p-4 text-center ring-1 ring-slate-200">
@@ -43,7 +43,10 @@ export function SaveStatus({ state, rank, church }: { state: "idle" | "saving" |
       <p className="text-sm text-slate-500">Keep playing to help your church rise!</p>
     </div>
   );
-  if (state === "error") return <p className="text-center text-xs text-rose-500">Couldn’t save points. Check your connection.</p>;
+  if (state === "error") return <div role="alert" className="text-center text-sm text-rose-500">
+    <p>Couldn’t verify or save this round.</p>
+    {onRetry && <button className="underline" onClick={onRetry}>Retry saving</button>}
+  </div>;
   if (state === "offline") return <p className="text-center text-xs text-amber-600">Church ranking is offline.</p>;
   return null;
 }

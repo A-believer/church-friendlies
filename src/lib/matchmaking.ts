@@ -17,7 +17,7 @@ import {
 import { getFirebase, ensureSignedIn } from "./firebase";
 import type { Profile } from "./profile";
 import { profileLocation } from "./profile";
-import { type Difficulty, type Question } from "./questions";
+import { type Difficulty } from "./questions";
 
 export interface PlayerInfo {
   displayName?: string;
@@ -31,7 +31,6 @@ export interface MatchDoc {
   players: string[];
   info: Record<string, PlayerInfo>;
   questionIds: string[];
-  questionSnapshots?: Question[];
   seed: string;
   level?: Difficulty;
   createdAt?: Timestamp;
@@ -204,12 +203,4 @@ export function subscribeProgress(
   return onSnapshot(doc(db, "matches", matchId, "progress", uid), (s) =>
     cb(s.exists() ? (s.data() as PlayerProgress) : null)
   );
-}
-
-export async function writeProgress(matchId: string, uid: string, p: PlayerProgress) {
-  const { db } = getFirebase();
-  await setDoc(doc(db, "matches", matchId, "progress", uid), {
-    ...p,
-    updatedAt: serverTimestamp(),
-  });
 }

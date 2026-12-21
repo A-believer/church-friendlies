@@ -89,9 +89,21 @@ service cloud.firestore {
       let m = getAfter(matchPath(matchId)).data;
       return m.players.size() == 2 && uid in m.players && request.auth.uid in m.players;
     }
+    function queueInfoMatches(uid, info, level) {
+      let q = get(queuePath(uid)).data;
+      return q.status == 'waiting' && q.level == level
+        && info.denomKey == q.denomKey && info.denomName == q.denomName
+        && info.denomAbbr == q.denomAbbr && info.location == q.location;
+    }
     match /queue/{uid} {
       allow read: if signedIn();
       allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['uid', 'denomKey', 'denomName', 'denomAbbr', 'location', 'level', 'sameDenomOnly', 'status', 'matchId', 'heartbeat', 'expireAt'])
+        && request.resource.data.denomKey is string && request.resource.data.denomKey.matches('^[a-zA-Z0-9_-]{1,60}$')
+        && request.resource.data.denomName is string && request.resource.data.denomName.size() > 0 && request.resource.data.denomName.size() <= 60
+        && request.resource.data.denomAbbr is string && request.resource.data.denomAbbr.size() > 0 && request.resource.data.denomAbbr.size() <= 60
+        && request.resource.data.location is string && request.resource.data.location.size() > 0 && request.resource.data.location.size() <= 80
+        && request.resource.data.sameDenomOnly == false && request.resource.data.expireAt is timestamp
         && request.resource.data.uid == uid && request.resource.data.status == 'waiting'
         && request.resource.data.matchId == null && request.resource.data.heartbeat == request.time
         && request.resource.data.level in ['easy', 'medium', 'hard', 'expert'];
@@ -126,8 +138,8 @@ service cloud.firestore {
           || (!exists(challengePath(matchId))
             && getAfter(queuePath(request.resource.data.players[0])).data.matchId == matchId
             && getAfter(queuePath(request.resource.data.players[1])).data.matchId == matchId
-            && get(queuePath(request.resource.data.players[0])).data.status == 'waiting'
-            && get(queuePath(request.resource.data.players[1])).data.status == 'waiting')
+            && queueInfoMatches(request.resource.data.players[0], request.resource.data.info[request.resource.data.players[0]], request.resource.data.level)
+            && queueInfoMatches(request.resource.data.players[1], request.resource.data.info[request.resource.data.players[1]], request.resource.data.level))
         );
 
       allow update, delete: if false;

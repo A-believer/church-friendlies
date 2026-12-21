@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { gameRequest } from "@/lib/game-client";
 import { LEVEL_INFO, QUESTIONS_PER_GAME, type Difficulty, type Question } from "@/lib/questions";
+import type { Profile } from "@/lib/profile";
 
 export interface AnswerResult {
   questionId: string;
@@ -16,12 +17,12 @@ type View = { roundId: string; score: number; index: number; finished: boolean; 
   question: PublicQuestion | null; starts: number; deadline: number; serverNow: number };
 
 type Props = {
-  level: Difficulty; matchId?: string;
+  level: Difficulty; profile: Profile; matchId?: string;
   onFinish: (results: AnswerResult[], score: number, roundId: string) => void;
   topSlot?: (score: number) => React.ReactNode;
 };
 
-export default function QuizRunner({ level, matchId, onFinish, topSlot }: Props) {
+export default function QuizRunner({ level, profile, matchId, onFinish, topSlot }: Props) {
   const [view, setView] = useState<View | null>(null);
   const [reveal, setReveal] = useState<AnswerResult | null>(null);
   const [error, setError] = useState("");
@@ -41,10 +42,10 @@ export default function QuizRunner({ level, matchId, onFinish, topSlot }: Props)
   }
   useEffect(() => {
     let active = true;
-    if (!starting.current) starting.current = gameRequest<View>({ action: "start", level, ...(matchId ? { matchId } : {}) });
+    if (!starting.current) starting.current = gameRequest<View>({ action: "start", level, profile, ...(matchId ? { matchId } : {}) });
     starting.current.then(v => { if (active) apply(v); }).catch(e => { if (active) setError(e.message); });
     return () => { active = false; };
-  }, [level, matchId]);
+  }, [level, profile, matchId]);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 100);
@@ -102,7 +103,7 @@ export default function QuizRunner({ level, matchId, onFinish, topSlot }: Props)
 
   if (!view) return <div role="status" className="quiz-question rounded-3xl p-6">
     {error ? <><p role="alert">{error}</p><button className="admin-button" onClick={() => {
-      starting.current = gameRequest<View>({ action: "start", level, ...(matchId ? { matchId } : {}) });
+      starting.current = gameRequest<View>({ action: "start", level, profile, ...(matchId ? { matchId } : {}) });
       setError("");
       starting.current.then(apply).catch(e => setError(e.message));
     }}>Try again</button></> : "Loading secure round…"}

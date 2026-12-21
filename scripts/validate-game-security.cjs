@@ -49,10 +49,10 @@ const game = load("src/lib/game-security.ts", { "./admin-firestore": { firestore
   "./question-bank": selector, "./questions": shared, "./battle-timing": load("src/lib/battle-timing.ts") });
 async function main() {
   const profile = { denomKey: "church", denomName: "Church", denomAbbr: "CH", country: "Ghana" };
-  const first = await game.startRound("alice", "easy");
+  const first = await game.startRound("alice", "easy", undefined, profile);
   assert.equal(first.question.reference, undefined);
   assert.equal(first.answers.length, 0);
-  await assert.rejects(() => game.startRound("alice", "easy"), /wait/);
+  await assert.rejects(() => game.startRound("alice", "easy", undefined, profile), /wait/);
   await assert.rejects(() => game.answerRound("mallory", first.roundId, 0, "right"), /unavailable/);
   await assert.rejects(() => game.answerRound("alice", first.roundId, 0, "invalid"), /Invalid choice/);
   let view = await game.answerRound("alice", first.roundId, 0, "right");
@@ -68,31 +68,33 @@ async function main() {
   }
   assert.equal(view.score, 2);
   assert.equal(view.finished, true);
-  const saved = await game.finishRound("alice", first.roundId, profile);
-  assert.deepEqual(await game.finishRound("alice", first.roundId, profile), saved);
+  const saved = await game.finishRound("alice", first.roundId);
+  assert.deepEqual(await game.finishRound("alice", first.roundId), saved);
   assert.equal(docs.get("denominations/church").fields.rankingPoints.integerValue, "2");
-  await assert.rejects(() => game.finishRound("mallory", first.roundId, profile), /unavailable/);
+  await assert.rejects(() => game.finishRound("mallory", first.roundId), /unavailable/);
   now += 4000;
   const matchId = "abcdefghijklmnopqrst";
-  docs.set("matches/" + matchId, { fields: { players: { arrayValue: { values: ["bob", "carol"].map(stringValue => ({ stringValue })) } },
+  docs.set("matches/" + matchId, { fields: { info: { mapValue: { fields: Object.fromEntries(["bob", "carol"].map(uid =>
+    [uid, { mapValue: { fields: { denomKey: { stringValue: profile.denomKey } } } }])) } },
+    players: { arrayValue: { values: ["bob", "carol"].map(stringValue => ({ stringValue })) } },
     level: { stringValue: "easy" }, createdAt: { timestampValue: new Date(now).toISOString() } }, updateTime: "match" });
-  const bob = await game.startRound("bob", "easy", matchId);
-  const carol = await game.startRound("carol", "easy", matchId);
+  const bob = await game.startRound("bob", "easy", matchId, profile);
+  const carol = await game.startRound("carol", "easy", matchId, profile);
   assert.equal(bob.question, null);
-  await assert.rejects(() => game.startRound("mallory", "easy", matchId), /unavailable/);
+  await assert.rejects(() => game.startRound("mallory", "easy", matchId, profile), /unavailable/);
   await assert.rejects(() => game.answerRound("bob", bob.roundId, 0, "right"), /not started/);
   now = bob.starts + 1;
   assert.equal((await game.resumeRound("bob", bob.roundId)).question.id, (await game.resumeRound("carol", carol.roundId)).question.id);
   let bv, cv;
   for (let i = 0; i < 5; i++) {
     bv = await game.answerRound("bob", bob.roundId, i, "right");
-    if (i === 0) await assert.rejects(() => game.finishRound("bob", bob.roundId, profile), /incomplete/);
+    if (i === 0) await assert.rejects(() => game.finishRound("bob", bob.roundId), /incomplete/);
     cv = await game.answerRound("carol", carol.roundId, i, "a");
     now = bv.starts + 1;
   }
   assert.equal(bv.score, 5);
   assert.equal(cv.score, 0);
-  await game.finishRound("bob", bob.roundId, profile);
+  await game.finishRound("bob", bob.roundId);
   assert.equal(docs.get("activities/" + bob.roundId).fields.won.booleanValue, true);
   console.log("Game security checks passed.");
 }

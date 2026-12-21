@@ -6,10 +6,11 @@ import { LEVELS, TIME_LIMIT, LEVEL_INFO, QUESTIONS_PER_GAME, type Difficulty, ty
 import { BATTLE_REVEAL_MS, BATTLE_START_DELAY_MS } from "./battle-timing";
 
 // All documents in gameRounds and battleQuestionSets are server-only.
-type Fields = Record<string, { stringValue?: string; integerValue?: string; booleanValue?: boolean; timestampValue?: string; arrayValue?: { values?: { stringValue?: string }[] } }>;
+type Fields = Record<string, { stringValue?: string; integerValue?: string; booleanValue?: boolean; timestampValue?: string; arrayValue?: { values?: { stringValue?: string }[] }; mapValue?: { fields: Fields } }>;
 type Doc = { name: string; fields: Fields; updateTime: string };
 type Result = { questionId: string; question: Question; chosen: string | null; correct: boolean; points: number };
-type Round = { uid: string; level: Difficulty; mode: "solo" | "battle"; matchId?: string; battleStart?: number; questions: Question[]; answers: Result[]; index: number; score: number; starts: number; deadline: number; finished: boolean; activityId?: string };
+type GameProfile = { denomKey: string; denomName: string; denomAbbr: string; country: string };
+type Round = { uid: string; profile: GameProfile; level: Difficulty; mode: "solo" | "battle"; matchId?: string; battleStart?: number; questions: Question[]; answers: Result[]; index: number; score: number; starts: number; deadline: number; finished: boolean; activityId?: string };
 export class GameError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
@@ -50,7 +51,18 @@ function view(id: string, r: Round) {
 export const validId = (id: unknown): id is string => typeof id === "string" && /^[a-zA-Z0-9]{20}$/.test(id);
 const roundPath = (id: string) => `gameRounds/${id}`;
 const battleId = (matchId: string, uid: string) => digest(`battle:${matchId}:${uid}`).slice(0, 20);
-export async function startRound(uid: string, level: unknown, matchId?: unknown) {
+function validateProfile(profile: unknown): GameProfile {
+  if (!profile || typeof profile !== "object") throw new GameError(400, "Invalid profile.");
+  const p = profile as Record<string, unknown>;
+  const clean = (v: unknown, max: number): v is string => typeof v === "string" && v.trim() === v && v.length > 0 && v.length <= max;
+  if (typeof p.denomKey !== "string" || !/^[a-zA-Z0-9_-]{1,60}$/.test(p.denomKey)
+    || !clean(p.denomName, 60) || !clean(p.denomAbbr, 60) || !clean(p.country, 80)) {
+    throw new GameError(400, "Invalid profile.");
+  }
+  return { denomKey: p.denomKey, denomName: p.denomName, denomAbbr: p.denomAbbr, country: p.country };
+}
+export async function startRound(uid: string, level: unknown, matchId?: unknown, profile?: unknown) {
+  const gameProfile = validateProfile(profile);
   if (!LEVELS.includes(level as Difficulty) && matchId === undefined) throw new GameError(400, "Invalid level.");
   let difficulty = level as Difficulty;
   let id = randomBytes(10).toString("hex");
@@ -61,6 +73,9 @@ export async function startRound(uid: string, level: unknown, matchId?: unknown)
     const match = await read(`matches/${matchId}`);
     const players = match?.fields.players?.arrayValue?.values?.map(v => v.stringValue) ?? [];
     if (!match || players.length !== 2 || new Set(players).size !== 2 || !players.includes(uid)) throw new GameError(403, "Match unavailable.");
+    if (match.fields.info?.mapValue?.fields?.[uid]?.mapValue?.fields?.denomKey?.stringValue !== gameProfile.denomKey) {
+      throw new GameError(403, "Your church does not match this battle.");
+    }
     difficulty = match.fields.level?.stringValue as Difficulty;
     if (!LEVELS.includes(difficulty)) throw new GameError(400, "Invalid match level.");
     id = battleId(matchId, uid);
@@ -84,7 +99,7 @@ export async function startRound(uid: string, level: unknown, matchId?: unknown)
   }
   const now = Date.now();
   const starts = battleStart ?? now;
-  const r: Round = { uid, level: difficulty, mode: matchId ? "battle" : "solo",
+  const r: Round = { uid, profile: gameProfile, level: difficulty, mode: matchId ? "battle" : "solo",
     ...(matchId ? { matchId: matchId as string, battleStart } : {}), questions, answers: [], index: 0, score: 0, starts,
     deadline: starts + TIME_LIMIT[difficulty] * 1000, finished: false };
   // Serialize starts per account to limit rapid question harvesting.
@@ -147,18 +162,13 @@ export async function resumeRound(uid: string, id: unknown) {
   return view(id, state(doc));
 }
 
-export async function finishRound(uid: string, id: unknown, profile: unknown) {
-  if (!validId(id) || !profile || typeof profile !== "object") throw new GameError(400, "Invalid game.");
-  const p = profile as Record<string, unknown>;
-  const clean = (v: unknown, max: number): v is string => typeof v === "string" && v.trim() === v && v.length > 0 && v.length <= max;
-  if (typeof p.denomKey !== "string" || !/^[a-zA-Z0-9_-]{1,60}$/.test(p.denomKey)
-    || !clean(p.denomName, 60) || !clean(p.denomAbbr, 60) || !clean(p.country, 80)) {
-    throw new GameError(400, "Invalid profile.");
-  }
+export async function finishRound(uid: string, id: unknown, attempt = 0): Promise<{ activityId: string }> {
+  if (!validId(id)) throw new GameError(400, "Invalid game.");
   const doc = await read(roundPath(id));
   if (!doc) throw new GameError(404, "Round not found.");
   const r = state(doc);
   if (r.uid !== uid) throw new GameError(403, "Round unavailable.");
+  const p = validateProfile(r.profile);
   if (!r.finished) throw new GameError(409, "Round is incomplete.");
   if (r.activityId) return { activityId: r.activityId };
   let won = false;
@@ -193,11 +203,19 @@ export async function finishRound(uid: string, id: unknown, profile: unknown) {
         totalPoints: int(r.score), rankingPoints: int(r.score), gamesPlayed: int(1), wins: int(Number(won)), lastActivityId: str(id) } },
         updateTransforms: [{ fieldPath: "updatedAt", setToServerValue: "REQUEST_TIME" }], currentDocument: { exists: false } };
   r.activityId = id;
-  await commit([
-    stateWrite(roundPath(id), r, { updateTime: doc.updateTime }),
-    { update: { name: name(`activities/${id}`), fields: activity },
-      updateTransforms: [{ fieldPath: "createdAt", setToServerValue: "REQUEST_TIME" }], currentDocument: { exists: false } },
-    denomWrite,
-  ]);
+  try {
+    await commit([
+      stateWrite(roundPath(id), r, { updateTime: doc.updateTime }),
+      { update: { name: name(`activities/${id}`), fields: activity },
+        updateTransforms: [{ fieldPath: "createdAt", setToServerValue: "REQUEST_TIME" }], currentDocument: { exists: false } },
+      denomWrite,
+    ]);
+  } catch (e) {
+    if (attempt < 4 && e instanceof Error && /Activity changed/.test(e.message)) {
+      await new Promise(resolve => setTimeout(resolve, 30 + randomInt(100) * (attempt + 1)));
+      return finishRound(uid, id, attempt + 1);
+    }
+    throw e;
+  }
   return { activityId: id };
 }
