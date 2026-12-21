@@ -48,6 +48,8 @@ The password session lasts eight hours. Login throttling is local to each server
 
 The dashboard includes sortable, paginated activity tables, game and country filters, detail dialogs and controls for editing scores, wins, country and void status. The Leaderboard tab shows leading and trailing churches, with an optional country filter. Country rankings sum active games recorded in that country under the current scoring system. Player profiles and live match updates are also available.
 
+The Game stats tab shows daily solo and battle results for the last seven UTC days, unique anonymous players, average scores under the current scoring system, and the all-time count of non-voided results. Battle results count once per player. The view refreshes every 60 seconds while open, with a pause and manual refresh option. Recent metrics are limited to the newest 3,000 results and display a warning when the limit is reached. Run `npm run test:game-stats` to validate the calculations.
+
 Visitor statistics start when the tracking feature is deployed. Each browser stores a random ID locally. The server stores its hash once per browser and once per UTC day in `visitors` and `visitDays/{day}/visitors`. The dashboard counts unique browsers, so clearing storage or using another browser can count again. These are not authenticated user counts. The app does not store IP addresses in these records. Configure retention and hosting-level rate limiting for your deployment.
 
 ## Promotional assets

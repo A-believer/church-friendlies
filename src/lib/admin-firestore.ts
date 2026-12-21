@@ -1,4 +1,5 @@
 import { createHash, createSign } from "node:crypto";
+import { reportDays, summarizeGames, type GameStatRow } from "./game-stats";
 
 type Value = { stringValue?: string; integerValue?: string; booleanValue?: boolean; timestampValue?: string; arrayValue?: { values?: Value[] } };
 type FireDocument = { name: string; fields: Record<string, Value>; updateTime: string };
@@ -202,6 +203,48 @@ export async function visitorReport(day: string, pageToken = "") {
   return { total, todayCount, dayCount, day, visitors: (data.documents ?? []).map((d) => ({
     id: d.name.split("/").at(-1)!, firstSeen: d.fields.firstSeen?.timestampValue ?? "", day,
   })), nextPageToken: data.nextPageToken ?? "" };
+}
+
+export async function gameReport() {
+  const now = new Date();
+  const days = reportDays(now);
+  const count = await firestore(":runAggregationQuery", {
+    method: "POST", body: JSON.stringify({ structuredAggregationQuery: {
+      structuredQuery: {
+        from: [{ collectionId: "activities" }],
+        where: { fieldFilter: { field: { fieldPath: "voided" }, op: "EQUAL", value: { booleanValue: false } } },
+      },
+      aggregations: [{ alias: "total", count: {} }],
+    } }),
+  }) as { result?: { aggregateFields?: { total?: { integerValue?: string } } } }[];
+  const allTime = Number(count[0]?.result?.aggregateFields?.total?.integerValue ?? 0);
+  const rows: GameStatRow[] = [];
+  let cursor: { time: string; name: string } | undefined;
+  let partial = false;
+  // Bound reads on a busy project. The UI labels any incomplete report.
+  for (let page = 0; page < 10; page++) {
+    const query = {
+      from: [{ collectionId: "activities" }],
+      where: { compositeFilter: { op: "AND", filters: [
+        { fieldFilter: { field: { fieldPath: "createdAt" }, op: "GREATER_THAN_OR_EQUAL", value: { timestampValue: `${days[0]}T00:00:00Z` } } },
+        { fieldFilter: { field: { fieldPath: "createdAt" }, op: "LESS_THAN_OR_EQUAL", value: { timestampValue: now.toISOString() } } },
+      ] } },
+      orderBy: [
+        { field: { fieldPath: "createdAt" }, direction: "DESCENDING" },
+        { field: { fieldPath: "__name__" }, direction: "DESCENDING" },
+      ],
+      limit: 300,
+      ...(cursor ? { startAt: { values: [{ timestampValue: cursor.time }, { referenceValue: cursor.name }], before: false } } : {}),
+    };
+    const result = await firestore(":runQuery", { method: "POST", body: JSON.stringify({ structuredQuery: query }) }) as { document?: FireDocument }[];
+    const docs = result.flatMap((item) => item.document ? [item.document] : []);
+    rows.push(...docs.map(decode));
+    if (docs.length < 300) break;
+    const last = docs[docs.length - 1];
+    cursor = { time: last.fields.createdAt.timestampValue!, name: last.name };
+    if (page === 9) partial = true;
+  }
+  return summarizeGames(rows, now, allTime, partial);
 }
 export async function listPlayers(pageToken = "") {
   const params = new URLSearchParams({ pageSize: "100", orderBy: "updatedAt desc" });

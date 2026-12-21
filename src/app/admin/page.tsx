@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import TopBar from "@/components/TopBar";
+import GameStatsPanel from "@/components/GameStatsPanel";
 import { COUNTRIES } from "@/lib/locations";
 import type { Activity, ActivitySort, BoardEntry } from "@/lib/admin-firestore";
 
@@ -71,7 +72,7 @@ export default function AdminPage() {
 
 function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [day, setDay] = useState(today);
-  const [tab, setTab] = useState<"activities" | "leaderboard" | "visitors" | "players">("activities");
+  const [tab, setTab] = useState<"stats" | "activities" | "leaderboard" | "visitors" | "players">("stats");
   const [report, setReport] = useState<Report | null>(null);
   const [reportError, setReportError] = useState("");
   const [visitTokens, setVisitTokens] = useState([""]);
@@ -107,11 +108,12 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
     {reportError && <p role="alert" className="admin-error">{reportError}</p>}
     <p className="admin-note">Visitors are unique browser IDs recorded since tracking began. Dates use UTC.</p>
     <div className="admin-tabs" role="tablist" aria-label="Dashboard sections">
-      {(["activities", "leaderboard", "visitors", "players"] as const).map((name) =>
+      {(["stats", "activities", "leaderboard", "visitors", "players"] as const).map((name) =>
         <button key={name} role="tab" aria-selected={tab === name} onClick={() => setTab(name)}>
-          {name[0].toUpperCase() + name.slice(1)}
+          {name === "stats" ? "Game stats" : name[0].toUpperCase() + name.slice(1)}
         </button>)}
     </div>
+    {tab === "stats" && <GameStatsPanel refresh={refresh} />}
     {tab === "activities" && <ActivityTable refresh={refresh} />}
     {tab === "leaderboard" && <LeaderboardTable refresh={refresh} />}
     {tab === "visitors" && <section className="admin-panel grid gap-3">
