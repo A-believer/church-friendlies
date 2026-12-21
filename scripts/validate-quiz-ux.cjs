@@ -95,13 +95,13 @@ const Quiz = load("src/components/QuizRunner.tsx", {
 const click = async button => { assert.ok(button); await act(async () => button.click()); };
 const button = (container, text) => [...container.querySelectorAll("button")].find(b => b.textContent.includes(text));
 async function main() {
-  for (const mode of ["solo", "battle", "challenge"]) for (const difficulty of questions.LEVELS) {
-    battle = mode !== "solo";
+  for (const mode of ["solo", "daily", "battle", "challenge"]) for (const difficulty of questions.LEVELS) {
+    battle = mode === "battle" || mode === "challenge";
     const container = document.createElement("div"); document.body.append(container);
     const root = createRoot(container);
     let finished;
     await act(async () => root.render(React.createElement(Quiz, {
-      level: difficulty, profile: { denomKey: "church" }, matchId: battle ? "match" : undefined,
+      level: difficulty, profile: { denomKey: "church" }, daily: mode === "daily", matchId: battle ? "match" : undefined,
       opponent: battle ? { name: "Other Church", answered: 1 } : undefined,
       onFinish: (...args) => { finished = args; }, waitingSlot: battle ? React.createElement("p", null, "Preparing battle") : undefined,
     })));
@@ -121,14 +121,17 @@ async function main() {
       assert.match(container.textContent, /Correct!/);
       assert.match(container.textContent, new RegExp("Reference " + i));
       if (!battle) {
-        await advance(60_000);
+        assert.equal(button(container, "Next question"), undefined);
+        await advance(2_499);
         assert.match(container.textContent, new RegExp("Reference " + i));
         if (difficulty === "easy" && i === 0) {
           failAction = "resume";
-          await click(button(container, "Next question"));
-          assert.match(container.textContent, /Connection interrupted/);
         }
-        await click(button(container, i === questions.QUESTIONS_PER_GAME - 1 ? "See results" : "Next question"));
+        await advance(1);
+        if (difficulty === "easy" && i === 0) {
+          assert.match(container.textContent, /Reconnecting/);
+          await advance(500);
+        }
       } else {
         if (i === 0) {
           await advance(50);
@@ -145,7 +148,7 @@ async function main() {
     assert.equal(finished[1], questions.QUESTIONS_PER_GAME * questions.LEVEL_INFO[difficulty].weight);
     await act(async () => root.unmount()); container.remove(); timers.clear();
   }
-  console.log("Quiz interaction checks passed for 12 mode/difficulty combinations.");
+  console.log("Quiz interaction checks passed for all mode/difficulty combinations.");
 }
 main().catch(e => { console.error(e); process.exitCode = 1; }).finally(() => {
   Date.now = originalNow; global.setTimeout = originalTimeout; global.clearTimeout = originalClear; dom.window.close();

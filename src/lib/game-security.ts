@@ -61,15 +61,31 @@ function validateProfile(profile: unknown): GameProfile {
   }
   return { denomKey: p.denomKey, denomName: p.denomName, denomAbbr: p.denomAbbr, country: p.country };
 }
-export async function startRound(uid: string, level: unknown, matchId?: unknown, profile?: unknown) {
+export async function startRound(uid: string, level: unknown, matchId?: unknown, profile?: unknown, daily = false) {
   const gameProfile = validateProfile(profile);
+  if (daily && (matchId !== undefined || level !== "easy")) throw new GameError(400, "Invalid daily challenge.");
   if (!LEVELS.includes(level as Difficulty) && matchId === undefined) throw new GameError(400, "Invalid level.");
   let difficulty = level as Difficulty;
   let id = randomBytes(10).toString("hex");
   let questions: Question[];
   let battleStart: number | undefined;
   let opponentUid: string | undefined;
-  if (matchId !== undefined) {
+  if (daily) {
+    const day = new Date().toISOString().slice(0, 10);
+    id = digest(`daily:${day}:${uid}`).slice(0, 20);
+    const existing = await read(roundPath(id));
+    if (existing) return view(id, state(existing));
+    const setPath = `dailyQuestionSets/${day}`;
+    let set = await read(setPath);
+    if (!set) {
+      const selected = await select("easy");
+      try { await commit([stateWrite(setPath, selected, { exists: false })]); }
+      catch (e) { if (!(await read(setPath))) throw e; }
+      set = await read(setPath);
+    }
+    if (!set) throw new GameError(503, "Daily challenge unavailable.");
+    questions = JSON.parse(set.fields.state.stringValue!) as Question[];
+  } else if (matchId !== undefined) {
     if (!validId(matchId)) throw new GameError(400, "Invalid match.");
     const match = await read(`matches/${matchId}`);
     const players = match?.fields.players?.arrayValue?.values?.map(v => v.stringValue) ?? [];
@@ -116,7 +132,7 @@ export async function startRound(uid: string, level: unknown, matchId?: unknown,
         currentDocument: throttle ? { updateTime: throttle.updateTime } : { exists: false } },
     ]);
   } catch (e) {
-    if (matchId) { const existing = await read(roundPath(id)); if (existing) return view(id, state(existing)); }
+    if (matchId || daily) { const existing = await read(roundPath(id)); if (existing) return view(id, state(existing)); }
     throw e;
   }
   return view(id, r);

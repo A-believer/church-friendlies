@@ -76,6 +76,22 @@ async function main() {
   assert.equal(docs.get("denominations/church").fields.rankingPoints.integerValue, "2");
   await assert.rejects(() => game.finishRound("mallory", first.roundId), /unavailable/);
   now += 4000;
+  // Daily challenges share a set and reuse the same account's scored round.
+  await assert.rejects(() => game.startRound("daily-a", "medium", undefined, profile, true), /Invalid daily/);
+  const dailyA = await game.startRound("daily-a", "easy", undefined, profile, true);
+  const dailyB = await game.startRound("daily-b", "easy", undefined, profile, true);
+  assert.equal(dailyA.question.id, dailyB.question.id);
+  assert.equal((await game.startRound("daily-a", "easy", undefined, profile, true)).roundId, dailyA.roundId);
+  let dailyView = dailyA;
+  for (let i = 0; i < 5; i++) {
+    if (i) dailyView = await game.resumeRound("daily-a", dailyA.roundId);
+    dailyView = await game.answerRound("daily-a", dailyA.roundId, i, "right");
+  }
+  assert.equal(dailyView.finished, true);
+  const dailySaved = await game.finishRound("daily-a", dailyA.roundId);
+  assert.deepEqual(await game.finishRound("daily-a", dailyA.roundId), dailySaved);
+  assert.equal((await game.startRound("daily-a", "easy", undefined, profile, true)).finished, true);
+  now += 4000;
   const matchId = "abcdefghijklmnopqrst";
   docs.set("matches/" + matchId, { fields: { info: { mapValue: { fields: Object.fromEntries(["bob", "carol"].map(uid =>
     [uid, { mapValue: { fields: { denomKey: { stringValue: profile.denomKey } } } }])) } },

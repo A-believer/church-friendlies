@@ -70,6 +70,12 @@ export default function Home() {
           Your profile is saved on this device. Cloud sync failed.{" "}
           <button className="font-bold underline" onClick={() => save(profile)}>Retry</button>
         </p>}
+        <section className="share-panel" aria-label="Daily Faith Challenge">
+          <div className="min-w-0 flex-1"><p className="panel-label">Today’s learning</p>
+            <h2 className="text-xl font-black">Daily Faith Challenge</h2>
+            <p className="text-sm text-slate-500">Five Bible questions. A fresh set every day at 00:00 UTC.</p></div>
+          <Link href="/daily" className="invite-action">Play daily</Link>
+        </section>
         <section data-scroll-reveal className="church-panel">
           <div className="church-symbol" aria-hidden>✦</div>
           <div className="min-w-0 flex-1">

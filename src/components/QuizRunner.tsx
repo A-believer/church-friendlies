@@ -7,6 +7,8 @@ import { LEVEL_INFO, QUESTIONS_PER_GAME, TIME_LIMIT, type Difficulty, type Quest
 import type { Profile } from "@/lib/profile";
 import { BATTLE_REVEAL_MS } from "@/lib/battle-timing";
 
+const SOLO_REVEAL_MS = 2_500;
+
 export interface AnswerResult {
   questionId: string;
   question: Question;
@@ -20,7 +22,7 @@ type View = { roundId: string; score: number; index: number; finished: boolean; 
   opponentAnswer?: { index: number; choice: string | null } | null };
 
 type Props = {
-  level: Difficulty; profile: Profile; matchId?: string;
+  level: Difficulty; profile: Profile; matchId?: string; daily?: boolean;
   opponent?: { name: string; answered: number };
   onFinish: (results: AnswerResult[], score: number, roundId: string) => void;
   topSlot?: (score: number) => React.ReactNode;
@@ -51,7 +53,7 @@ function Clock({ deadline, offset, level, revealed }: { deadline: number; offset
   </div>;
 }
 
-export default function QuizRunner({ level, profile, matchId, opponent, onFinish, topSlot, waitingSlot }: Props) {
+export default function QuizRunner({ level, profile, matchId, daily, opponent, onFinish, topSlot, waitingSlot }: Props) {
   const [view, setView] = useState<View | null>(null);
   const [reveal, setReveal] = useState<AnswerResult | null>(null);
   const [nextView, setNextView] = useState<View | null>(null);
@@ -77,10 +79,10 @@ export default function QuizRunner({ level, profile, matchId, opponent, onFinish
   }
   useEffect(() => {
     let active = true;
-    if (!starting.current) starting.current = gameRequest<View>({ action: "start", level, profile, ...(matchId ? { matchId } : {}) });
+    if (!starting.current) starting.current = gameRequest<View>({ action: "start", level, profile, daily, ...(matchId ? { matchId } : {}) });
     starting.current.then(v => { if (active) apply(v); }).catch(e => { if (active) setError(e.message); });
     return () => { active = false; };
-  }, [level, profile, matchId]);
+  }, [level, profile, matchId, daily]);
 
   async function submit(choice: string | null) {
     if (!view || view.finished || reveal || submitting.current) return;
@@ -101,17 +103,27 @@ export default function QuizRunner({ level, profile, matchId, opponent, onFinish
     } finally { submitting.current = false; setBusy(false); }
   }
 
-  async function continueSolo() {
-    if (!nextView || submitting.current) return;
-    submitting.current = true;
-    setBusy(true); setError("");
-    try {
-      const ready = nextView.finished ? nextView : await gameRequest<View>({ action: "resume", roundId: nextView.roundId });
-      setReveal(null); setNextView(null); apply(ready);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not load the next question.");
-    } finally { submitting.current = false; setBusy(false); }
-  }
+  // Start the next solo clock only after the answer has been visible for a moment.
+  useEffect(() => {
+    if (matchId || !reveal || !nextView) return;
+    let active = true;
+    let timer: ReturnType<typeof setTimeout>;
+    let failures = 0;
+    const advance = async () => {
+      try {
+        const ready = nextView.finished ? nextView : await gameRequest<View>({ action: "resume", roundId: nextView.roundId });
+        if (!active) return;
+        setError(""); setReveal(null); setNextView(null);
+        setOffset(ready.serverNow - Date.now()); setView(ready);
+      } catch {
+        if (!active) return;
+        setError("Connection interrupted. Reconnecting…");
+        timer = setTimeout(advance, Math.min(8000, 500 * 2 ** failures++));
+      }
+    };
+    timer = setTimeout(advance, Math.max(0, revealAt.current + SOLO_REVEAL_MS - Date.now()));
+    return () => { active = false; clearTimeout(timer); };
+  }, [matchId, reveal, nextView]);
 
   // Keep the previous question mounted while the server prepares the next slot.
   const roundId = view?.roundId;
@@ -179,7 +191,7 @@ export default function QuizRunner({ level, profile, matchId, opponent, onFinish
   if (!view) return <div role="status" className="quiz-question rounded-3xl p-6">
     {error ? <><p role="alert">{error}</p><button className="admin-button" onClick={() => {
       setError("");
-      starting.current = gameRequest<View>({ action: "start", level, profile, ...(matchId ? { matchId } : {}) });
+      starting.current = gameRequest<View>({ action: "start", level, profile, daily, ...(matchId ? { matchId } : {}) });
       starting.current.then(apply).catch(e => setError(e.message));
     }}>Try again</button></> : "Loading secure round…"}
   </div>;
@@ -226,9 +238,7 @@ export default function QuizRunner({ level, profile, matchId, opponent, onFinish
           animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: "linear" }} />
         <span>{error || (opponentAnswered < (nextIndex ?? 0) ? "Waiting for your opponent" : "Preparing the next question")}</span>
       </div> :
-        <button className="compact-button compact-primary" disabled={busy} onClick={() => void continueSolo()}>
-          {busy ? "Loading…" : nextView?.finished ? "See results" : "Next question"}
-        </button>}
+        <p className="text-slate-500">{error || (nextView?.finished ? "Showing results shortly…" : "Next question coming up…")}</p>}
     </div>}
     {error && <div role="alert"><p>{error}</p>{!reveal &&
       <button className="admin-button" onClick={() => { setError(""); void submit(pendingChoice.current); }}>Retry submission</button>}</div>}

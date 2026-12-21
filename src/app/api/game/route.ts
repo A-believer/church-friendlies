@@ -58,7 +58,7 @@ export async function POST(request: Request) {
     const body = await bodyOf(request);
     const uid = await authenticated(request);
     let result;
-    if (body.action === "start") result = await startRound(uid, body.level, body.matchId, body.profile);
+    if (body.action === "start") result = await startRound(uid, body.level, body.matchId, body.profile, body.daily === true);
     else if (body.action === "resume") result = await resumeRound(uid, body.roundId);
     else if (body.action === "answer") result = await answerRound(uid, body.roundId, body.index, body.choice);
     else if (body.action === "finish") result = await finishRound(uid, body.roundId);
