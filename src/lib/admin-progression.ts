@@ -35,7 +35,7 @@ export function adminProgression() {
       players: number(totals.players), xp: number(totals.xp), referrals: number(referrals.referrals), bands,
       hardUnlocked: bands.filter(b => b.from >= 3).reduce((sum, b) => sum + b.players, 0),
       expertUnlocked: bands.filter(b => b.from >= 5).reduce((sum, b) => sum + b.players, 0),
-      recent: (recent.documents ?? []).map(d => ({
+      recent: (recent.documents ?? []).filter(d => d.fields.status?.stringValue !== "reversed").map(d => ({
         id: d.name.split("/").at(-1)!, referrer: d.fields.referrerUid?.stringValue ?? "",
         referred: d.fields.referredUid?.stringValue ?? "", xp: number(d.fields.xp),
         createdAt: d.fields.createdAt?.timestampValue ?? "",

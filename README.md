@@ -90,6 +90,14 @@ The app uses Firebase Anonymous Authentication and saves the player name locally
 
 Deploy the updated Firestore rules before using private challenges or saving player names. Test with two separate browser profiles and different churches. Anonymous authentication must be enabled.
 
+## Referral management
+
+Gamer IDs use a short player-name prefix, a denomination prefix and four random digits, for example `ADA-ME-4821`. IDs stay fixed after issuance. Older IDs remain valid as aliases when an account receives its new ID on opening referrals. Names without Latin letters use a fallback prefix.
+
+Open **Admin → Referral controls** to pause the program, change XP per successful referral, inspect linked accounts and search by gamer ID, UID or status. The player list and audit log are paginated. Switch off **Show linked referrals only** to manage unlinked IDs. Search scans pages and may require loading more results.
+
+An administrator can suspend or restore an inviter ID, approve or reject a pending link, or reverse a reward. Approval awards XP immediately. Reversal deducts the original reward and reduces the inviter’s successful-referral count. Every change requires a reason and is recorded in the audit log. Pausing holds pending rewards until a qualifying round after resumption. Existing admin authentication and server-side Firestore credentials are required.
+
 ## Scoring
 
 Each correct answer earns 1, 2, 3 or 4 points according to the selected level. Each game has five questions. There is no speed or win bonus. Tied churches share a position.

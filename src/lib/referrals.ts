@@ -9,5 +9,5 @@ export async function referralRequest(action: "get" | "claim", code?: string) {
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || "Referral service unavailable.");
-  return data as { gamerId?: string; referralState?: string; referrals?: number };
+  return data as { gamerId?: string; referralState?: string; referrals?: number; referralEnabled?: boolean; referralXp?: number; suspended?: boolean };
 }

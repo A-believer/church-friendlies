@@ -2,6 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import { firebaseConfigured } from "@/lib/firebase";
 import { referralRequest } from "@/lib/referrals";
+import { normalizeGamerId, validGamerId } from "@/lib/gamer-id";
+import { useProfile } from "@/lib/profile";
+import { savePlayerProfile } from "@/lib/player-profile";
 
 export function openReferrals() { window.dispatchEvent(new Event("open-referrals")); }
 export function ReferralButton() {
@@ -9,6 +12,9 @@ export function ReferralButton() {
 }
 
 export default function ReferralCenter() {
+  const { profile } = useProfile();
+  const currentProfile = useRef(profile);
+  useEffect(() => { currentProfile.current = profile; }, [profile]);
   const dialog = useRef<HTMLDialogElement>(null);
   const [id, setId] = useState("");
   const [code, setCode] = useState("");
@@ -16,20 +22,26 @@ export default function ReferralCenter() {
   const [status, setStatus] = useState("");
   const [banner, setBanner] = useState("");
   const [busy, setBusy] = useState(false);
+  const [reward, setReward] = useState(100);
+  const [enabled, setEnabled] = useState(true);
+  const [suspended, setSuspended] = useState(false);
+  const [referralState, setReferralState] = useState("");
   useEffect(() => {
     if (!firebaseConfigured) return;
     let active = true;
     async function open() {
       setStatus(""); if (!dialog.current?.open) dialog.current?.showModal();
       try {
+        if (currentProfile.current?.displayName) await savePlayerProfile(currentProfile.current);
         const data = await referralRequest("get");
-        if (active) { setId(data.gamerId ?? ""); setCount(data.referrals ?? 0); }
+        if (active) { setId(data.gamerId ?? ""); setCount(data.referrals ?? 0); setReward(data.referralXp ?? 100);
+          setEnabled(data.referralEnabled ?? true); setSuspended(data.suspended ?? false); setReferralState(data.referralState ?? ""); }
       } catch { if (active) setStatus("Could not load your gamer ID. Please reopen to retry."); }
     }
     window.addEventListener("open-referrals", open);
     const url = new URL(window.location.href);
     const ref = url.searchParams.get("ref")?.toUpperCase();
-    if (ref && /^[A-F0-9]{12}$/.test(ref)) {
+    if (ref && validGamerId(ref)) {
       void referralRequest("claim", ref).then(() => {
         if (!active) return;
         setBanner("Referral linked. Finish a scored round to complete the invitation.");
@@ -41,7 +53,8 @@ export default function ReferralCenter() {
   async function claim() {
     setBusy(true); setStatus("");
     try {
-      await referralRequest("claim", code.trim().toUpperCase());
+      const result = await referralRequest("claim", code.trim().toUpperCase());
+      setReferralState(result.referralState ?? "pending");
       setStatus("Referral linked. Finish a scored round to complete it.");
       setBanner("");
     } catch (e) { setStatus(e instanceof Error ? e.message : "Could not link referral."); }
@@ -68,19 +81,21 @@ export default function ReferralCenter() {
       <div className="grid gap-4">
         <div className="flex items-center justify-between"><h2 className="text-xl font-black">Invite & earn</h2>
           <button className="account-button" onClick={() => dialog.current?.close()} aria-label="Close referrals">×</button></div>
-        <p>Earn 100 XP when a new friend joins with your gamer ID and completes a scored round with a correct answer.</p>
+      <p>{enabled ? `Earn ${reward.toLocaleString()} XP when a new friend joins with your gamer ID and completes a scored round with a correct answer.` : "Referrals are currently paused."}</p>
         <div className="referral-id"><small>Your gamer ID</small><strong>{id || "Loading…"}</strong>
           <small>{count} successful referrals</small></div>
-        {id && <><button className="invite-action" onClick={() => void share()}>Share invite</button>
+        {suspended && <p role="status">Sharing is paused for this gamer ID.</p>}
+        {referralState && <p role="status">Your referral · {referralState}</p>}
+        {id && enabled && !suspended && <><button className="invite-action" onClick={() => void share()}>Share invite</button>
           <label className="grid gap-1 text-sm">Invite link
             <input className="admin-input" readOnly value={typeof window !== "undefined" ? window.location.origin + "/?ref=" + id : ""} onFocus={e => e.target.select()} /></label>
           <button className="account-button" onClick={() => void copy()}>Copy link</button></>}
-        <form className="grid gap-2" onSubmit={e => { e.preventDefault(); void claim(); }}>
+        {!referralState && <form className="grid gap-2" onSubmit={e => { e.preventDefault(); void claim(); }}>
           <label htmlFor="referral-code" className="font-bold">Have a friend’s gamer ID?</label>
           <input id="referral-code" className="admin-input" value={code} maxLength={12}
-            onChange={e => setCode(e.target.value.toUpperCase())} placeholder="12-character ID" />
-          <button className="account-button" disabled={busy || !/^[A-F0-9]{12}$/.test(code)}>Apply referral</button>
-        </form>
+            onChange={e => setCode(normalizeGamerId(e.target.value))} placeholder="e.g. ADA-ME-4821" />
+          <button className="account-button" disabled={busy || !enabled || !validGamerId(code)}>Apply referral</button>
+        </form>}
         {status && <p role="status">{status}</p>}
       </div>
     </dialog>

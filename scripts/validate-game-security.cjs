@@ -19,6 +19,13 @@ const realNow = Date.now;
 Date.now = () => now;
 const pathOf = name => name.split("/documents/")[1];
 async function firestore(path, init = {}) {
+  if (/^\/(playerIdentity|referralAdminAudit)\?/.test(path)) {
+    const [collection, query] = path.slice(1).split("?");
+    const params = new URLSearchParams(query);
+    const all = [...docs.entries()].filter(([key]) => key.startsWith(collection + "/")).map(([, doc]) => doc);
+    const offset = Number(params.get("pageToken") || 0), size = Number(params.get("pageSize") || 50);
+    return { documents: structuredClone(all.slice(offset, offset + size)), nextPageToken: offset + size < all.length ? String(offset + size) : "" };
+  }
   if (path !== ":commit") {
     const doc = docs.get(path.slice(1));
     if (!doc) throw Error("Firestore returned HTTP 404.");
@@ -60,6 +67,7 @@ assert.equal(xpRules.xpProgress(999999).fraction, 1);
 assert.equal(xpRules.roundXp(1, 5, true), 110);
 const game = load("src/lib/game-security.ts", { "./admin-firestore": { firestore }, "./question-store": { gameQuestions: async () => bank },
   "./question-bank": selector, "./questions": shared, "./battle-timing": load("src/lib/battle-timing.ts"),
+  "./gamer-id": load("src/lib/gamer-id.ts"),
   "./player-xp": xpRules, "./game-unlocks": load("src/lib/game-unlocks.ts", { "./player-xp": xpRules }) });
 async function main() {
   const profile = { denomKey: "church", denomName: "Church", denomAbbr: "CH", country: "Ghana" };
@@ -126,6 +134,37 @@ async function main() {
   assert.equal(docs.get("playerXp/inviter").fields.xp.integerValue, "100");
   assert.equal(docs.get("playerXp/inviter").fields.referrals.integerValue, "1");
   assert.equal((await game.getPlayerIdentity("new-player")).referralState, "rewarded");
+  assert.match(inviter.gamerId, /^[A-Z]{1,4}-[A-Z]{2,3}-\d{4}$/);
+  await game.adminReferralAction("reverse", "new-player", "Duplicate account");
+  assert.equal(docs.get("playerXp/inviter").fields.xp.integerValue, "0");
+  assert.equal((await game.getPlayerIdentity("new-player")).referralState, "reversed");
+  await assert.rejects(() => game.adminReferralAction("reverse", "new-player", "Repeat"), /cannot be reversed/);
+  await game.adminReferralAction("suspend", "inviter", "Review");
+  await assert.rejects(() => game.claimReferral("another", inviter.gamerId, now), /unavailable/);
+  await game.adminReferralAction("restore", "inviter", "Reviewed");
+  await game.adminReferralAction("settings", "global", "Pause", { enabled: false, xp: 250 });
+  await assert.rejects(() => game.claimReferral("another", inviter.gamerId, now), /paused/);
+  await game.adminReferralAction("settings", "global", "Resume", { enabled: true, xp: 250 });
+  await game.claimReferral("another", inviter.gamerId, now);
+  await game.adminReferralAction("approve", "another", "Verified manually");
+  assert.equal(docs.get("playerXp/inviter").fields.xp.integerValue, "250");
+  assert.equal(docs.get("playerXp/inviter").fields.referrals.integerValue, "1");
+  assert.ok([...docs.keys()].some(k => k.startsWith("referralAdminAudit/")));
+  await game.claimReferral("rejected", inviter.gamerId, now);
+  await game.adminReferralAction("reject", "rejected", "Invalid link");
+  assert.equal((await game.getPlayerIdentity("rejected")).referralState, "rejected");
+  const seed = (path, fields) => docs.set(path, { name: "projects/test-project/databases/(default)/documents/" + path, fields, updateTime: String(++version) });
+  seed("playerIdentity/legacy", { state: { stringValue: JSON.stringify({ gamerId: "ABCDEF123456" }) } });
+  seed("gamerIds/ABCDEF123456", { state: { stringValue: JSON.stringify({ uid: "legacy" }) } });
+  seed("players/legacy", { displayName: { stringValue: "Ada" }, denomAbbr: { stringValue: "Methodist" } });
+  const migrated = await game.getPlayerIdentity("legacy");
+  assert.match(migrated.gamerId, /^ADA-ME-\d{4}$/);
+  assert.equal((await game.getPlayerIdentity("legacy")).gamerId, migrated.gamerId);
+  await game.claimReferral("legacy-friend", "ABCDEF123456", now);
+  const report = await game.adminReferralReport("", "", migrated.gamerId);
+  assert.ok(report.rows.some(r => r.uid === "legacy"));
+  assert.ok(report.rows.some(r => r.uid === "legacy-friend"));
+  assert.equal(report.settings.xp, 250);
   now += 4000;
   const matchId = "abcdefghijklmnopqrst";
   docs.set("matches/" + matchId, { fields: { info: { mapValue: { fields: Object.fromEntries(["bob", "carol"].map(uid =>

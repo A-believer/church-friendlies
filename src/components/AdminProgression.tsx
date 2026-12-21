@@ -42,7 +42,7 @@ export default function AdminProgression({ refresh }: { refresh: number }) {
         </div>)}
       </div>
       <div className="grid gap-3"><h4 className="font-black">Recent successful referrals</h4>
-        <p className="admin-note">The latest 10 rewards. Each qualifying referral adds 100 personal XP.</p>
+        <p className="admin-note">Recent rewards. Manage reward amounts and corrections in Referral controls.</p>
         <div className="admin-table-wrap"><table className="admin-table">
           <thead><tr><th>Date</th><th>Inviter ID</th><th>New player ID</th><th>XP</th></tr></thead>
           <tbody>{data.recent.map(r => <tr key={r.id}><td>{r.createdAt ? new Date(r.createdAt).toLocaleString() : "—"}</td>

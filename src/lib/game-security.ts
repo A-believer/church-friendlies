@@ -6,6 +6,7 @@ import { LEVELS, TIME_LIMIT, LEVEL_INFO, QUESTIONS_PER_GAME, type Difficulty, ty
 import { BATTLE_REVEAL_MS, BATTLE_START_DELAY_MS } from "./battle-timing";
 import { roundXp } from "./player-xp";
 import { canPlayDifficulty, DIFFICULTY_UNLOCK } from "./game-unlocks";
+import { gamerIdPrefix, normalizeGamerId, validGamerId } from "./gamer-id";
 
 // All documents in gameRounds and battleQuestionSets are server-only.
 type Fields = Record<string, { stringValue?: string; integerValue?: string; booleanValue?: boolean; timestampValue?: string; arrayValue?: { values?: { stringValue?: string }[] }; mapValue?: { fields: Fields } }>;
@@ -53,35 +54,59 @@ function view(id: string, r: Round) {
 export const validId = (id: unknown): id is string => typeof id === "string" && /^[a-zA-Z0-9]{20}$/.test(id);
 const roundPath = (id: string) => `gameRounds/${id}`;
 const battleId = (matchId: string, uid: string) => digest(`battle:${matchId}:${uid}`).slice(0, 20);
-type Identity = { gamerId: string; referrerUid?: string; referralState?: "pending" | "rewarded" };
+type Identity = { gamerId: string; referrerUid?: string; referralState?: "pending" | "rewarded" | "rejected" | "reversed";
+  suspended?: boolean; linkedAt?: string; rewardedAt?: string; rewardXp?: number; namedId?: boolean };
 export const REFERRAL_XP = 100;
 const identityPath = (uid: string) => `playerIdentity/${uid}`;
 function identity(doc: Doc): Identity { return JSON.parse(doc.fields.state.stringValue!) as Identity; }
+type ReferralSettings = { enabled: boolean; xp: number };
+const settingsPath = "referralSettings/current";
+async function settingsSnapshot() {
+  const doc = await read(settingsPath);
+  const settings: ReferralSettings = doc ? JSON.parse(doc.fields.state.stringValue!) : { enabled: true, xp: REFERRAL_XP };
+  return { doc, settings };
+}
+async function referralSettings() { return (await settingsSnapshot()).settings; }
+function guard(path: string, doc: Doc) {
+  return { update: { name: name(path), fields: {} }, updateMask: { fieldPaths: [] }, currentDocument: { updateTime: doc.updateTime } };
+}
+function settingsGuard(snapshot: Awaited<ReturnType<typeof settingsSnapshot>>) {
+  return snapshot.doc ? guard(settingsPath, snapshot.doc) : stateWrite(settingsPath, snapshot.settings, { exists: false });
+}
+const timestamp = () => new Date().toISOString();
 
-export async function getPlayerIdentity(uid: string): Promise<{ gamerId: string; referralState?: string; referrals: number }> {
+export async function getPlayerIdentity(uid: string): Promise<{ gamerId: string; referralState?: string; referrals: number; referralEnabled: boolean; referralXp: number; suspended: boolean }> {
   let doc = await read(identityPath(uid));
-  for (let attempt = 0; !doc && attempt < 5; attempt++) {
-    const gamerId = randomBytes(6).toString("hex").toUpperCase();
+  const player = await read(`players/${uid}`);
+  const displayName = player?.fields.displayName?.stringValue ?? "";
+  const denomination = player?.fields.denomAbbr?.stringValue ?? player?.fields.denomName?.stringValue ?? "";
+  for (let attempt = 0; (!doc || (!identity(doc).namedId && Boolean(displayName))) && attempt < 32; attempt++) {
+    const gamerId = `${gamerIdPrefix(displayName, denomination)}-${String(randomInt(10000)).padStart(4, "0")}`;
+    const old = doc ? identity(doc) : null;
     try {
       await commit([
-        stateWrite(identityPath(uid), { gamerId }, { exists: false }),
+        stateWrite(identityPath(uid), { ...old, gamerId, namedId: Boolean(displayName) }, doc ? { updateTime: doc.updateTime } : { exists: false }),
         stateWrite(`gamerIds/${gamerId}`, { uid }, { exists: false }),
       ]);
     } catch (e) {
       doc = await read(identityPath(uid));
-      if (!doc && attempt === 4) throw e;
+      if (attempt === 31) throw e;
       continue;
     }
     doc = await read(identityPath(uid));
   }
   if (!doc) throw new GameError(503, "Gamer ID unavailable.");
   const data = identity(doc);
-  const xp = await read(`playerXp/${uid}`);
-  return { gamerId: data.gamerId, referralState: data.referralState, referrals: Number(xp?.fields.referrals?.integerValue ?? 0) };
+  const [xp, settings] = await Promise.all([read(`playerXp/${uid}`), referralSettings()]);
+  return { gamerId: data.gamerId, referralState: data.referralState, referrals: Number(xp?.fields.referrals?.integerValue ?? 0),
+    referralEnabled: settings.enabled, referralXp: settings.xp, suspended: Boolean(data.suspended) };
 }
 
 export async function claimReferral(uid: string, code: unknown, createdAt: number | null) {
-  if (typeof code !== "string" || !/^[A-F0-9]{12}$/.test(code)) throw new GameError(400, "Enter a valid gamer ID.");
+  if (typeof code !== "string" || !validGamerId(normalizeGamerId(code))) throw new GameError(400, "Enter a valid gamer ID.");
+  code = normalizeGamerId(code);
+  const config = await settingsSnapshot();
+  if (!config.settings.enabled) throw new GameError(403, "Referrals are currently paused.");
   if (!createdAt || createdAt > Date.now() + 60_000 || Date.now() - createdAt > 86400_000) {
     throw new GameError(403, "Referral codes are for new accounts within their first 24 hours.");
   }
@@ -91,15 +116,18 @@ export async function claimReferral(uid: string, code: unknown, createdAt: numbe
   const data = identity(mine);
   const referrerUid = JSON.parse(target.fields.state.stringValue!).uid as string;
   if (!referrerUid || referrerUid === uid) throw new GameError(400, "You cannot use your own gamer ID.");
+  const inviter = await read(identityPath(referrerUid));
+  if (!inviter || identity(inviter).suspended) throw new GameError(403, "This gamer ID is unavailable for referrals.");
   if (data.referrerUid) {
     if (data.referrerUid === referrerUid) return { referralState: data.referralState };
     throw new GameError(409, "A referral is already linked to this account.");
   }
   if (Number(xp?.fields.games?.integerValue ?? 0) > 0) throw new GameError(409, "Referral must be linked before your first completed game.");
-  const next: Identity = { ...data, referrerUid, referralState: "pending" };
+  const next: Identity = { ...data, referrerUid, referralState: "pending", linkedAt: timestamp() };
   try {
     await commit([
       stateWrite(identityPath(uid), next, { updateTime: mine.updateTime }),
+      guard(identityPath(referrerUid), inviter), settingsGuard(config),
       { update: { name: name(`playerXp/${uid}`), fields: xp ? {} : { xp: int(0), games: int(0) } },
         ...(xp ? { updateMask: { fieldPaths: [] } } : {}),
         currentDocument: xp ? { updateTime: xp.updateTime } : { exists: false } },
@@ -110,6 +138,119 @@ export async function claimReferral(uid: string, code: unknown, createdAt: numbe
     throw e;
   }
   return { referralState: "pending" };
+}
+
+// Admin operations use the same documents and atomic writes as automatic rewards.
+type ListedDoc = { name: string; fields: Fields; updateTime: string };
+const validUid = (uid: string) => /^[A-Za-z0-9_-]{1,128}$/.test(uid);
+function auditWrite(action: string, target: string, reason: string, details: object = {}) {
+  const id = randomBytes(12).toString("hex");
+  return { update: { name: name(`referralAdminAudit/${id}`), fields: {
+    action: str(action), target: str(target), reason: str(reason), details: str(JSON.stringify(details)),
+  } }, updateTransforms: [{ fieldPath: "createdAt", setToServerValue: "REQUEST_TIME" }], currentDocument: { exists: false } };
+}
+export async function adminReferralReport(pageToken = "", auditToken = "", search = "") {
+  if (pageToken.length > 4096 || auditToken.length > 4096 || search.length > 128) throw new GameError(400, "Invalid search or page token.");
+  const query = search.trim().toUpperCase();
+  const codeDoc = query && validGamerId(query) ? await read(`gamerIds/${query}`) : null;
+  const searchUid = codeDoc ? (JSON.parse(codeDoc.fields.state.stringValue!) as { uid: string }).uid : "";
+  async function list() {
+    let token = pageToken;
+    const docs: ListedDoc[] = [];
+    for (let scan = 0; scan < (query ? 4 : 1); scan++) {
+      const params = new URLSearchParams({ pageSize: "50" });
+      if (token) params.set("pageToken", token);
+      const page = await firestore(`/playerIdentity?${params}`) as { documents?: ListedDoc[]; nextPageToken?: string };
+      docs.push(...(page.documents ?? []).filter(d => {
+        if (!query) return true;
+        const i = identity(d);
+        const uid = d.name.split("/").at(-1);
+        return [uid, i.gamerId, i.referrerUid, i.referralState, searchUid && (i.referrerUid === searchUid || uid === searchUid) ? searchUid : ""]
+          .some(v => v && (v.toUpperCase().includes(query) || (searchUid && v === searchUid)));
+      }));
+      token = page.nextPageToken ?? "";
+      if (!token) break;
+    }
+    return { documents: docs, nextPageToken: token };
+  }
+  const auditParams = new URLSearchParams({ pageSize: "20", orderBy: "createdAt desc" });
+  if (auditToken) auditParams.set("pageToken", auditToken);
+  const [settings, identities, audit] = await Promise.all([
+    referralSettings(),
+    list(),
+    firestore(`/referralAdminAudit?${auditParams}`) as Promise<{ documents?: ListedDoc[]; nextPageToken?: string }>,
+  ]);
+  const rows = await Promise.all((identities.documents ?? []).map(async d => {
+    const i = identity(d);
+    const uid = d.name.split("/").at(-1)!;
+    const reward = !i.rewardXp && (i.referralState === "rewarded" || i.referralState === "reversed") ? await read(`referralRewards/${uid}`) : null;
+    return { uid, ...i, rewardXp: i.rewardXp ?? Number(reward?.fields.xp?.integerValue ?? 0),
+      rewardedAt: i.rewardedAt ?? reward?.fields.createdAt?.timestampValue };
+  }));
+  return { settings, nextPageToken: identities.nextPageToken ?? "", auditNextPageToken: audit.nextPageToken ?? "", rows,
+    audit: (audit.documents ?? []).map(d => ({ id: d.name.split("/").at(-1)!, action: d.fields.action?.stringValue ?? "",
+    target: d.fields.target?.stringValue ?? "", reason: d.fields.reason?.stringValue ?? "", details: d.fields.details?.stringValue ?? "", createdAt: d.fields.createdAt?.timestampValue ?? "" })) };
+}
+export async function adminReferralAction(action: string, target: string, reason: string, settings?: ReferralSettings) {
+  if (!reason || reason.length > 300) throw new GameError(400, "A reason of up to 300 characters is required.");
+  if (action === "settings") {
+    if (!settings || typeof settings.enabled !== "boolean" || !Number.isInteger(settings.xp) || settings.xp < 1 || settings.xp > 10000)
+      throw new GameError(400, "Reward must be between 1 and 10,000 XP.");
+    const current = await read(settingsPath);
+    const clean = { enabled: settings.enabled, xp: settings.xp };
+    await commit([stateWrite(settingsPath, clean, current ? { updateTime: current.updateTime } : { exists: false }),
+      auditWrite(action, "global", reason, clean)]);
+    return;
+  }
+  if (!validUid(target)) throw new GameError(400, "Invalid player ID.");
+  const doc = await read(identityPath(target));
+  if (!doc) throw new GameError(404, "Player identity not found.");
+  const data = identity(doc);
+  if (action === "suspend" || action === "restore") {
+    await commit([stateWrite(identityPath(target), { ...data, suspended: action === "suspend" }, { updateTime: doc.updateTime }),
+      auditWrite(action, target, reason)]);
+    return;
+  }
+  if (action === "reject") {
+    if (data.referralState !== "pending") throw new GameError(409, "Only pending referrals can be rejected.");
+    await commit([stateWrite(identityPath(target), { ...data, referralState: "rejected" }, { updateTime: doc.updateTime }),
+      auditWrite(action, target, reason)]);
+    return;
+  }
+  if (!data.referrerUid) throw new GameError(409, "This player has no linked referral.");
+  const inviter = await read(identityPath(data.referrerUid));
+  if (!inviter) throw new GameError(409, "Inviter identity not found.");
+  const xpDoc = await read(`playerXp/${data.referrerUid}`);
+  const xpWrite = (xp: number, count: number) => ({ update: { name: name(`playerXp/${data.referrerUid}`), fields: {} },
+    updateMask: { fieldPaths: [] }, ...(xpDoc ? { currentDocument: { updateTime: xpDoc.updateTime } } : { currentDocument: { exists: false } }),
+    updateTransforms: [{ fieldPath: "xp", increment: int(xp) }, { fieldPath: "referrals", increment: int(count) },
+      { fieldPath: "updatedAt", setToServerValue: "REQUEST_TIME" }] });
+  if (action === "approve") {
+    const snapshot = await settingsSnapshot();
+    const config = snapshot.settings;
+    if (data.referralState !== "pending" || !config.enabled || identity(inviter).suspended)
+      throw new GameError(409, "Referral must be pending and the program and inviter must be active.");
+    await commit([stateWrite(identityPath(target), { ...data, referralState: "rewarded", rewardedAt: timestamp(), rewardXp: config.xp }, { updateTime: doc.updateTime }),
+      guard(identityPath(data.referrerUid), inviter), settingsGuard(snapshot),
+      xpWrite(config.xp, 1), { update: { name: name(`referralRewards/${target}`), fields: {
+        referrerUid: str(data.referrerUid), referredUid: str(target), xp: int(config.xp), status: str("rewarded"),
+      } }, updateTransforms: [{ fieldPath: "createdAt", setToServerValue: "REQUEST_TIME" }], currentDocument: { exists: false } },
+      auditWrite(action, target, reason, { xp: config.xp })]);
+    return;
+  }
+  if (action === "reverse") {
+    const reward = await read(`referralRewards/${target}`);
+    const amount = Number(reward?.fields.xp?.integerValue ?? 0);
+    if (data.referralState !== "rewarded" || !reward || amount < 1 || !xpDoc
+      || Number(xpDoc.fields.xp?.integerValue ?? 0) < amount || Number(xpDoc.fields.referrals?.integerValue ?? 0) < 1)
+      throw new GameError(409, "Reward cannot be reversed safely.");
+    await commit([stateWrite(identityPath(target), { ...data, referralState: "reversed" }, { updateTime: doc.updateTime }),
+      xpWrite(-amount, -1), { update: { name: name(`referralRewards/${target}`), fields: { status: str("reversed") } },
+        updateMask: { fieldPaths: ["status"] }, currentDocument: { updateTime: reward.updateTime } },
+      auditWrite(action, target, reason, { xp: -amount })]);
+    return;
+  }
+  throw new GameError(400, "Unknown referral action.");
 }
 async function requireDifficulty(uid: string, level: Difficulty) {
   if (DIFFICULTY_UNLOCK[level] <= 1) return;
@@ -329,18 +470,23 @@ export async function finishRound(uid: string, id: unknown, attempt = 0): Promis
     const player = await read(identityPath(uid));
     const data = player ? identity(player) : null;
     if (player && data?.referrerUid && data.referralState === "pending") {
+      const [snapshot, inviter] = await Promise.all([settingsSnapshot(), read(identityPath(data.referrerUid))]);
+      const settings = snapshot.settings;
+      if (settings.enabled && inviter && !identity(inviter).suspended) {
       referralWrites.push(
-        stateWrite(identityPath(uid), { ...data, referralState: "rewarded" }, { updateTime: player.updateTime }),
+        stateWrite(identityPath(uid), { ...data, referralState: "rewarded", rewardedAt: timestamp(), rewardXp: settings.xp }, { updateTime: player.updateTime }),
+        guard(identityPath(data.referrerUid), inviter), settingsGuard(snapshot),
         { update: { name: name(`playerXp/${data.referrerUid}`), fields: {} }, updateMask: { fieldPaths: [] },
           updateTransforms: [
-            { fieldPath: "xp", increment: int(REFERRAL_XP) },
+            { fieldPath: "xp", increment: int(settings.xp) },
             { fieldPath: "referrals", increment: int(1) },
             { fieldPath: "updatedAt", setToServerValue: "REQUEST_TIME" },
           ] },
         { update: { name: name(`referralRewards/${uid}`), fields: {
-          referrerUid: str(data.referrerUid), referredUid: str(uid), xp: int(REFERRAL_XP), activityId: str(id),
+          referrerUid: str(data.referrerUid), referredUid: str(uid), xp: int(settings.xp), activityId: str(id), status: str("rewarded"),
         } }, updateTransforms: [{ fieldPath: "createdAt", setToServerValue: "REQUEST_TIME" }], currentDocument: { exists: false } },
       );
+      }
     }
   }
   const transforms = [
