@@ -5,9 +5,7 @@ import {
   increment,
   serverTimestamp,
   collection,
-  query,
-  getCountFromServer,
-  where,
+
 } from "firebase/firestore";
 import { getFirebase, ensureSignedIn } from "./firebase";
 import { LEVEL_INFO, type Difficulty } from "./questions";
@@ -20,7 +18,7 @@ export async function recordGame(profile: Profile, points: number, won: boolean,
   const score = Math.max(0, Math.min(5 * LEVEL_INFO[level].weight, Math.round(points)));
   const activityRef = doc(collection(db, "activities"));
   const denomRef = doc(db, "denominations", profile.denomKey);
-  const rankingPoints = await runTransaction(db, async (tx) => {
+  await runTransaction(db, async (tx) => {
     const existing = (await tx.get(denomRef)).data();
     const name = existing?.name ?? profile.denomName;
     const abbr = existing?.abbr ?? profile.denomAbbr;
@@ -55,11 +53,15 @@ export async function recordGame(profile: Profile, points: number, won: boolean,
     });
     return (existing?.rankingPoints ?? 0) + score as number;
   });
-  try {
-    const above = await getCountFromServer(query(collection(db, "denominations"), where("rankingPoints", ">", rankingPoints)));
-    return above.data().count + 1;
-  } catch {
-    // The game is already saved. A rank lookup failure must not cause a second save.
-    return null;
-  }
+  try { return (await denominationRank())?.rank ?? null; } catch { return null; }
 }
+
+/** Returns only the signed-in player's denomination standings. */
+export async function denominationRank(): Promise<{ rank: number; points: number } | null> {
+  const user = await ensureSignedIn();
+  const token = await user.getIdToken();
+  const res = await fetch("/api/denomination-rank", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+  if (!res.ok) throw new Error("Rank unavailable.");
+  return res.json();
+}
+

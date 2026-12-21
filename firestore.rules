@@ -61,7 +61,8 @@ service cloud.firestore {
     }
 
     match /denominations/{key} {
-      allow read: if true;
+      allow get: if signedIn();
+      allow list: if false;
 
       allow create: if signedIn() && denomFieldsOk()
         && key.matches('^[a-zA-Z0-9_-]{1,60}$') && newActivityMatches(key)

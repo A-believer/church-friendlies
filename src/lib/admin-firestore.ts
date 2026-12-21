@@ -312,3 +312,63 @@ export async function editActivity(id: string, changes: Pick<Activity, "country"
   return { ...old, ...changes };
 }
 
+export type StandingKey = "all" | "solo" | "battle" | "easy" | "medium" | "hard" | "expert";
+export type Standings = Record<StandingKey, BoardEntry[]>;
+const standingKeys: StandingKey[] = ["all", "solo", "battle", "easy", "medium", "hard", "expert"];
+
+export async function adminStandings(country = ""): Promise<Standings> {
+  const all = await adminLeaderboard(country);
+  const maps = Object.fromEntries(standingKeys.slice(1).map(k => [k, new Map<string, { name: string; points: number }>()])) as Record<Exclude<StandingKey, "all">, Map<string, { name: string; points: number }>>;
+  let token = "";
+  do {
+    const params = new URLSearchParams({ pageSize: "300" });
+    if (token) params.set("pageToken", token);
+    const page = await firestore(`/activities?${params}`) as { documents?: FireDocument[]; nextPageToken?: string };
+    for (const doc of page.documents ?? []) {
+      const f = doc.fields;
+      const version = Number(f.scoringVersion?.integerValue ?? 1);
+      if (f.voided?.booleanValue || ![2, 3, 4, 5].includes(version) || (country && f.country?.stringValue !== country)) continue;
+      const key = f.denomKey?.stringValue;
+      const mode = f.mode?.stringValue;
+      const level = f.level?.stringValue;
+      if (!key || (mode !== "solo" && mode !== "battle")) continue;
+      const weight = version === 3 ? (({ easy: 1, medium: 2, hard: 3, expert: 4 } as Record<string, number>)[level ?? "easy"] ?? 1) : 1;
+      const points = Number(f.points?.integerValue ?? 0) * weight;
+      const categories: Exclude<StandingKey, "all">[] = [mode];
+      if (level && ["easy", "medium", "hard", "expert"].includes(level)) categories.push(level as Exclude<StandingKey, "all" | "solo" | "battle">);
+      for (const category of categories) {
+        const map = maps[category];
+        const entry = map.get(key) ?? { name: f.denomName?.stringValue ?? key, points: 0 };
+        entry.points += points;
+        map.set(key, entry);
+      }
+    }
+    token = page.nextPageToken ?? "";
+  } while (token);
+  const result = { all: all.entries } as Standings;
+  for (const key of standingKeys.slice(1) as Exclude<StandingKey, "all">[]) {
+    let previous = -1, rank = 0;
+    result[key] = [...maps[key]].map(([id, v]) => ({ key: id, ...v, rank: 0 }))
+      .sort((a, b) => b.points - a.points || a.name.localeCompare(b.name))
+      .map((entry, index) => { if (entry.points !== previous) rank = index + 1; previous = entry.points; return { ...entry, rank }; });
+  }
+  return result;
+}
+export async function privateDenominationRank(uid: string): Promise<{ rank: number; points: number } | null> {
+  if (!/^[a-zA-Z0-9_-]{1,128}$/.test(uid)) return null;
+  let player: FireDocument;
+  try { player = await firestore(`/players/${uid}`) as FireDocument; } catch { return null; }
+  const key = player.fields.denomKey?.stringValue;
+  if (!key || !/^[a-zA-Z0-9_-]{1,60}$/.test(key)) return null;
+  let denom: FireDocument;
+  try { denom = await firestore(`/denominations/${key}`) as FireDocument; } catch { return null; }
+  const points = Number(denom.fields.rankingPoints?.integerValue ?? 0);
+  const result = await firestore(":runAggregationQuery", { method: "POST", body: JSON.stringify({
+    structuredAggregationQuery: {
+      structuredQuery: { from: [{ collectionId: "denominations" }],
+        where: { fieldFilter: { field: { fieldPath: "rankingPoints" }, op: "GREATER_THAN", value: { integerValue: String(points) } } } },
+      aggregations: [{ alias: "above", count: {} }],
+    },
+  }) }) as { result?: { aggregateFields?: { above?: { integerValue?: string } } } }[];
+  return { rank: Number(result[0]?.result?.aggregateFields?.above?.integerValue ?? 0) + 1, points };
+}

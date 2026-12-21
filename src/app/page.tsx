@@ -4,6 +4,7 @@ import Link from "next/link";
 import { motion, MotionConfig } from "framer-motion";
 import { useEffect, useState } from "react";
 import ProfileSetup from "@/components/ProfileSetup";
+import MyDenominationRank from "@/components/MyDenominationRank";
 import HomeHero from "@/components/HomeHero";
 import ShareInvite from "@/components/ShareInvite";
 import { profileLocation, useProfile, type Profile } from "@/lib/profile";
@@ -72,6 +73,7 @@ export default function Home() {
           </div>
           <button onClick={() => setEditing(true)} className="invite-trigger">Change</button>
         </section>
+        <MyDenominationRank profile={profile} />
         <section aria-labelledby="game-heading" className="game-section">
           <div className="section-heading">
             <h2 id="game-heading">Choose a game</h2>
@@ -104,3 +106,4 @@ function ModeCard({ href, icon, title, desc }: { href: string; icon: "book" | "r
     </Link>
   </motion.div>;
 }
+

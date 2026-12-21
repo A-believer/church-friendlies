@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import TopBar from "@/components/TopBar";
 import GameStatsPanel from "@/components/GameStatsPanel";
 import { COUNTRIES } from "@/lib/locations";
-import type { Activity, ActivitySort, BoardEntry } from "@/lib/admin-firestore";
+import type { Activity, ActivitySort, BoardEntry, Standings, StandingKey } from "@/lib/admin-firestore";
 
 type Visitor = { id: string; firstSeen: string; day: string };
 type Report = { total: number; todayCount: number; dayCount: number; day: string; visitors: Visitor[]; nextPageToken: string };
@@ -232,53 +232,76 @@ function CountryFilter({ value, onChange }: { value: string; onChange: (value: s
   </label>;
 }
 
+const boardLabels: Record<StandingKey, string> = {
+  all: "All time", solo: "Solo", battle: "Challenges", easy: "Beginner",
+  medium: "Enthusiast", hard: "Theologian", expert: "Elder",
+};
+const boardKeys = Object.keys(boardLabels) as StandingKey[];
+
 function LeaderboardTable({ refresh }: { refresh: number }) {
   const [country, setCountry] = useState("");
-  const [entries, setEntries] = useState<BoardEntry[]>([]);
+  const [boards, setBoards] = useState<Standings | null>(null);
+  const [selectedBoard, setSelectedBoard] = useState<StandingKey>("all");
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [ascending, setAscending] = useState(false);
   const [page, setPage] = useState(0);
   const [selected, setSelected] = useState<BoardEntry | null>(null);
   useEffect(() => {
     let active = true;
-    getJson<{ entries: BoardEntry[] }>(`/api/admin/leaderboard?country=${encodeURIComponent(country)}`)
-      .then((data) => { if (active) { setEntries(data.entries); setError(""); setLoading(false); } })
-      .catch((e) => { if (active) { setEntries([]); setError(e.message); setLoading(false); } });
+    getJson<Standings>(`/api/admin/leaderboard?country=${encodeURIComponent(country)}`)
+      .then(data => { if (active) { setBoards(data); setError(""); } })
+      .catch(e => { if (active) { setBoards(null); setError(e.message); } });
     return () => { active = false; };
   }, [country, refresh]);
-  const ordered = ascending ? [...entries].reverse() : entries;
-  const visible = ordered.slice(page * 25, (page + 1) * 25);
-  const leaders = entries.filter((e) => e.rank === 1);
-  const lastPoints = entries.at(-1)?.points;
-  const trailing = entries.filter((e) => e.points === lastPoints);
-  function names(list: BoardEntry[]) {
-    return list.length ? list.slice(0, 3).map((e) => e.name).join(", ") + (list.length > 3 ? ` + ${list.length - 3} tied` : "") : "No scores yet";
+  const entries = boards?.[selectedBoard] ?? [];
+  const leadCounts = new Map<string, { name: string; count: number }>();
+  if (boards) for (const key of boardKeys) for (const entry of boards[key].filter(e => e.rank === 1)) {
+    const old = leadCounts.get(entry.key) ?? { name: entry.name, count: 0 };
+    leadCounts.set(entry.key, { ...old, count: old.count + 1 });
   }
-  return <section className="admin-panel grid gap-3">
-    <div className="admin-heading"><h3 className="text-xl font-black">Church leaderboard</h3>
-      <CountryFilter value={country} onChange={(value) => { setCountry(value); setPage(0); setLoading(true); }} />
+  const most = Math.max(0, ...Array.from(leadCounts.values(), v => v.count));
+  const overallLeaders = Array.from(leadCounts.values()).filter(v => v.count === most);
+  return <section className="admin-panel grid gap-4">
+    <div className="admin-heading"><h3 className="text-xl font-black">Denomination standings</h3>
+      <CountryFilter value={country} onChange={v => { setCountry(v); setBoards(null); setPage(0); }} />
     </div>
-    <p className="admin-note">Ranks use points from the current scoring system. Country rankings include active games recorded in that country.</p>
+    <p className="admin-note">Leaders include ties. Mode and level standings use completed, non-voided games with recorded scoring data.</p>
     {error && <p role="alert" className="admin-error">{error}</p>}
-    {loading ? <p role="status">Loading leaderboard…</p> : <>
-      <div className="board-summary">
-        <div><p>Leading</p><strong>{names(leaders)}</strong>{leaders.length > 0 && <span>{leaders[0].points} points</span>}</div>
-        <div><p>Last on board</p><strong>{names(trailing)}</strong>{trailing.length > 0 && <span>{lastPoints} points</span>}</div>
+    {!boards && !error && <p role="status">Loading standings…</p>}
+    {boards && <>
+      {most > 0 && <div className="rounded-xl bg-amber-50 p-3 text-amber-950">
+        <p className="text-xs font-bold uppercase">Leading across standings</p>
+        <strong>{overallLeaders.map(v => v.name).join(", ")}</strong>
+        <p className="text-sm">First in {most} of {boardKeys.length} boards, including ties.</p>
+       </div>}
+      <div className="grid gap-2 sm:grid-cols-2">
+        {boardKeys.map(key => {
+          const leaders = boards[key].filter(e => e.rank === 1);
+          return <button key={key} onClick={() => { setSelectedBoard(key); setPage(0); }}
+            aria-pressed={key === selectedBoard}
+            className={`rounded-xl border p-3 text-left ${key === selectedBoard ? "border-indigo-500 bg-indigo-50 text-indigo-950" : "border-slate-200"}`}>
+            <span className="block text-xs font-bold uppercase">{boardLabels[key]} leader</span>
+            <strong className="block">{leaders.length ? leaders.map(e => e.name).join(", ") : "No scores yet"}</strong>
+            {leaders.length > 0 && <span className="text-xs">{leaders[0].points.toLocaleString()} points</span>}
+          </button>;
+        })}
       </div>
+      <label className="admin-filter">Leaderboard
+        <select className="admin-input" value={selectedBoard} onChange={e => { setSelectedBoard(e.target.value as StandingKey); setPage(0); }}>
+          {boardKeys.map(key => <option key={key} value={key}>{boardLabels[key]}</option>)}
+        </select>
+      </label>
       <div className="admin-table-wrap"><table className="admin-table">
-        <thead><tr><th>Rank</th><th>Church</th><th><button onClick={() => { setAscending(!ascending); setPage(0); }}>
-          Points {ascending ? "↑" : "↓"}</button></th></tr></thead>
-        <tbody>{visible.map((e) => <tr key={e.key} onClick={() => setSelected(e)}>
-          <td>#{e.rank}</td><td><button className="table-link" onClick={() => setSelected(e)}>{e.name}</button></td><td>{e.points}</td>
+        <thead><tr><th>Rank</th><th>Denomination</th><th>Points</th></tr></thead>
+        <tbody>{entries.slice(page * 25, (page + 1) * 25).map(e => <tr key={e.key}>
+          <td>#{e.rank}</td><td><button className="table-link" onClick={() => setSelected(e)}>{e.name}</button></td><td>{e.points.toLocaleString()}</td>
         </tr>)}</tbody>
       </table></div>
-      <Pager page={page} hasNext={(page + 1) * 25 < ordered.length} onPrev={() => setPage((p) => p - 1)} onNext={() => setPage((p) => p + 1)} />
+      {!entries.length && <p className="admin-note">No standings for this selection.</p>}
+      <Pager page={page} hasNext={(page + 1) * 25 < entries.length} onPrev={() => setPage(p => p - 1)} onNext={() => setPage(p => p + 1)} />
     </>}
     {selected && <Modal title="Leaderboard details" onClose={() => setSelected(null)}>
-      <dl className="admin-details"><dt>Church</dt><dd>{selected.name}</dd><dt>Rank</dt><dd>#{selected.rank}</dd>
-        <dt>Points</dt><dd>{selected.points}</dd><dt>Location</dt><dd>{country || "All countries"}</dd></dl>
-      <p className="admin-note">To correct points, edit the corresponding game in Activities.</p>
+      <dl className="admin-details"><dt>Denomination</dt><dd>{selected.name}</dd><dt>Rank</dt><dd>#{selected.rank}</dd>
+        <dt>Points</dt><dd>{selected.points}</dd><dt>Board</dt><dd>{boardLabels[selectedBoard]}</dd></dl>
     </Modal>}
   </section>;
 }
@@ -379,4 +402,5 @@ function LivePanel({ refresh }: { refresh: number }) {
       </div>)}</>}
   </section>;
 }
+
 

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/admin-auth";
-import { adminLeaderboard } from "@/lib/admin-firestore";
+import { adminStandings } from "@/lib/admin-firestore";
 import { COUNTRIES } from "@/lib/locations";
 
 export async function GET(request: Request) {
@@ -11,8 +11,9 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Invalid country." }, { status: 400, headers });
   }
   try {
-    return NextResponse.json(await adminLeaderboard(country), { headers });
+    return NextResponse.json(await adminStandings(country), { headers });
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Could not load leaderboard." }, { status: 503, headers });
   }
 }
+
