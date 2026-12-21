@@ -50,7 +50,7 @@ const BASE_QUESTIONS: Question[] = [
   { id: "m6", difficulty: "medium", question: "How many plagues did God send on Egypt?", options: ["10", "7", "12", "40"], reference: "Exodus 7–12" },
   { id: "m7", difficulty: "medium", question: "Which king asked God for wisdom?", options: ["Solomon", "David", "Hezekiah", "Josiah"], reference: "1 Kings 3:9" },
   { id: "m8", difficulty: "medium", question: "Who was Moses' brother?", options: ["Aaron", "Joshua", "Caleb", "Levi"], reference: "Exodus 4:14" },
-  { id: "m9", difficulty: "medium", question: "What is the shortest verse in the English Bible?", options: ["Jesus wept.", "Pray without ceasing.", "Rejoice evermore.", "God is love."], reference: "John 11:35" },
+  { id: "m9", difficulty: "medium", question: "Which brief statement in John 11:35 describes Jesus?", options: ["Jesus wept.", "Pray without ceasing.", "Rejoice evermore.", "God is love."], reference: "John 11:35" },
   { id: "m10", difficulty: "medium", question: "On which mountain did Elijah confront the prophets of Baal?", options: ["Mount Carmel", "Mount Sinai", "Mount Zion", "Mount of Olives"], reference: "1 Kings 18:19-20" },
   { id: "m11", difficulty: "medium", question: "Who was chosen to replace Judas Iscariot as an apostle?", options: ["Matthias", "Barnabas", "Silas", "Timothy"], reference: "Acts 1:26" },
   { id: "m12", difficulty: "medium", question: "Which book lists the \"fruit of the Spirit\"?", options: ["Galatians", "Romans", "Ephesians", "Philippians"], reference: "Galatians 5:22-23" },

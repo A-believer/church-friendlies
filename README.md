@@ -80,3 +80,9 @@ Every correct answer earns 1 point, with no speed or win bonus. Each game has fi
 
 The bank contains 300 questions with Scripture references, including 100 advanced questions. Each game draws two easy, one medium, one hard and one advanced question. Advanced questions emphasize linked details and receive 10 seconds each. Run `npm run test:questions` to check IDs, options and game selection.
 # church-friendlies
+
+### NKJV review
+
+Passage links open the NKJV on Bible Gateway. Questions use original wording and references. A licensed NKJV dataset is required for a full wording and factual review.
+
+To create a review list, run `node scripts/audit-nkjv.cjs <authorized-nkjv-json> > nkjv-review.json`. The JSON must contain `books`, each with `englishName` and `chapters`, each chapter with `chapter` and `verses`, and each verse with `number` and `text`. The script checks reference availability and explicit fill-in quotations. Factual accuracy, answer choices, and passages spanning multiple verses still need human review. Keep licensed text and review exports outside version control.
