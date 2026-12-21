@@ -1,9 +1,18 @@
 import { ensureSignedIn } from "./firebase";
 import { gameRequest } from "./game-client";
 import { linkCompletedGame } from "./visit-tracking";
+import { trackEvent } from "./analytics";
 
 export async function finishGame(roundId: string) {
-  const { activityId } = await gameRequest<{ activityId: string }>({ action: "finish", roundId });
+  const { activityId, xp, awarded } = await gameRequest<{ activityId: string; xp: number; awarded: boolean }>({ action: "finish", roundId });
+  try {
+    const key = "churchfriendlies.analytics.game." + activityId;
+    if (awarded && !sessionStorage.getItem(key)) {
+      sessionStorage.setItem(key, "yes");
+      if (xp > 0) window.dispatchEvent(new CustomEvent("player-xp-earned", { detail: xp }));
+      void trackEvent("game_completed");
+    }
+  } catch {}
   const user = await ensureSignedIn();
   void user.getIdToken().then(token => linkCompletedGame(activityId, token)).catch(() => {});
   try { return (await denominationRank())?.rank ?? null; } catch { return null; }

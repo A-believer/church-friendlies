@@ -228,14 +228,29 @@ export async function recordVisit(browserId: string, day: string, sessionId?: st
 // Associate a tracked browser with a verified completed activity. No UID is stored in visitor records.
 export async function markVisitorPlayed(browserId: string, activityId: string, uid: string, day: string) {
   if (!/^[a-zA-Z0-9]{20}$/.test(activityId)) throw new Error("Invalid activity.");
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(browserId) || !validDay(day)) {
+    throw new Error("Invalid visit.");
+  }
   const activity = await firestore(`/activities/${activityId}`) as FireDocument;
   if (activity.fields.uid?.stringValue !== uid || activity.fields.voided?.booleanValue) throw new Error("Invalid activity.");
-  await recordVisit(browserId, day);
   const id = createHash("sha256").update(browserId).digest("hex");
-  for (const path of [`visitors/${id}`, `visitDays/${day}/visitors/${id}`]) {
-    await firestore(`/${path}?updateMask.fieldPaths=played&currentDocument.exists=true`, {
-      method: "PATCH", body: JSON.stringify({ fields: { played: { booleanValue: true } } }),
-    }, false);
+  const paths = [`visitors/${id}`, `visitDays/${day}/visitors/${id}`];
+  const mark = async (path: string) => {
+    try {
+      await firestore(`/${path}?updateMask.fieldPaths=played&currentDocument.exists=true`, {
+        method: "PATCH", body: JSON.stringify({ fields: { played: { booleanValue: true } } }),
+      }, false);
+      return true;
+    } catch (e) {
+      if (e instanceof Error && e.message.includes("HTTP 404")) return false;
+      throw e;
+    }
+  };
+  // The visit normally exists already. Create missing records only when needed.
+  const marked = await Promise.all(paths.map(mark));
+  if (marked.some(value => !value)) {
+    await recordVisit(browserId, day);
+    await Promise.all(paths.filter((_, i) => !marked[i]).map(mark));
   }
 }
 

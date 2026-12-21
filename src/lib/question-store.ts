@@ -12,6 +12,7 @@ function mergeQuestionBank(overrides: ManagedQuestion[]): ManagedQuestion[] {
 
 type Field = { stringValue?: string; booleanValue?: boolean; arrayValue?: { values?: Field[] } };
 type Doc = { name: string; fields: Record<string, Field>; updateTime: string };
+const builtInIds = new Set(QUESTIONS.map(q => q.id));
 
 export async function managedQuestions(): Promise<ManagedQuestion[]> {
   const overrides: ManagedQuestion[] = [];
@@ -29,11 +30,28 @@ export async function managedQuestions(): Promise<ManagedQuestion[]> {
       };
       if (!validQuestion(q)) throw new Error("A saved question is invalid. Check the question store.");
       overrides.push({ ...q, deleted: f.deleted?.booleanValue ?? false, revision: doc.updateTime,
-        source: QUESTIONS.some(b => b.id === q.id) ? "built-in" : "custom" });
+        source: builtInIds.has(q.id) ? "built-in" : "custom" });
     }
     token = page.nextPageToken ?? "";
   } while (token);
   return mergeQuestionBank(overrides);
+}
+
+// Gameplay can reuse the merged bank briefly across rounds on this instance.
+// Admin reads still use managedQuestions directly; other instances refresh on expiry.
+let gameBank: { expires: number; questions: ManagedQuestion[] } | undefined;
+let bankPending: Promise<ManagedQuestion[]> | undefined;
+let bankVersion = 0;
+export async function gameQuestions(): Promise<ManagedQuestion[]> {
+  if (gameBank && gameBank.expires > Date.now()) return gameBank.questions;
+  if (bankPending) return bankPending;
+  const version = bankVersion;
+  const work = managedQuestions().then(questions => {
+    if (version === bankVersion) gameBank = { questions, expires: Date.now() + 15_000 };
+    return questions;
+  });
+  bankPending = work;
+  try { return await work; } finally { if (bankPending === work) bankPending = undefined; }
 }
 
 export async function saveManagedQuestion(input: {
@@ -71,5 +89,8 @@ export async function saveManagedQuestion(input: {
   const params = new URLSearchParams(existing?.revision
     ? { "currentDocument.updateTime": existing.revision } : { "currentDocument.exists": "false" });
   await firestore(`/questionOverrides/${id}?${params}`, { method: "PATCH", body: JSON.stringify({ fields }) });
+  bankVersion++;
+  gameBank = undefined;
+  bankPending = undefined;
   return { id };
 }

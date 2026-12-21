@@ -18,21 +18,23 @@ export default function PrivacyPage() {
       sessionStorage.removeItem("churchfriendlies.visitSession");
     }
     setDisabled(value);
+    // Restart the page so the analytics SDK is not initialized after opting out.
+    window.location.reload();
   }
   return <div className="grid gap-4">
     <TopBar title="Privacy" />
     <section className="admin-panel grid gap-3">
-      <h2 className="text-xl font-black">Visitor statistics</h2>
+      <h2 className="text-xl font-black">Analytics</h2>
       <p>We use a random browser ID to count visitors and sessions. When a tracked browser completes a game, we mark its visitor record as having played. The server stores a hash of the browser ID, visit dates and the played flag. We do not store IP addresses in the visitor records.</p>
       <label className="flex items-center gap-2 font-bold">
         <input type="checkbox" checked={disabled} onChange={(e) => change(e.target.checked)} />
-        Stop counting visits from this browser
+        Stop analytics from this browser
       </label>
-      <p className="admin-note">This setting applies to future visits. Previously recorded counts remain.</p>
+      <p className="admin-note">When enabled, Google Analytics may collect page views and game completion events. This setting stops future tracking on this browser. Previously recorded counts remain.</p>
     </section>
     <section className="admin-panel grid gap-2">
       <h2 className="text-xl font-black">Church and location</h2>
-      <p>Your selected church, country and optional player name are saved for games. If you allow location access, a location service receives your coordinates to find your country. You can decline and still play.</p>
+      <p>Your selected church, country and player name are saved for games. Your individual XP is stored with your account. Google sign-in connects your account to Google. If you allow location access, a location service receives your coordinates to find your country. You can decline and still play.</p>
       <p>Private challenges show your player name and church to anyone with the link. The first eligible player to accept joins the match. Anonymous sign-in remembers this browser’s player ID.</p>
     </section>
   </div>;

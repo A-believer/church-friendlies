@@ -28,6 +28,8 @@ let authPromise: Promise<User> | null = null;
 
 /** Anonymous sign-in: no names, no emails — just a random ID so the database can be secured. */
 export function ensureSignedIn(): Promise<User> {
+  const current = getFirebase().auth.currentUser;
+  if (current) return Promise.resolve(current);
   if (authPromise) return authPromise;
   const { auth } = getFirebase();
   authPromise = new Promise<User>((resolve, reject) => {
@@ -40,5 +42,7 @@ export function ensureSignedIn(): Promise<User> {
       });
     }, e => { authPromise = null; reject(e); });
   });
-  return authPromise;
+  const pending = authPromise;
+  void pending.then(() => { if (authPromise === pending) authPromise = null; }, () => { if (authPromise === pending) authPromise = null; });
+  return pending;
 }

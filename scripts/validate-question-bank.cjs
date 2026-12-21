@@ -25,10 +25,10 @@ const questions = load("src/lib/question-data.ts", {
 const shared = load("src/lib/questions.ts");
 const bank = load("src/lib/question-bank.ts", { "./questions": shared, "node:crypto": require("node:crypto") });
 const docs = new Map();
-let revision = 0;
+let revision = 0, bankReads = 0;
 async function firestore(path, init = {}) {
   const url = new URL(path, "https://example.test");
-  if (url.pathname === "/questionOverrides") return { documents: [...docs.values()] };
+  if (url.pathname === "/questionOverrides") { bankReads++; return { documents: [...docs.values()] }; }
   const id = url.pathname.split("/").at(-1);
   const old = docs.get(id);
   if (url.searchParams.get("currentDocument.exists") === "false" && old) throw new Error("Activity changed.");
@@ -43,10 +43,15 @@ const store = load("src/lib/question-store.ts", {
 
 async function main() {
   assert.equal((await store.managedQuestions()).length, questions.QUESTIONS.length);
+  const before = bankReads;
+  await Promise.all(Array.from({ length: 10 }, () => store.gameQuestions()));
+  await store.gameQuestions();
+  assert.equal(bankReads, before + 1, "game bank loads coalesce and are reused");
   assert.ok(questions.QUESTIONS.every(bank.validQuestion));
   const q = { id: "ignored", difficulty: "easy", question: "Who built the ark?", options: ["Noah", "Moses", "David", "Paul"], reference: "Genesis 6:14" };
   assert.equal(bank.validQuestion({ ...q, options: ["Noah", "noah", "David", "Paul"] }), false);
   const { id } = await store.saveManagedQuestion({ action: "create", question: q });
+  assert.ok((await store.gameQuestions()).some(item => item.id === id), "edits invalidate the game bank");
   let item = (await store.managedQuestions()).find(x => x.id === id);
   assert.equal(item.source, "custom");
   await store.saveManagedQuestion({ action: "edit", id, revision: item.revision, question: { ...q, question: "Who made the ark?" } });

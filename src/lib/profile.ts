@@ -42,10 +42,17 @@ export function useProfile() {
     setLoaded(true);
   }, []);
 
+  useEffect(() => {
+    const update = (event: Event) => setProfileState((event as CustomEvent<Profile | null>).detail);
+    window.addEventListener("player-profile-updated", update);
+    return () => window.removeEventListener("player-profile-updated", update);
+  }, []);
+
   const setProfile = useCallback((p: Profile | null) => {
     if (p) localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
     else localStorage.removeItem(STORAGE_KEY);
     setProfileState(p);
+    window.dispatchEvent(new CustomEvent("player-profile-updated", { detail: p }));
   }, []);
 
   return { profile, setProfile, loaded };

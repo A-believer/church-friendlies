@@ -22,6 +22,7 @@ function load(file, deps = {}) {
 }
 const questions = load("src/lib/questions.ts");
 const timing = load("src/lib/battle-timing.ts");
+const xp = load("src/lib/player-xp.ts");
 let now = 1_800_000_000_000, timers = new Map(), timerId = 0;
 const originalNow = Date.now, originalTimeout = global.setTimeout, originalClear = global.clearTimeout;
 Date.now = () => now;
@@ -76,6 +77,7 @@ const Quiz = load("src/components/QuizRunner.tsx", {
   "framer-motion": {
     AnimatePresence: ({ children }) => children,
     motion: {
+      p: ({ children, initial, animate, transition, ...rest }) => React.createElement("p", rest, children),
       div: React.forwardRef((props, ref) => {
         const { initial, animate, exit, transition, ...rest } = props;
         return React.createElement("div", { ...rest, ref });
@@ -91,6 +93,7 @@ const Quiz = load("src/components/QuizRunner.tsx", {
     },
   },
   "@/lib/game-client": { gameRequest }, "@/lib/questions": questions, "@/lib/battle-timing": timing,
+  "@/lib/player-xp": xp,
 }).default;
 const click = async button => { assert.ok(button); await act(async () => button.click()); };
 const button = (container, text) => [...container.querySelectorAll("button")].find(b => b.textContent.includes(text));

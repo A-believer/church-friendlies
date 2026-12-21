@@ -6,6 +6,7 @@ import { gameRequest } from "@/lib/game-client";
 import { LEVEL_INFO, QUESTIONS_PER_GAME, TIME_LIMIT, type Difficulty, type Question } from "@/lib/questions";
 import type { Profile } from "@/lib/profile";
 import { BATTLE_REVEAL_MS } from "@/lib/battle-timing";
+import { roundXp } from "@/lib/player-xp";
 
 const SOLO_REVEAL_MS = 2_500;
 
@@ -202,6 +203,10 @@ export default function QuizRunner({ level, profile, matchId, daily, opponent, o
     </div>
   </div>;
   const q = view.question;
+  const correctSoFar = view.answers.filter(a => a.correct).length;
+  const weight = LEVEL_INFO[level].weight;
+  const gained = reveal?.correct
+    ? roundXp(weight, correctSoFar + 1, daily) - roundXp(weight, correctSoFar, daily) : 0;
   return <div className="quiz-runner flex flex-col gap-6">
     {topSlot?.(reveal && nextView ? nextView.score : view.score)}
     <div className="flex items-center justify-between text-sm font-semibold text-slate-500">
@@ -233,6 +238,10 @@ export default function QuizRunner({ level, profile, matchId, daily, opponent, o
     </AnimatePresence>
     {reveal && <div role="status" className="space-y-2 text-center text-sm">
       <p>{reveal.chosen === null ? "Time up." : reveal.correct ? "Correct!" : "Not quite."} · {reveal.question.reference}</p>
+      {gained > 0 && <motion.p className="font-black text-amber-600"
+        initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .3 }}>
+        +{gained} XP toward this round
+      </motion.p>}
       {matchId ? <div className="mx-auto flex max-w-sm items-center justify-center gap-3 rounded-2xl bg-indigo-50 px-4 py-3 text-indigo-800">
         <motion.span aria-hidden className="h-4 w-4 rounded-full border-2 border-indigo-200 border-t-indigo-600"
           animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: "linear" }} />

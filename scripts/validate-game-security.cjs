@@ -31,7 +31,7 @@ async function firestore(path, init = {}) {
   }
   for (const w of writes) {
     const p = pathOf(w.update.name), old = docs.get(p);
-    const fields = w.updateMask ? { ...old.fields, ...w.update.fields } : { ...w.update.fields };
+    const fields = w.updateMask ? { ...old?.fields, ...w.update.fields } : { ...w.update.fields };
     for (const t of w.updateTransforms ?? []) {
       if (t.setToServerValue) fields[t.fieldPath] = { timestampValue: new Date(now).toISOString() };
       if (t.increment) fields[t.fieldPath] = { integerValue: String(Number(fields[t.fieldPath]?.integerValue ?? 0) + Number(t.increment.integerValue)) };
@@ -46,8 +46,21 @@ const bank = ["easy", "medium", "hard", "expert"].flatMap(difficulty =>
     id: difficulty + i, difficulty, question: "Question " + i, options: ["right", "a", "b", "c"], reference: "Ref " + i,
   })));
 const selector = load("src/lib/question-bank.ts", { "./questions": shared });
-const game = load("src/lib/game-security.ts", { "./admin-firestore": { firestore }, "./question-store": { managedQuestions: async () => bank },
-  "./question-bank": selector, "./questions": shared, "./battle-timing": load("src/lib/battle-timing.ts") });
+const xpRules = load("src/lib/player-xp.ts");
+assert.equal(xpRules.xpProgress(0).level, 1);
+assert.equal(xpRules.xpProgress(99).level, 1);
+assert.equal(xpRules.xpProgress(100).level, 2);
+assert.equal(xpRules.xpProgress(209).level, 2);
+assert.equal(xpRules.xpProgress(210).level, 3);
+assert.equal(xpRules.xpForLevel(100), 58410);
+assert.equal(xpRules.xpProgress(58409).level, 99);
+assert.equal(xpRules.xpProgress(58410).level, 100);
+assert.equal(xpRules.xpProgress(999999).level, 100);
+assert.equal(xpRules.xpProgress(999999).fraction, 1);
+assert.equal(xpRules.roundXp(1, 5, true), 110);
+const game = load("src/lib/game-security.ts", { "./admin-firestore": { firestore }, "./question-store": { gameQuestions: async () => bank },
+  "./question-bank": selector, "./questions": shared, "./battle-timing": load("src/lib/battle-timing.ts"),
+  "./player-xp": load("src/lib/player-xp.ts") });
 async function main() {
   const profile = { denomKey: "church", denomName: "Church", denomAbbr: "CH", country: "Ghana" };
   const first = await game.startRound("alice", "easy", undefined, profile);
@@ -72,7 +85,8 @@ async function main() {
   assert.equal(view.score, 2);
   assert.equal(view.finished, true);
   const saved = await game.finishRound("alice", first.roundId);
-  assert.deepEqual(await game.finishRound("alice", first.roundId), saved);
+  assert.deepEqual(await game.finishRound("alice", first.roundId), { ...saved, awarded: false });
+  assert.equal(docs.get("playerXp/alice").fields.xp.integerValue, "40");
   assert.equal(docs.get("denominations/church").fields.rankingPoints.integerValue, "2");
   await assert.rejects(() => game.finishRound("mallory", first.roundId), /unavailable/);
   now += 4000;
@@ -89,7 +103,9 @@ async function main() {
   }
   assert.equal(dailyView.finished, true);
   const dailySaved = await game.finishRound("daily-a", dailyA.roundId);
-  assert.deepEqual(await game.finishRound("daily-a", dailyA.roundId), dailySaved);
+  assert.equal(dailySaved.xp, 110);
+  assert.equal(docs.get("playerXp/daily-a").fields.xp.integerValue, "110");
+  assert.deepEqual(await game.finishRound("daily-a", dailyA.roundId), { ...dailySaved, awarded: false });
   assert.equal((await game.startRound("daily-a", "easy", undefined, profile, true)).finished, true);
   now += 4000;
   const matchId = "abcdefghijklmnopqrst";

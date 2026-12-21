@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { LevelPicker } from "./LevelExperience";
 import TopBar from "./TopBar";
+import InfoButton from "./InfoButton";
 import { LEVEL_INFO, TIME_LIMIT, QUESTIONS_PER_GAME, type Difficulty } from "@/lib/questions";
 
 export default function GameSetup({ mode, level, onLevel, onStart, error, starting }: {
@@ -13,9 +14,9 @@ export default function GameSetup({ mode, level, onLevel, onStart, error, starti
     <section data-scroll-reveal className="rounded-3xl bg-indigo-600 p-5 text-white shadow-sm">
       <p className="text-xs font-bold uppercase tracking-widest text-indigo-200">{battle ? "Head to head" : "Individual practice"}</p>
       <h2 className="mt-1 text-2xl font-black">{battle ? "Challenge another church" : "Test your Bible knowledge"}</h2>
-      <p className="mt-2 text-sm text-indigo-100">{battle
+      <div className="mt-2"><InfoButton title={battle ? "Church battle" : "Solo Walk"}>{battle
         ? "Play the same questions as a player from a different denomination. The highest score wins."
-        : "Take a timed round at your own level and earn points for your church."}</p>
+        : "Take a timed round, earn points for your church and gain individual XP."}</InfoButton></div>
       <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold">
         <span className="rounded-full bg-white/20 px-3 py-1">{QUESTIONS_PER_GAME} questions</span>
         <span className="rounded-full bg-white/20 px-3 py-1">{battle ? "Two players" : "Solo play"}</span>

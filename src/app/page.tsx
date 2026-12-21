@@ -8,6 +8,10 @@ import ProfileSetup from "@/components/ProfileSetup";
 import MyDenominationRank from "@/components/MyDenominationRank";
 import HomeHero from "@/components/HomeHero";
 import ShareInvite from "@/components/ShareInvite";
+import { PlayerCard } from "@/components/AccountCenter";
+import InfoButton from "@/components/InfoButton";
+import BrandMark from "@/components/BrandMark";
+import { trackEvent } from "@/lib/analytics";
 import { profileLocation, useProfile, type Profile } from "@/lib/profile";
 import { firebaseConfigured } from "@/lib/firebase";
 import { savePlayerProfile } from "@/lib/player-profile";
@@ -41,6 +45,7 @@ export default function Home() {
   }
 
   const save = (p: Profile) => {
+    void trackEvent("player_profile_saved");
     setProfile(p);
     setEditing(false);
     clearInvite();
@@ -54,7 +59,7 @@ export default function Home() {
 
   return <MotionConfig reducedMotion="user">
     <div className="home-page">
-      <HomeHero />
+      {!profile || editing ? <HomeHero /> : <header className="dashboard-brand"><BrandMark size={34} /><h1>Church Friendlies</h1></header>}
       {invite && profile && !editing && <div className="invite-notice">
         <p>A friend invited you to play for <strong>{invite.denomName}</strong>.</p>
         <div className="flex flex-wrap gap-2">
@@ -70,11 +75,12 @@ export default function Home() {
           Your profile is saved on this device. Cloud sync failed.{" "}
           <button className="font-bold underline" onClick={() => save(profile)}>Retry</button>
         </p>}
-        <section className="share-panel" aria-label="Daily Faith Challenge">
-          <div className="min-w-0 flex-1"><p className="panel-label">Today’s learning</p>
-            <h2 className="text-xl font-black">Daily Faith Challenge</h2>
-            <p className="text-sm text-slate-500">Five Bible questions. A fresh set every day at 00:00 UTC.</p></div>
-          <Link href="/daily" className="invite-action">Play daily</Link>
+        <PlayerCard name={profile.displayName} />
+        <section className="daily-feature" aria-label="Daily Faith Challenge">
+          <div className="daily-heading"><span className="daily-mark" aria-hidden>✦</span><span>Daily challenge</span>
+            <InfoButton title="Daily Faith Challenge">Play five Bible questions for a bonus of 15 XP. Everyone gets the same set, which refreshes at 00:00 UTC. One scored attempt is available each day.</InfoButton>
+          </div>
+          <Link href="/daily" className="daily-link"><span>Play today’s challenge</span><span aria-hidden>→</span></Link>
         </section>
         <section data-scroll-reveal className="church-panel">
           <div className="church-symbol" aria-hidden>✦</div>
@@ -83,23 +89,19 @@ export default function Home() {
             <h2 className="truncate text-xl font-black">{profile.denomAbbr}</h2>
             <p className="truncate text-sm text-slate-500">{profileLocation(profile)}</p>
           </div>
-          <button onClick={() => setEditing(true)} className="invite-trigger">Change</button>
+          <div className="church-actions"><button onClick={() => setEditing(true)} className="invite-trigger">Change</button>
+            <ShareInvite profile={profile} onProfileChange={save} /></div>
         </section>
         <MyDenominationRank profile={profile} />
         <section data-scroll-reveal aria-labelledby="game-heading" className="game-section">
           <div className="section-heading">
             <h2 id="game-heading">Choose a game</h2>
-            <span>5 questions per game</span>
+            <InfoButton title="Game modes">Each game has five questions. Correct answers earn church points and individual XP when you finish the round.</InfoButton>
           </div>
           <div className="mode-grid">
             <ModeCard href="/solo" icon="book" title="Solo Walk" desc="Test your Bible knowledge in a timed quiz." />
             <ModeCard href="/battle" icon="rivals" title="Church Friendlies Battle" desc="Answer the same questions as a player from another church." />
           </div>
-        </section>
-        <section data-scroll-reveal className="share-panel">
-          <div><h2 className="font-black">Invite your church friends</h2>
-            <p className="text-sm text-slate-500">Share a link that opens your church’s invite.</p></div>
-          <ShareInvite profile={profile} onProfileChange={save} />
         </section>
       </>}
     </div>

@@ -1,32 +1,13 @@
-import { createHash } from "node:crypto";
+import { verifiedPlayer } from "@/lib/player-auth";
 import { GameError, startRound, answerRound, finishRound, resumeRound } from "@/lib/game-security";
 
 const headers = { "Cache-Control": "no-store" };
 
 
-// Cache successful verifications briefly to reduce identity lookups during battle polling.
-const verified = new Map<string, { uid: string; until: number }>();
 async function authenticated(request: Request) {
-  const token = request.headers.get("authorization")?.match(/^Bearer ([A-Za-z0-9._-]+)$/)?.[1];
-  const key = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
-  if (!token || !key) throw new GameError(401, "Sign in required.");
-  const fingerprint = createHash("sha256").update(token).digest("hex");
-  const cached = verified.get(fingerprint);
-  if (cached && cached.until > Date.now()) return cached.uid;
-  const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(key)}`, {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idToken: token }),
-    cache: "no-store", signal: AbortSignal.timeout(8000),
-  });
-  if (!res.ok) throw new GameError(401, "Invalid session.");
-  const data = await res.json() as { users?: { localId?: string; disabled?: boolean }[] };
-  if (!data.users?.[0]?.localId || data.users[0].disabled) throw new GameError(401, "Invalid session.");
-  let expires = 0;
-  try { expires = Number(JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString()).exp) * 1000; } catch {}
-  if (Number.isFinite(expires) && expires > Date.now()) {
-    if (verified.size >= 1000) verified.delete(verified.keys().next().value!);
-    verified.set(fingerprint, { uid: data.users[0].localId, until: Math.min(expires, Date.now() + 20000) });
-  }
-  return data.users[0].localId;
+  const uid = await verifiedPlayer(request);
+  if (!uid) throw new GameError(401, "Sign in required.");
+  return uid;
 }
 
 async function bodyOf(request: Request): Promise<Record<string, unknown>> {

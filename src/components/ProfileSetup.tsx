@@ -9,6 +9,8 @@ import {
 } from "@/lib/denominations";
 import { detectCountry } from "@/lib/detect-country";
 import type { Profile } from "@/lib/profile";
+import { openAccount } from "./AccountCenter";
+import { firebaseConfigured } from "@/lib/firebase";
 
 interface Props {
   initial?: Profile | null;
@@ -18,7 +20,7 @@ interface Props {
 
 export default function ProfileSetup({ initial, onSave, onCancel }: Props) {
   const [text, setText] = useState(initial?.denomName ?? "");
-  const [displayName, setDisplayName] = useState(initial?.displayName ?? "");
+  const [displayName, setDisplayName] = useState(initial?.displayName ?? (typeof window !== "undefined" ? localStorage.getItem("churchfriendlies.accountName") ?? "" : ""));
   const [selected, setSelected] = useState<Denomination | null>(
     initial ? { key: initial.denomKey, name: initial.denomName, abbr: initial.denomAbbr, aliases: [] } : null
   );
@@ -60,16 +62,17 @@ export default function ProfileSetup({ initial, onSave, onCancel }: Props) {
     setSaving(false);
   };
 
-  const canSave = Boolean(selected || typed.length >= 2) && !saving;
+  const canSave = Boolean(displayName.trim() && (selected || typed.length >= 2)) && !saving;
 
   return (
     <form onSubmit={e => { e.preventDefault(); if (canSave) void save(); }} className="profile-setup animate-fade-in rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
       <h2 className="text-xl font-extrabold text-slate-800">Which church do you play for?</h2>
+      {firebaseConfigured && <button type="button" className="account-button mt-3" onClick={openAccount}>Continue with Google</button>}
       <p className="mt-1 text-sm text-slate-500">
         Choose a listed denomination or enter your own church. If you allow location access, a location service will find your country. You can decline and still play.
       </p>
-      <label htmlFor="display-name" className="mt-5 block text-sm font-bold text-slate-700">Player name <span className="font-normal">(optional for solo play)</span></label>
-      <input id="display-name" value={displayName} maxLength={40} onChange={e => setDisplayName(e.target.value)}
+      <label htmlFor="display-name" className="mt-5 block text-sm font-bold text-slate-700">Player name</label>
+      <input id="display-name" required value={displayName} maxLength={40} onChange={e => setDisplayName(e.target.value)}
         placeholder="Name friends will see" autoComplete="nickname"
         className="mt-1.5 h-12 w-full rounded-2xl border-2 border-slate-200 bg-white px-4" />
 

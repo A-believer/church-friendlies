@@ -6,6 +6,7 @@ import QuizRunner, { type AnswerResult } from "@/components/QuizRunner";
 import AnswerReview from "@/components/AnswerReview";
 import { SaveStatus } from "@/components/AnswerReview";
 import TopBar from "@/components/TopBar";
+import InfoButton from "@/components/InfoButton";
 import { useProfile } from "@/lib/profile";
 import { finishGame } from "@/lib/leaderboard";
 
@@ -48,7 +49,7 @@ export default function DailyPage() {
       <p className="panel-label">Church Friendlies · Daily</p>
       <h2 className="text-3xl font-black">Five questions. One daily challenge.</h2>
       <p className="mt-2">Explore Bible stories, earn a point per correct answer and review the Scripture references afterward.</p>
-      <p className="mt-2 text-sm">One scored attempt per UTC day. Your church earns your points.</p>
+      <InfoButton title="Daily scoring">One scored attempt per UTC day. Correct answers earn church points, and completing the challenge earns bonus XP.</InfoButton>
     </div></section>
     <button className="invite-action" onClick={() => setPlaying(true)}>Start or resume today’s challenge</button>
   </div>;
