@@ -23,14 +23,12 @@ export default function MyDenominationRank({ profile }: { profile: Profile }) {
     window.addEventListener("focus", load);
     return () => { active = false; clearInterval(timer); window.removeEventListener("focus", load); };
   }, [profile]);
-  return <section className="rounded-2xl bg-indigo-50 p-4 text-indigo-950 ring-1 ring-indigo-200" aria-label="Your denomination standing">
-    <p className="text-xs font-bold uppercase tracking-wide">All-time standing</p>
-    <div className="mt-1 flex items-center justify-between gap-3">
-      <div><h2 className="font-black">{profile.denomName}</h2>
-        <p className="text-sm">{!firebaseConfigured ? "Online rankings unavailable" : status === "loading" ? "Loading rank…" :
-          status === "error" ? "Rank temporarily unavailable" : standing ? `${standing.points.toLocaleString()} points` : "Play a round to earn a rank"}</p>
-      </div>
-      {standing && <strong className="text-3xl font-black">#{standing.rank.toLocaleString()}</strong>}
+  return <details className="standing-summary">
+    <summary><span>All-time church standing</span><strong>{standing ? "#" + standing.rank.toLocaleString() : "—"}</strong>
+      <span className="standing-chevron" aria-hidden>⌄</span></summary>
+    <div className="standing-detail"><strong>{profile.denomName}</strong>
+      <p>{!firebaseConfigured ? "Online rankings unavailable" : status === "loading" ? "Loading rank…" :
+        status === "error" ? "Rank temporarily unavailable" : standing ? standing.points.toLocaleString() + " points · All time" : "Play a round to earn a rank"}</p>
     </div>
-  </section>;
+  </details>;
 }

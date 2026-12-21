@@ -10,11 +10,15 @@ import { savePlayerProfile } from "@/lib/player-profile";
 import { xpProgress } from "@/lib/player-xp";
 import { trackEvent } from "@/lib/analytics";
 import { motion, useReducedMotion } from "framer-motion";
+import type { Profile } from "@/lib/profile";
+import BrandMark from "./BrandMark";
+import { openReferrals } from "./ReferralCenter";
 
 export function openAccount() { window.dispatchEvent(new Event("open-player-account")); }
 
-export function PlayerCard({ name }: { name?: string }) {
+export function PlayerCard({ profile, onEdit }: { profile: Profile; onEdit: () => void }) {
   const reduced = useReducedMotion();
+  const menu = useRef<HTMLDetailsElement>(null);
   const [xp, setXp] = useState(0);
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -32,19 +36,38 @@ export function PlayerCard({ name }: { name?: string }) {
     return () => { active = false; stop?.(); unsubscribe(); };
   }, []);
   const p = xpProgress(xp);
-  return <section className="player-card">
-    <div className="player-badge" aria-hidden>✦</div>
-    <div className="player-details">
-      <div className="player-heading"><strong>{name || "Player"}</strong><span>Level {p.level}</span></div>
-      <div className="xp-track" role="progressbar" aria-label="Level progress" aria-valuemin={0}
+  function select(action: () => void) {
+    if (menu.current) menu.current.open = false;
+    action();
+  }
+  return <header className="home-header">
+    <div className="home-brand"><BrandMark size={30} /><h1>Church Friendlies</h1></div>
+    <div className="home-player">
+      <div className="player-badge" aria-hidden>✦</div>
+      <div className="player-details">
+      <div className="player-heading"><button className="player-name" onClick={() => {
+        if (menu.current) menu.current.open = !menu.current.open;
+      }}>{profile.displayName || "Player"}</button><span>{profile.denomAbbr}</span></div>
+      <button className="player-xp-button" aria-label="Open XP and profile menu" onClick={() => {
+        if (menu.current) menu.current.open = !menu.current.open;
+      }}><span className="xp-track" role="progressbar" aria-label="Level progress" aria-valuemin={0}
         aria-valuemax={100} aria-valuenow={Math.round(p.fraction * 100)}>
         <motion.span key={p.level} initial={reduced ? false : { width: "0%" }}
           animate={{ width: (p.fraction * 100) + "%" }} transition={{ duration: reduced ? 0 : .9, ease: "easeOut" }} />
+      </span>
+      <small>{ready ? p.xp.toLocaleString() + " XP" + (p.maxed ? " · Max level" : "") : "XP syncing"}</small>
+      </button>
       </div>
-      <small>{ready ? p.xp.toLocaleString() + (p.maxed ? " XP · Maximum level" : " XP · " + p.next.toLocaleString() + " XP for next level") : "XP syncing"}</small>
+      <details ref={menu} className="player-menu">
+        <summary aria-label={"Level " + p.level + " and player menu"}>Level {p.level} <span aria-hidden>⌄</span></summary>
+        <div className="player-menu-items">
+          <button onClick={() => select(openAccount)}>Player profile</button>
+          <button onClick={() => select(onEdit)}>Change denomination</button>
+          {firebaseConfigured && <button onClick={() => select(openReferrals)}>Share ID & earn XP</button>}
+        </div>
+      </details>
     </div>
-    <button className="account-button" onClick={openAccount} aria-label="Open player account">Profile</button>
-  </section>;
+  </header>;
 }
 
 export default function AccountCenter() {
@@ -129,6 +152,10 @@ export default function AccountCenter() {
         <button className="invite-action" disabled={busy || !name.trim()}>Save name</button>
       </form>
       {firebaseConfigured && !google && <button className="account-button" disabled={busy} onClick={() => void login()}>Continue with Google</button>}
+      {firebaseConfigured && <button className="account-button" onClick={() => {
+        dialog.current?.close();
+        openReferrals();
+      }}>Share ID & earn XP</button>}
       {google && <p>Connected to Google</p>}
       {conflict && <button className="invite-action" disabled={busy} onClick={() => void switchAccount()}>Switch to existing account</button>}
       {error && <p role="alert">{error}</p>}

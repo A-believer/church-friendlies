@@ -20,7 +20,7 @@ export default function ReferralCenter() {
     if (!firebaseConfigured) return;
     let active = true;
     async function open() {
-      setStatus(""); dialog.current?.showModal();
+      setStatus(""); if (!dialog.current?.open) dialog.current?.showModal();
       try {
         const data = await referralRequest("get");
         if (active) { setId(data.gamerId ?? ""); setCount(data.referrals ?? 0); }

@@ -7,14 +7,12 @@ import { useEffect, useState } from "react";
 import ProfileSetup from "@/components/ProfileSetup";
 import MyDenominationRank from "@/components/MyDenominationRank";
 import HomeHero from "@/components/HomeHero";
-import ShareInvite from "@/components/ShareInvite";
 import { PlayerCard } from "@/components/AccountCenter";
 import InfoButton from "@/components/InfoButton";
-import BrandMark from "@/components/BrandMark";
-import { ReferralButton } from "@/components/ReferralCenter";
+import { openReferrals } from "@/components/ReferralCenter";
 import { trackEvent } from "@/lib/analytics";
-import { profileLocation, useProfile, type Profile } from "@/lib/profile";
-import { firebaseConfigured } from "@/lib/firebase";
+import { useProfile, type Profile } from "@/lib/profile";
+import { ensureSignedIn, firebaseConfigured } from "@/lib/firebase";
 import { savePlayerProfile } from "@/lib/player-profile";
 import { customDenomination, resolveDenomination } from "@/lib/denominations";
 
@@ -24,6 +22,21 @@ export default function Home() {
   const [editing, setEditing] = useState(false);
   const [syncError, setSyncError] = useState(false);
   const [invite, setInvite] = useState<Profile | null>(null);
+
+  useEffect(() => {
+    if (!firebaseConfigured || !profile?.displayName || editing) return;
+    let active = true;
+    void ensureSignedIn().then(user => {
+      if (!active) return;
+      const key = "churchfriendlies.referralPrompt." + user.uid;
+      try {
+        if (sessionStorage.getItem(key)) return;
+        sessionStorage.setItem(key, "shown");
+        openReferrals();
+      } catch { /* Storage may be unavailable. */ }
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [profile?.displayName, editing]);
 
   useEffect(() => {
     // Restore the requested edit screen from the browser URL on mount.
@@ -60,7 +73,7 @@ export default function Home() {
 
   return <MotionConfig reducedMotion="user">
     <div className="home-page">
-      {!profile || editing ? <HomeHero /> : <header className="dashboard-brand"><BrandMark size={34} /><h1>Church Friendlies</h1></header>}
+      {!profile || editing ? <HomeHero /> : <PlayerCard profile={profile} onEdit={() => setEditing(true)} />}
       {invite && profile && !editing && <div className="invite-notice">
         <p>A friend invited you to play for <strong>{invite.denomName}</strong>.</p>
         <div className="flex flex-wrap gap-2">
@@ -76,48 +89,32 @@ export default function Home() {
           Your profile is saved on this device. Cloud sync failed.{" "}
           <button className="font-bold underline" onClick={() => save(profile)}>Retry</button>
         </p>}
-        <PlayerCard name={profile.displayName} />
-        <div className="referral-strip"><span>Invite new players for XP</span><ReferralButton /></div>
-        <section className="daily-feature" aria-label="Daily Faith Challenge">
-          <div className="daily-heading"><span className="daily-mark" aria-hidden>✦</span><span>Daily challenge</span>
-            <InfoButton title="Daily Faith Challenge">Play five Bible questions for a bonus of 15 XP. Everyone gets the same set, which refreshes at 00:00 UTC. One scored attempt is available each day.</InfoButton>
-          </div>
-          <Link href="/daily" className="daily-link"><span>Play today’s challenge</span><span aria-hidden>→</span></Link>
-        </section>
-        <section data-scroll-reveal className="church-panel">
-          <div className="church-symbol" aria-hidden>✦</div>
-          <div className="min-w-0 flex-1">
-            <p className="panel-label">Playing for</p>
-            <h2 className="truncate text-xl font-black">{profile.denomAbbr}</h2>
-            <p className="truncate text-sm text-slate-500">{profileLocation(profile)}</p>
-          </div>
-          <div className="church-actions"><button onClick={() => setEditing(true)} className="invite-trigger">Change</button>
-            <ShareInvite profile={profile} onProfileChange={save} /></div>
-        </section>
-        <MyDenominationRank profile={profile} />
-        <section data-scroll-reveal aria-labelledby="game-heading" className="game-section">
+        <section aria-labelledby="game-heading" className="home-games">
           <div className="section-heading">
             <h2 id="game-heading">Choose a game</h2>
             <InfoButton title="Game modes">Each game has five questions. Correct answers earn church points and individual XP when you finish the round.</InfoButton>
           </div>
-          <div className="mode-grid">
-            <ModeCard href="/solo" icon="book" title="Solo Walk" desc="Test your Bible knowledge in a timed quiz." />
-            <ModeCard href="/battle" icon="rivals" title="Church Friendlies Battle" desc="Answer the same questions as a player from another church." />
+          <div className="home-game-grid">
+            <ModeCard href="/daily" icon="daily" title="Daily challenge" />
+            <ModeCard href="/solo" icon="book" title="Solo Walk" />
+            <ModeCard href="/battle" icon="rivals" title="Church Battle" />
           </div>
         </section>
+        <MyDenominationRank profile={profile} />
       </>}
     </div>
   </MotionConfig>;
 }
 
-function ModeCard({ href, icon, title, desc }: { href: string; icon: "book" | "rivals"; title: string; desc: string }) {
+function ModeCard({ href, icon, title }: { href: string; icon: "daily" | "book" | "rivals"; title: string }) {
   return <motion.div whileHover={{ y: -4 }} whileTap={{ scale: 0.98 }} transition={{ type: "spring", stiffness: 340, damping: 24 }}>
-    <Link href={href} className={`mode-card mode-${icon}`}>
+    <Link href={href} className={`home-game-tile tile-${icon}`}>
       <span className="mode-icon" aria-hidden>
-        {icon === "book" ? <svg viewBox="0 0 32 32" fill="none"><path d="M16 9c-4-3-8-4-13-2v17c5-2 9-1 13 2 4-3 8-4 13-2V7c-5-2-9-1-13 2Zm0 0v17" /></svg>
+        {icon === "daily" ? <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="12"/><path d="M16 8v8l5 3M11 2h10"/></svg>
+          : icon === "book" ? <svg viewBox="0 0 32 32" fill="none"><path d="M16 9c-4-3-8-4-13-2v17c5-2 9-1 13 2 4-3 8-4 13-2V7c-5-2-9-1-13 2Zm0 0v17" /></svg>
           : <svg viewBox="0 0 32 32" fill="none"><circle cx="10" cy="11" r="4"/><circle cx="23" cy="11" r="4"/><path d="M2 26v-3c0-4 3-7 8-7s8 3 8 7v3m2-10c5 0 9 3 9 7v3"/></svg>}
       </span>
-      <span className="min-w-0 flex-1"><strong>{title}</strong><span className="mode-description">{desc}</span></span>
+      <strong>{title}</strong>
       <span className="mode-arrow" aria-hidden>↗</span>
     </Link>
   </motion.div>;

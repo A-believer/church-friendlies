@@ -7,6 +7,8 @@ import QuizRunner, { type AnswerResult } from "@/components/QuizRunner";
 import { SaveStatus } from "@/components/AnswerReview";
 import ResultExtras from "@/components/ResultExtras";
 import GameSetup from "@/components/GameSetup";
+import ShareInvite from "@/components/ShareInvite";
+import { savePlayerProfile } from "@/lib/player-profile";
 import TopBar from "@/components/TopBar";
 import RoundActions from "@/components/RoundActions";
 import { useProfile } from "@/lib/profile";
@@ -29,7 +31,7 @@ type Phase = "setup" | "searching" | "vs" | "playing" | "waiting" | "done";
 
 export default function BattlePage() {
   const router = useRouter();
-  const { profile, loaded } = useProfile();
+  const { profile, loaded, setProfile } = useProfile();
   const [level, setLevel] = useState<Difficulty>("easy");
   const [nextLevel, setNextLevel] = useState<Difficulty | null>(null);
   const [progress, setProgress] = useState(readProgress);
@@ -323,7 +325,11 @@ export default function BattlePage() {
     <button onClick={cancelSearch} className="min-h-12 rounded-2xl bg-slate-200 font-bold text-slate-700">Cancel search</button>
     <Link href="/solo" onClick={cancelSearch} className="text-center text-sm font-semibold text-indigo-600 underline">Play solo instead</Link>
   </div>;
-  return <GameSetup mode="battle" level={level} onLevel={setLevel} onStart={() => void startSearch()} error={error} />;
+  return <GameSetup mode="battle" level={level} onLevel={setLevel} onStart={() => void startSearch()} error={error}
+    battleInvite={<ShareInvite profile={profile} onProfileChange={p => {
+      setProfile(p);
+      if (firebaseConfigured) void savePlayerProfile(p).catch(() => setError("Could not sync your player profile."));
+    }} />} />;
 }
 
 function PlayerBadge({ label, denom, loc, cls }: { label: string; denom: string; loc: string; cls: string }) {
