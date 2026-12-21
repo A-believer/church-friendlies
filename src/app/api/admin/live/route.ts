@@ -8,7 +8,7 @@ export async function GET() {
   if (!(await isAdmin())) return NextResponse.json({ error: "Sign in required." }, { status: 401, headers });
   try {
     return NextResponse.json(await livePlayers(), { headers });
-  } catch {
-    return NextResponse.json({ error: "Live activity unavailable." }, { status: 503, headers });
+  } catch (error) {
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Live activity unavailable." }, { status: 503, headers });
   }
 }

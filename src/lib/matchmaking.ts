@@ -18,7 +18,6 @@ import { getFirebase, ensureSignedIn } from "./firebase";
 import type { Profile } from "./profile";
 import { profileLocation } from "./profile";
 import { type Difficulty, type Question } from "./questions";
-import { loadQuestionBank, selectQuestions } from "./question-bank";
 
 export interface PlayerInfo {
   displayName?: string;
@@ -60,8 +59,6 @@ export async function joinQueue(
   onError: (e: Error) => void,
   level: Difficulty = "medium"
 ): Promise<() => void> {
-  const bank = await loadQuestionBank();
-  const selected = selectQuestions(bank, level);
   const user = await ensureSignedIn();
   const uid = user.uid;
   const { db } = getFirebase();
@@ -151,8 +148,7 @@ export async function joinQueue(
                 location: t.location,
               },
             },
-            questionIds: selected.map(q => q.id),
-            questionSnapshots: selected,
+            questionIds: [],
             level,
             seed: matchRef.id,
             createdAt: serverTimestamp(),

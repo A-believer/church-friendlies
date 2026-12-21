@@ -14,7 +14,7 @@ export async function GET(request: Request) {
   }
   try {
     return NextResponse.json({ entries: (await graphicLeaderboard(board, country)).slice(0, 10) }, { headers });
-  } catch {
-    return NextResponse.json({ error: "Could not load the leaderboard." }, { status: 503, headers });
+  } catch (error) {
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Could not load the leaderboard." }, { status: 503, headers });
   }
 }

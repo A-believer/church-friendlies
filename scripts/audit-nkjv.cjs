@@ -1,7 +1,12 @@
 const fs = require("node:fs");
 const ts = require("typescript");
 require.extensions[".ts"] = (m, f) => m._compile(ts.transpile(fs.readFileSync(f, "utf8"), { module: 1 }), f);
-const { QUESTIONS } = require("../src/lib/questions.ts");
+const Module = require("node:module");
+const originalLoad = Module._load;
+Module._load = function (name, ...args) {
+  return name === "server-only" ? {} : originalLoad.call(this, name, ...args);
+};
+const { QUESTIONS } = require("../src/lib/question-data.ts");
 const path = process.argv[2];
 if (!path) {
   console.error("Usage: node scripts/audit-nkjv.cjs <authorized-nkjv-json>");

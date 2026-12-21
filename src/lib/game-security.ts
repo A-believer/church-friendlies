@@ -1,0 +1,203 @@
+import { createHash, randomBytes, randomInt } from "node:crypto";
+import { firestore } from "./admin-firestore";
+import { managedQuestions } from "./question-store";
+import { selectQuestions } from "./question-bank";
+import { LEVELS, TIME_LIMIT, LEVEL_INFO, QUESTIONS_PER_GAME, type Difficulty, type Question } from "./questions";
+import { BATTLE_REVEAL_MS, BATTLE_START_DELAY_MS } from "./battle-timing";
+
+// All documents in gameRounds and battleQuestionSets are server-only.
+type Fields = Record<string, { stringValue?: string; integerValue?: string; booleanValue?: boolean; timestampValue?: string; arrayValue?: { values?: { stringValue?: string }[] } }>;
+type Doc = { name: string; fields: Fields; updateTime: string };
+type Result = { questionId: string; question: Question; chosen: string | null; correct: boolean; points: number };
+type Round = { uid: string; level: Difficulty; mode: "solo" | "battle"; matchId?: string; battleStart?: number; questions: Question[]; answers: Result[]; index: number; score: number; starts: number; deadline: number; finished: boolean; activityId?: string };
+export class GameError extends Error {
+  constructor(public status: number, message: string) { super(message); }
+}
+const digest = (s: string) => createHash("sha256").update(s).digest("hex");
+const name = (path: string) => `projects/${process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID}/databases/(default)/documents/${path}`;
+const str = (stringValue: string) => ({ stringValue });
+const int = (n: number) => ({ integerValue: String(n) });
+const bool = (booleanValue: boolean) => ({ booleanValue });
+async function read(path: string): Promise<Doc | null> {
+  try { return await firestore(`/${path}`) as Doc; }
+  catch (e) { if (e instanceof Error && e.message.includes("HTTP 404")) return null; throw e; }
+}
+function state(doc: Doc): Round { return JSON.parse(doc.fields.state.stringValue!) as Round; }
+async function commit(writes: object[]) {
+  await firestore(":commit", { method: "POST", body: JSON.stringify({ writes }) });
+}
+function stateWrite(path: string, value: unknown, precondition: object) {
+  return { update: { name: name(path), fields: { state: str(JSON.stringify(value)) } }, currentDocument: precondition };
+}
+function shuffled<T>(items: T[]): T[] {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i--) { const j = randomInt(i + 1); [out[i], out[j]] = [out[j], out[i]]; }
+  return out;
+}
+async function select(level: Difficulty) {
+  const bank = await managedQuestions();
+  const chosen = selectQuestions(bank.filter(q => !("deleted" in q && q.deleted)), level);
+  if (chosen.length !== QUESTIONS_PER_GAME) throw new GameError(503, "Questions unavailable.");
+  return chosen.map(q => ({ ...q, options: [q.options[0], ...shuffled(q.options.slice(1))] as Question["options"] }));
+}
+function publicQuestion(q: Question) {
+  return { id: q.id, difficulty: q.difficulty, question: q.question, options: shuffled(q.options) };
+}
+function view(id: string, r: Round) {
+  return { roundId: id, score: r.score, index: r.index, finished: r.finished, answers: r.answers,
+    question: r.finished || Date.now() < r.starts ? null : publicQuestion(r.questions[r.index]), deadline: r.deadline, starts: r.starts, serverNow: Date.now() };
+}
+export const validId = (id: unknown): id is string => typeof id === "string" && /^[a-zA-Z0-9]{20}$/.test(id);
+const roundPath = (id: string) => `gameRounds/${id}`;
+const battleId = (matchId: string, uid: string) => digest(`battle:${matchId}:${uid}`).slice(0, 20);
+export async function startRound(uid: string, level: unknown, matchId?: unknown) {
+  if (!LEVELS.includes(level as Difficulty) && matchId === undefined) throw new GameError(400, "Invalid level.");
+  let difficulty = level as Difficulty;
+  let id = randomBytes(10).toString("hex");
+  let questions: Question[];
+  let battleStart: number | undefined;
+  if (matchId !== undefined) {
+    if (!validId(matchId)) throw new GameError(400, "Invalid match.");
+    const match = await read(`matches/${matchId}`);
+    const players = match?.fields.players?.arrayValue?.values?.map(v => v.stringValue) ?? [];
+    if (!match || players.length !== 2 || new Set(players).size !== 2 || !players.includes(uid)) throw new GameError(403, "Match unavailable.");
+    difficulty = match.fields.level?.stringValue as Difficulty;
+    if (!LEVELS.includes(difficulty)) throw new GameError(400, "Invalid match level.");
+    id = battleId(matchId, uid);
+    const existing = await read(roundPath(id));
+    if (existing) return view(id, state(existing));
+    const created = Date.parse(match.fields.createdAt?.timestampValue ?? "");
+    if (!Number.isFinite(created) || Date.now() - created > 120_000) throw new GameError(409, "Match expired.");
+    battleStart = created + BATTLE_START_DELAY_MS;
+    const setPath = `battleQuestionSets/${matchId}`;
+    let set = await read(setPath);
+    if (!set) {
+      const selected = await select(difficulty);
+      try { await commit([stateWrite(setPath, selected, { exists: false })]); }
+      catch (e) { if (!(await read(setPath))) throw e; }
+      set = await read(setPath);
+    }
+    if (!set) throw new GameError(503, "Match unavailable.");
+    questions = JSON.parse(set.fields.state.stringValue!) as Question[];
+  } else {
+    questions = await select(difficulty);
+  }
+  const now = Date.now();
+  const starts = battleStart ?? now;
+  const r: Round = { uid, level: difficulty, mode: matchId ? "battle" : "solo",
+    ...(matchId ? { matchId: matchId as string, battleStart } : {}), questions, answers: [], index: 0, score: 0, starts,
+    deadline: starts + TIME_LIMIT[difficulty] * 1000, finished: false };
+  // Serialize starts per account to limit rapid question harvesting.
+  const throttlePath = `gameStartLimits/${digest(uid)}`;
+  const throttle = await read(throttlePath);
+  const last = Number(throttle?.fields.at?.integerValue ?? 0);
+  if (now - last < 3000) throw new GameError(429, "Please wait before starting another game.");
+  try {
+    await commit([
+      stateWrite(roundPath(id), r, { exists: false }),
+      { update: { name: name(throttlePath), fields: { at: int(now) } },
+        currentDocument: throttle ? { updateTime: throttle.updateTime } : { exists: false } },
+    ]);
+  } catch (e) {
+    if (matchId) { const existing = await read(roundPath(id)); if (existing) return view(id, state(existing)); }
+    throw e;
+  }
+  return view(id, r);
+}
+export async function answerRound(uid: string, id: unknown, index: unknown, choice: unknown) {
+  if (!validId(id) || !Number.isInteger(index) || !(choice === null || typeof choice === "string")) throw new GameError(400, "Invalid answer.");
+  const doc = await read(roundPath(id));
+  if (!doc) throw new GameError(404, "Round not found.");
+  const r = state(doc);
+  if (r.uid !== uid) throw new GameError(403, "Round unavailable.");
+  if (index === r.index - 1 && r.answers?.[index as number]) {
+    return { ...view(id, r), result: r.answers[index as number] };
+  }
+  if (r.finished || index !== r.index) throw new GameError(409, "Answer already submitted.");
+  const now = Date.now();
+  if (now < r.starts) throw new GameError(409, "Question has not started.");
+  const q = r.questions[r.index];
+  if (choice !== null && !q.options.includes(choice)) throw new GameError(400, "Invalid choice.");
+  const chosen = now > r.deadline + 1000 ? null : choice;
+  const correct = chosen === q.options[0];
+  const points = correct ? LEVEL_INFO[r.level].weight : 0;
+  const result = { questionId: q.id, question: q, chosen, correct, points };
+  r.answers.push(result);
+  r.score += points;
+  r.index++;
+  r.finished = r.index === QUESTIONS_PER_GAME;
+  if (!r.finished) {
+    r.starts = r.battleStart !== undefined
+      ? r.battleStart + r.index * (TIME_LIMIT[r.level] * 1000 + BATTLE_REVEAL_MS)
+      : now + BATTLE_REVEAL_MS;
+    r.deadline = r.starts + TIME_LIMIT[r.level] * 1000;
+  }
+  const writes: object[] = [stateWrite(roundPath(id), r, { updateTime: doc.updateTime })];
+  if (r.matchId) writes.push({ update: { name: name(`matches/${r.matchId}/progress/${uid}`),
+    fields: { index: int(r.index), score: int(r.score), correct: int(r.score / LEVEL_INFO[r.level].weight), done: bool(r.finished) } },
+    updateTransforms: [{ fieldPath: "updatedAt", setToServerValue: "REQUEST_TIME" }] });
+  await commit(writes);
+  return { ...view(id, r), result };
+}
+
+export async function resumeRound(uid: string, id: unknown) {
+  if (!validId(id)) throw new GameError(400, "Invalid round.");
+  const doc = await read(roundPath(id));
+  if (!doc || state(doc).uid !== uid) throw new GameError(403, "Round unavailable.");
+  return view(id, state(doc));
+}
+
+export async function finishRound(uid: string, id: unknown, profile: unknown) {
+  if (!validId(id) || !profile || typeof profile !== "object") throw new GameError(400, "Invalid game.");
+  const p = profile as Record<string, unknown>;
+  const clean = (v: unknown, max: number): v is string => typeof v === "string" && v.trim() === v && v.length > 0 && v.length <= max;
+  if (typeof p.denomKey !== "string" || !/^[a-zA-Z0-9_-]{1,60}$/.test(p.denomKey)
+    || !clean(p.denomName, 60) || !clean(p.denomAbbr, 60) || !clean(p.country, 80)) {
+    throw new GameError(400, "Invalid profile.");
+  }
+  const doc = await read(roundPath(id));
+  if (!doc) throw new GameError(404, "Round not found.");
+  const r = state(doc);
+  if (r.uid !== uid) throw new GameError(403, "Round unavailable.");
+  if (!r.finished) throw new GameError(409, "Round is incomplete.");
+  if (r.activityId) return { activityId: r.activityId };
+  let won = false;
+  if (r.matchId) {
+    const match = await read(`matches/${r.matchId}`);
+    const players = match?.fields.players?.arrayValue?.values?.map(v => v.stringValue) ?? [];
+    const other = players.find(v => v && v !== uid);
+    if (!other) throw new GameError(409, "Opponent unavailable.");
+    const opponent = await read(roundPath(battleId(r.matchId, other)));
+    if (!opponent || !state(opponent).finished) throw new GameError(409, "Opponent has not finished.");
+    won = r.score > state(opponent).score;
+  }
+  const denomPath = `denominations/${p.denomKey}`;
+  const denom = await read(denomPath);
+  const denomName = denom?.fields.name?.stringValue ?? p.denomName;
+  const denomAbbr = denom?.fields.abbr?.stringValue ?? p.denomAbbr;
+  const activity = {
+    uid: str(uid), denomKey: str(p.denomKey), denomName: str(denomName), denomAbbr: str(denomAbbr),
+    country: str(p.country), mode: str(r.mode), points: int(r.score), scoringVersion: int(5),
+    level: str(r.level), won: bool(won), voided: bool(false),
+  };
+  const transforms = [
+    { fieldPath: "totalPoints", increment: int(r.score) }, { fieldPath: "rankingPoints", increment: int(r.score) },
+    { fieldPath: "gamesPlayed", increment: int(1) }, { fieldPath: "wins", increment: int(Number(won)) },
+    { fieldPath: "updatedAt", setToServerValue: "REQUEST_TIME" },
+  ];
+  const denomWrite = denom
+    ? { update: { name: name(denomPath), fields: { lastActivityId: str(id) } },
+        updateMask: { fieldPaths: ["lastActivityId"] }, updateTransforms: transforms,
+        currentDocument: { updateTime: denom.updateTime } }
+    : { update: { name: name(denomPath), fields: { name: str(denomName), abbr: str(denomAbbr),
+        totalPoints: int(r.score), rankingPoints: int(r.score), gamesPlayed: int(1), wins: int(Number(won)), lastActivityId: str(id) } },
+        updateTransforms: [{ fieldPath: "updatedAt", setToServerValue: "REQUEST_TIME" }], currentDocument: { exists: false } };
+  r.activityId = id;
+  await commit([
+    stateWrite(roundPath(id), r, { updateTime: doc.updateTime }),
+    { update: { name: name(`activities/${id}`), fields: activity },
+      updateTransforms: [{ fieldPath: "createdAt", setToServerValue: "REQUEST_TIME" }], currentDocument: { exists: false } },
+    denomWrite,
+  ]);
+  return { activityId: id };
+}

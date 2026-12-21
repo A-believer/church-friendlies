@@ -10,18 +10,20 @@ function load(file, dependencies = {}) {
   new Function("exports", "require", outputText)(exports, name => {
     if (name in dependencies) return dependencies[name];
     if (name === "node:crypto") return require(name);
+    if (name === "server-only") return {};
     throw new Error(`Unexpected import: ${name}`);
   });
   return exports;
 }
-const questions = load("src/lib/questions.ts", {
+const questions = load("src/lib/question-data.ts", {
   "./additional-questions": load("src/lib/additional-questions.ts"),
   "./advanced-questions": load("src/lib/advanced-questions.ts"),
   "./level-questions": load("src/lib/level-questions.ts"),
   "./story-questions": load("src/lib/story-questions.ts"),
   "./faith-questions": load("src/lib/faith-questions.ts"),
 });
-const bank = load("src/lib/question-bank.ts", { "./questions": questions });
+const shared = load("src/lib/questions.ts");
+const bank = load("src/lib/question-bank.ts", { "./questions": shared, "node:crypto": require("node:crypto") });
 const docs = new Map();
 let revision = 0;
 async function firestore(path, init = {}) {
@@ -36,11 +38,11 @@ async function firestore(path, init = {}) {
   return doc;
 }
 const store = load("src/lib/question-store.ts", {
-  "./questions": questions, "./question-bank": bank, "./admin-firestore": { firestore },
+  "./questions": shared, "./question-data": questions, "./question-bank": bank, "./admin-firestore": { firestore },
 });
 
 async function main() {
-  assert.equal(bank.mergeQuestionBank([]).length, questions.QUESTIONS.length);
+  assert.equal((await store.managedQuestions()).length, questions.QUESTIONS.length);
   assert.ok(questions.QUESTIONS.every(bank.validQuestion));
   const q = { id: "ignored", difficulty: "easy", question: "Who built the ark?", options: ["Noah", "Moses", "David", "Paul"], reference: "Genesis 6:14" };
   assert.equal(bank.validQuestion({ ...q, options: ["Noah", "noah", "David", "Paul"] }), false);
@@ -58,7 +60,7 @@ async function main() {
   const builtin = (await store.managedQuestions()).find(x => x.source === "built-in");
   await store.saveManagedQuestion({ action: "delete", id: builtin.id, revision: builtin.revision });
   assert.equal((await store.managedQuestions()).find(x => x.id === builtin.id).deleted, true);
-  for (const level of questions.LEVELS) {
+  for (const level of shared.LEVELS) {
     const selected = bank.selectQuestions((await store.managedQuestions()).filter(x => !x.deleted), level);
     assert.equal(selected.length, 5);
     assert.equal(new Set(selected.map(x => x.id)).size, 5);

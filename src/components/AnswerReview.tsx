@@ -1,13 +1,12 @@
 "use client";
 
-import { QUESTIONS_BY_ID } from "@/lib/questions";
 import type { AnswerResult } from "./QuizRunner";
 
 export default function AnswerReview({ results }: { results: AnswerResult[] }) {
   return (
     <ul className="grid gap-2">
       {results.map((r, i) => {
-        const q = r.question ?? QUESTIONS_BY_ID[r.questionId];
+        const q = r.question;
         return (
           <li key={r.questionId} className="rounded-2xl bg-white p-3 text-sm ring-1 ring-slate-100">
             <div className="flex items-start gap-2">

@@ -1,8 +1,15 @@
 import { NextResponse } from "next/server";
-import { adminConfigured, createSession, passwordMatches, sameOrigin, SESSION_COOKIE, SESSION_SECONDS } from "@/lib/admin-auth";
+import { adminConfigured, createSession, isAdmin, passwordMatches, sameOrigin, SESSION_COOKIE, SESSION_SECONDS } from "@/lib/admin-auth";
 
 
 const attempts = new Map<string, { count: number; until: number }>();
+
+export async function GET() {
+  const headers = { "Cache-Control": "no-store" };
+  return await isAdmin()
+    ? NextResponse.json({ ok: true }, { headers })
+    : NextResponse.json({ error: "Sign in required." }, { status: 401, headers });
+}
 
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return NextResponse.json({ error: "Invalid origin" }, { status: 403 });

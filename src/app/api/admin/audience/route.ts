@@ -7,7 +7,7 @@ export async function GET() {
   if (!(await isAdmin())) return NextResponse.json({ error: "Sign in required." }, { status: 401, headers });
   try {
     return NextResponse.json(await audienceTotals(), { headers });
-  } catch {
-    return NextResponse.json({ error: "Could not load audience statistics." }, { status: 503, headers });
+  } catch (error) {
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Could not load audience statistics." }, { status: 503, headers });
   }
 }

@@ -8,10 +8,9 @@ import ResultExtras from "@/components/ResultExtras";
 import GameSetup from "@/components/GameSetup";
 import TopBar from "@/components/TopBar";
 import RoundActions from "@/components/RoundActions";
-import { QUESTIONS_PER_GAME, type Difficulty, type Question } from "@/lib/questions";
-import { loadQuestionBank, selectQuestions } from "@/lib/question-bank";
+import { QUESTIONS_PER_GAME, type Difficulty } from "@/lib/questions";
 import { useProfile } from "@/lib/profile";
-import { recordGame } from "@/lib/leaderboard";
+import { finishGame } from "@/lib/leaderboard";
 import { firebaseConfigured } from "@/lib/firebase";
 
 import { LevelFeedback, readProgress, saveLevelResult } from "@/components/LevelExperience";
@@ -24,11 +23,8 @@ export default function SoloPage() {
   const [roundLevel, setRoundLevel] = useState<Difficulty>("easy");
   const [progress, setProgress] = useState(readProgress);
   const [phase, setPhase] = useState<Phase>("intro");
-  const [ids, setIds] = useState<string[]>([]);
-  const [questions, setQuestions] = useState<Question[]>([]);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState("");
-  const [seed, setSeed] = useState("");
   const [count, setCount] = useState(3);
   const [results, setResults] = useState<AnswerResult[]>([]);
   const [score, setScore] = useState(0);
@@ -38,17 +34,8 @@ export default function SoloPage() {
   const start = async () => {
     if (starting) return;
     setStarting(true); setError("");
-    let selected: Question[];
-    try { selected = selectQuestions(await loadQuestionBank(), level); }
-    catch (err) {
-      setError(err instanceof Error ? err.message : "Could not load questions.");
-      setPhase("intro"); setStarting(false); return;
-    }
     setStarting(false);
-    setQuestions(selected);
     setRoundLevel(level);
-    setIds(selected.map(q => q.id));
-    setSeed(String(Math.random()));
     setResults([]);
     setScore(0);
     setRank(null);
@@ -67,7 +54,7 @@ export default function SoloPage() {
   };
 
   const finish = useCallback(
-    async (r: AnswerResult[], total: number) => {
+    async (r: AnswerResult[], total: number, roundId: string) => {
       setProgress(saveLevelResult(level, r.filter(x => x.correct).length));
       setResults(r);
       setScore(total);
@@ -76,7 +63,7 @@ export default function SoloPage() {
       if (!firebaseConfigured) return setSave("offline");
       setSave("saving");
       try {
-        setRank(await recordGame(profile, total, false, "solo", level));
+        setRank(await finishGame(profile, roundId));
         setSave("saved");
       } catch (e) {
         console.error(e);
@@ -107,7 +94,7 @@ export default function SoloPage() {
   }
 
   if (phase === "playing") {
-    return <QuizRunner questionIds={ids} questions={questions} seed={seed} onFinish={finish} />;
+    return <QuizRunner level={roundLevel} onFinish={finish} />;
   }
 
   if (phase === "done") {

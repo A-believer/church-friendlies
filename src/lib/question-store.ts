@@ -1,7 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { firestore } from "./admin-firestore";
-import { mergeQuestionBank, validQuestion, type ManagedQuestion } from "./question-bank";
-import { QUESTIONS, LEVELS, QUESTIONS_PER_GAME, type Question } from "./questions";
+import { validQuestion, type ManagedQuestion } from "./question-bank";
+import { QUESTIONS } from "./question-data";
+import { LEVELS, QUESTIONS_PER_GAME, type Question } from "./questions";
+
+function mergeQuestionBank(overrides: ManagedQuestion[]): ManagedQuestion[] {
+  const bank = new Map<string, ManagedQuestion>(QUESTIONS.map(q => [q.id, { ...q, deleted: false, revision: "", source: "built-in" }]));
+  for (const q of overrides) bank.set(q.id, q);
+  return [...bank.values()];
+}
 
 type Field = { stringValue?: string; booleanValue?: boolean; arrayValue?: { values?: Field[] } };
 type Doc = { name: string; fields: Record<string, Field>; updateTime: string };

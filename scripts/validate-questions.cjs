@@ -10,6 +10,7 @@ function load(file, dependencies = {}) {
   const exports = {};
   new Function("exports", "require", outputText)(exports, (name) => {
     if (name in dependencies) return dependencies[name];
+    if (name === "server-only") return {};
     throw new Error(`Unexpected import: ${name}`);
   });
   return exports;
@@ -19,11 +20,14 @@ const extra = load("src/lib/additional-questions.ts");
 const advanced = load("src/lib/advanced-questions.ts");
 const stories = load("src/lib/story-questions.ts");
 const faith = load("src/lib/faith-questions.ts");
-const { QUESTIONS, pickQuestionIds, QUESTIONS_BY_ID, scoreAnswer, TIME_LIMIT } = load("src/lib/questions.ts", {
+const { QUESTIONS } = load("src/lib/question-data.ts", {
   "./level-questions": load("src/lib/level-questions.ts"), "./additional-questions": extra, "./advanced-questions": advanced,
   "./story-questions": stories,
   "./faith-questions": faith,
 });
+const shared = load("src/lib/questions.ts");
+const bank = load("src/lib/question-bank.ts", { "./questions": shared, "node:crypto": require("node:crypto") });
+const { scoreAnswer } = shared;
 assert.equal(scoreAnswer(true), 1);
 assert.equal(scoreAnswer(false), 0);
 assert.equal(advanced.ADVANCED_QUESTIONS.length, 100);
@@ -42,7 +46,7 @@ for (const q of QUESTIONS) {
 }
 for (const level of ["easy", "medium", "hard", "expert"]) {
   assert.ok(QUESTIONS.filter(q => q.difficulty === level).length >= 25);
-  const picked = pickQuestionIds(level).map(id => QUESTIONS_BY_ID[id]);
+  const picked = bank.selectQuestions(QUESTIONS, level);
   assert.equal(picked.length, 5);
   assert.ok(picked.every(q => q.difficulty === level));
 }

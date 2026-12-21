@@ -91,6 +91,7 @@ export default function SocialGraphics({ refresh }: { refresh: number }) {
   const [limit, setLimit] = useState<5 | 10>(5);
   const [country, setCountry] = useState("");
   const [auto, setAuto] = useState(true);
+  const [pausedForQuota, setPausedForQuota] = useState(false);
   const [reload, setReload] = useState(0);
   const [graphic, setGraphic] = useState<Graphic | null>(null);
   const [error, setError] = useState("");
@@ -100,6 +101,7 @@ export default function SocialGraphics({ refresh }: { refresh: number }) {
   useEffect(() => {
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let rateLimited = false;
     async function update() {
       try {
         const signal = controller.signal;
@@ -132,11 +134,15 @@ export default function SocialGraphics({ refresh }: { refresh: number }) {
               { label: "Completed plays · player results", value: number(data.plays) },
             ], note: "Visitor-to-play links tracked since the latest update" };
         }
-        if (!signal.aborted) { setGraphic(next); setError(""); }
+        if (!signal.aborted) { setGraphic(next); setError(""); setPausedForQuota(false); }
       } catch (err) {
-        if (!controller.signal.aborted) { setGraphic(null); setError(err instanceof Error ? err.message : "Could not load stats."); }
+        if (!controller.signal.aborted) {
+          const message = err instanceof Error ? err.message : "Could not load stats.";
+          rateLimited = /rate.limit|quota/i.test(message);
+          setPausedForQuota(rateLimited); setGraphic(null); setError(message);
+        }
       } finally {
-        if (auto && !controller.signal.aborted) timer = setTimeout(() => { if (!document.hidden) void update(); else schedule(); }, 60_000);
+        if (auto && !rateLimited && !controller.signal.aborted) timer = setTimeout(() => { if (!document.hidden) void update(); else schedule(); }, 60_000);
       }
     }
     function schedule() {
@@ -203,7 +209,7 @@ export default function SocialGraphics({ refresh }: { refresh: number }) {
             </select>
           </label>
         </>}
-        <label className="admin-note flex items-center gap-2"><input type="checkbox" checked={auto} onChange={e => setAuto(e.target.checked)} /> Refresh every 60 seconds</label>
+        <label className="admin-note flex items-center gap-2"><input type="checkbox" checked={auto && !pausedForQuota} onChange={e => { setAuto(e.target.checked); setReload(n => n + 1); }} /> Refresh every 60 seconds</label>
         <button className="admin-button" onClick={() => setReload(n => n + 1)}>Refresh preview</button>
         <button className="admin-primary" disabled={!graphic} onClick={() => void exportImage(false)}>Download PNG</button>
         <button className="admin-button" disabled={!graphic} onClick={() => void exportImage(true)}>Share image</button>

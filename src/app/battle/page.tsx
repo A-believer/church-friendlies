@@ -16,12 +16,11 @@ import {
   joinQueue,
   subscribeMatch,
   subscribeProgress,
-  writeProgress,
   type MatchDoc,
   type PlayerProgress,
 } from "@/lib/matchmaking";
 import { BATTLE_START_DELAY_MS } from "@/lib/battle-timing";
-import { recordGame } from "@/lib/leaderboard";
+import { finishGame } from "@/lib/leaderboard";
 import { QUESTIONS_PER_GAME, LEVEL_INFO, type Difficulty } from "@/lib/questions";
 
 import { LevelFeedback, readProgress, saveLevelResult } from "@/components/LevelExperience";
@@ -52,6 +51,7 @@ export default function BattlePage() {
   const cancelRef = useRef<(() => void) | null>(null);
   const searchGeneration = useRef(0);
   const recorded = useRef(false);
+  const [roundId, setRoundId] = useState("");
 
   const oppUid = match?.players.find((p) => p !== uid) ?? "";
   const oppInfo = match && oppUid ? match.info[oppUid] : null;
@@ -138,7 +138,6 @@ export default function BattlePage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setVsCount(Math.max(0, Math.ceil((startsAt - Date.now()) / 1000)));
     setPhase("vs");
-    writeProgress(matchId, uid, { index: 0, score: 0, correct: 0, done: false }).catch(() => {});
   }, [match, uid, phase, matchId, startsAt]);
 
   useEffect(() => {
@@ -176,43 +175,25 @@ export default function BattlePage() {
 
   // record to leaderboard once
   useEffect(() => {
-    if (phase !== "done" || recorded.current || !profile) return;
+    if (phase !== "done" || recorded.current || !profile || !roundId) return;
     recorded.current = true;
     if (!firebaseConfigured) return;
-    const won = outcome === "win";
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSave("saving");
-    recordGame(profile, myScore, won, "battle", match?.level ?? level)
+    finishGame(profile, roundId)
       .then((position) => { setRank(position); setSave("saved"); })
       .catch(() => setSave("error"));
-  }, [phase, profile, outcome, myScore, match, level]);
-
-  const onAnswer = useCallback(
-    (i: number, _r: AnswerResult, total: number, all: AnswerResult[]) => {
-      writeProgress(matchId, uid, {
-        index: i + 1,
-        score: total,
-        correct: all.filter((x) => x.correct).length,
-        done: false,
-      }).catch(() => {});
-    },
-    [matchId, uid]
-  );
+  }, [phase, profile, roundId]);
 
   const onFinish = useCallback(
-    (results: AnswerResult[], total: number) => {
+    (results: AnswerResult[], total: number, id: string) => {
+      setRoundId(id);
       setProgress(saveLevelResult(match?.level ?? level, results.filter(r => r.correct).length));
       setMyResults(results);
       setMyScore(total);
       setPhase("waiting");
-      writeProgress(matchId, uid, {
-        index: results.length,
-        score: total,
-        correct: results.filter((x) => x.correct).length,
-        done: true,
-      }).catch(() => {});
     },
-    [matchId, uid, match, level]
+    [match, level]
   );
 
   const resetAll = () => {
@@ -220,6 +201,7 @@ export default function BattlePage() {
     setNextLevel(null);
     if (new URLSearchParams(window.location.search).has("match")) router.replace("/battle");
     recorded.current = false;
+    setRoundId("");
     setMatchId("");
     setMatch(null);
     setOpp(null);
@@ -270,11 +252,8 @@ export default function BattlePage() {
   if (phase === "playing" && match) {
     return (
       <QuizRunner
-        questionIds={match.questionIds}
-        questions={match.questionSnapshots}
-        seed={match.seed}
-        syncStart={startsAt}
-        onAnswer={onAnswer}
+        level={match.level ?? level}
+        matchId={matchId}
         onFinish={onFinish}
         topSlot={(score) => <BattleScoreboard yourScore={score} opponent={oppInfo?.denomAbbr ?? "Opponent"} progress={opp} />}
       />

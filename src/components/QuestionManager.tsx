@@ -3,9 +3,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { LEVELS, LEVEL_INFO, type Difficulty, type Question } from "@/lib/questions";
 import { validQuestion, type ManagedQuestion } from "@/lib/question-bank";
+import { ADMIN_PAGE_SIZE } from "@/lib/admin-pagination";
 
 const empty = (): Question => ({ id: "", difficulty: "easy", question: "", options: ["", "", "", ""], reference: "" });
-const pageSize = 20;
+const pageSize = ADMIN_PAGE_SIZE;
 
 export default function QuestionManager({ refresh }: { refresh: number }) {
   const [rows, setRows] = useState<ManagedQuestion[]>([]);
@@ -79,6 +80,10 @@ export default function QuestionManager({ refresh }: { refresh: number }) {
         <p className="admin-note">Manage the questions used in new games.</p></div>
       <button className="admin-primary" onClick={() => open("new")}>+ New question</button>
     </div>
+    <div className="admin-stats audience-stats">
+      <div className="admin-stat"><p>Active questions</p><strong>{rows.filter(q => !q.deleted).length.toLocaleString()}</strong></div>
+      <div className="admin-stat"><p>Deleted questions</p><strong>{rows.filter(q => q.deleted).length.toLocaleString()}</strong></div>
+    </div>
     {error && <p role="alert" className="admin-error">{error} <button className="table-link" onClick={() => setReload(n => n + 1)}>Refresh bank</button></p>}
     {notice && <p role="status" className="admin-note">{notice}</p>}
     {editing ? <form className="question-editor grid gap-4" onSubmit={save}>
@@ -150,7 +155,7 @@ export default function QuestionManager({ refresh }: { refresh: number }) {
       {!loading && filtered.length === 0 && <p className="admin-note">No questions match these filters.</p>}
       {filtered.length > pageSize && <div className="admin-pager">
         <button className="admin-button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Previous</button>
-        <span>Page {currentPage + 1} of {lastPage + 1}</span>
+        <span>Page {currentPage + 1} of {lastPage + 1} · {pageSize} per page</span>
         <button className="admin-button" disabled={currentPage === lastPage} onClick={() => setPage(currentPage + 1)}>Next</button>
       </div>}
     </>}

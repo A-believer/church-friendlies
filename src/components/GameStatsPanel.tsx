@@ -2,25 +2,34 @@
 
 import { useEffect, useState } from "react";
 import type { GameReport } from "@/lib/game-stats";
+import { ADMIN_PAGE_SIZE } from "@/lib/admin-pagination";
 
 export default function GameStatsPanel({ refresh }: { refresh: number }) {
   const [report, setReport] = useState<GameReport | null>(null);
   const [error, setError] = useState("");
   const [auto, setAuto] = useState(true);
+  const [pausedForQuota, setPausedForQuota] = useState(false);
   const [reload, setReload] = useState(0);
+  const [dateFilter, setDateFilter] = useState("");
   useEffect(() => {
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let rateLimited = false;
     async function load() {
       try {
         const res = await fetch("/api/admin/game-stats", { cache: "no-store", signal: controller.signal });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Could not load game stats.");
-        if (!controller.signal.aborted) { setReport(data); setError(""); }
+        if (!controller.signal.aborted) { setReport(data); setError(""); setPausedForQuota(false); }
       } catch (err) {
-        if (!controller.signal.aborted) setError(err instanceof Error ? err.message : "Could not load game stats.");
+        if (!controller.signal.aborted) {
+          const message = err instanceof Error ? err.message : "Could not load game stats.";
+          rateLimited = /rate.limit|quota/i.test(message);
+          setPausedForQuota(rateLimited);
+          setError(message);
+        }
       } finally {
-        if (auto && !controller.signal.aborted) timer = setTimeout(load, 60_000);
+        if (auto && !rateLimited && !controller.signal.aborted) timer = setTimeout(load, 60_000);
       }
     }
     void load();
@@ -35,7 +44,7 @@ export default function GameStatsPanel({ refresh }: { refresh: number }) {
     <div className="admin-heading">
       <div><p className="admin-eyebrow">Monitoring</p><h3 id="game-stats-title" className="text-xl font-black">Game stats</h3></div>
       <div className="flex flex-wrap items-center gap-2">
-        <label className="admin-note flex items-center gap-2"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} /> Auto-refresh</label>
+        <label className="admin-note flex items-center gap-2"><input type="checkbox" checked={auto && !pausedForQuota} onChange={(e) => { setAuto(e.target.checked); setReload(n => n + 1); }} /> Auto-refresh</label>
         <button className="admin-button" onClick={() => setReload((n) => n + 1)}>Refresh stats</button>
       </div>
     </div>
@@ -76,13 +85,20 @@ export default function GameStatsPanel({ refresh }: { refresh: number }) {
           </div>)}
         </div>
       </div>
+      <div className="admin-heading"><h4 className="font-black">Daily results table</h4>
+        <label className="admin-filter">Filter date (UTC)
+          <input type="date" className="admin-input" value={dateFilter} onChange={e => setDateFilter(e.target.value)} />
+        </label>
+        {dateFilter && <button className="admin-button" onClick={() => setDateFilter("")}>Clear date</button>}
+      </div>
       <div className="admin-table-wrap"><table className="admin-table">
         <thead><tr><th>Date</th><th>Solo</th><th>Battle</th><th>Players</th><th>Avg / 5</th></tr></thead>
-        <tbody>{[...report.days].reverse().map((d) => <tr key={d.day}>
+        <tbody>{[...report.days].reverse().filter(d => !dateFilter || d.day === dateFilter).slice(0, ADMIN_PAGE_SIZE).map((d) => <tr key={d.day}>
           <td>{d.day}</td><td>{d.solo}</td><td>{d.battle}</td><td>{d.players}</td>
           <td>{d.averageScore === null ? "—" : d.averageScore.toFixed(1)}</td>
         </tr>)}</tbody>
       </table></div>
+      {dateFilter && !report.days.some(d => d.day === dateFilter) && <p className="admin-note">No results for this date in the seven-day report.</p>}
       <p className="admin-note">Last 7 days · {solo.toLocaleString()} solo · {battle.toLocaleString()} battle. Averages show correct answers out of five, normalized for level points. Players are unique anonymous player IDs.</p>
       <p className="admin-note">Updated {new Date(report.updatedAt).toLocaleString()}. {auto ? "Refreshes every 60 seconds." : "Auto-refresh paused."}</p>
     </>}

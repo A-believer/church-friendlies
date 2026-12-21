@@ -2,7 +2,6 @@ import { collection, doc, runTransaction, serverTimestamp, setDoc, type Timestam
 import { ensureSignedIn, getFirebase } from "./firebase";
 import type { Profile } from "./profile";
 import type { Difficulty } from "./questions";
-import { loadQuestionBank, selectQuestions } from "./question-bank";
 import type { PlayerInfo } from "./matchmaking";
 
 export type NamedPlayer = PlayerInfo & { displayName: string };
@@ -35,7 +34,6 @@ export async function createChallenge(profile: Profile, level: Difficulty) {
 
 export async function acceptChallenge(id: string, profile: Profile) {
   if (!validChallengeId(id)) throw new Error("Invalid challenge link.");
-  const bank = await loadQuestionBank();
   const guest = playerInfo(profile);
   const user = await ensureSignedIn();
   const { db } = getFirebase();
@@ -47,11 +45,10 @@ export async function acceptChallenge(id: string, profile: Profile) {
     if (c.status !== "waiting") throw new Error("This challenge is no longer available.");
     if (c.hostUid === user.uid) throw new Error("Share this link with a friend to start.");
     if (c.host.denomKey === guest.denomKey) throw new Error("Challenges are for players from different churches.");
-    const selected = selectQuestions(bank, c.level);
     const matchRef = doc(db, "matches", id);
     tx.set(matchRef, {
       players: [c.hostUid, user.uid], info: { [c.hostUid]: c.host, [user.uid]: guest },
-      questionIds: selected.map(q => q.id), questionSnapshots: selected, level: c.level, seed: id, createdAt: serverTimestamp(),
+      questionIds: [], level: c.level, seed: id, createdAt: serverTimestamp(),
     });
     tx.update(ref, { status: "active", guestUid: user.uid });
   });

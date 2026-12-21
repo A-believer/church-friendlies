@@ -13,12 +13,16 @@ export async function GET(request: Request) {
     const direction = params.get("direction") ?? "desc";
     const filter = params.get("filter") ?? "";
     const country = params.get("country") ?? "";
+    const status = params.get("status") ?? "";
+    const level = params.get("level") ?? "";
+    const search = (params.get("search") ?? "").trim().slice(0, 100);
     if (!ACTIVITY_SORTS.includes(sort as ActivitySort) || !["asc", "desc"].includes(direction)
-      || !["", "solo", "battle", "active", "voided"].includes(filter)
+      || !["", "solo", "battle"].includes(filter) || !["", "active", "voided"].includes(status)
+      || !["", "easy", "medium", "hard", "expert", "legacy"].includes(level)
       || (country && country !== "Unknown" && !COUNTRIES.includes(country))) {
       return NextResponse.json({ error: "Invalid table options." }, { status: 400, headers });
     }
-    return NextResponse.json(await listActivities(params.get("pageToken") ?? "", sort as ActivitySort, direction as "asc" | "desc", filter, country), { headers });
+    return NextResponse.json(await listActivities(params.get("pageToken") ?? "", sort as ActivitySort, direction as "asc" | "desc", filter, country, status, level, search), { headers });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Could not load activities.";
     return NextResponse.json({ error: message }, { status: 503, headers });

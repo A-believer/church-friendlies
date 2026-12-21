@@ -1,5 +1,7 @@
 import { createHash, createSign } from "node:crypto";
 import { reportDays, summarizeGames, type GameStatRow } from "./game-stats";
+import { ADMIN_PAGE_SIZE } from "./admin-pagination";
+import { firestoreTransport } from "./firestore-transport";
 
 type Value = { stringValue?: string; integerValue?: string; booleanValue?: boolean; timestampValue?: string; arrayValue?: { values?: Value[] } };
 type FireDocument = { name: string; fields: Record<string, Value>; updateTime: string };
@@ -9,6 +11,7 @@ export type Activity = {
 };
 
 let cached: { token: string; expires: number } | undefined;
+let tokenPending: Promise<string> | undefined;
 function config() {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
   if (!raw) throw new Error("Firestore admin credentials are not configured.");
@@ -24,7 +27,7 @@ function config() {
   }
   return account;
 }
-async function accessToken() {
+async function refreshAccessToken() {
   if (cached && cached.expires > Date.now() + 60_000) return cached.token;
   const account = config();
   const now = Math.floor(Date.now() / 1000);
@@ -49,21 +52,30 @@ async function accessToken() {
   cached = { token: data.access_token, expires: Date.now() + data.expires_in * 1000 };
   return cached.token;
 }
+async function accessToken() {
+  if (cached && cached.expires > Date.now() + 60_000) return cached.token;
+  if (!tokenPending) tokenPending = refreshAccessToken();
+  try { return await tokenPending; } finally { tokenPending = undefined; }
+}
 function root() {
   return `projects/${config().project_id}/databases/(default)/documents`;
 }
-export async function firestore(path: string, init: RequestInit = {}) {
+export async function firestore(path: string, init: RequestInit = {}, invalidateOnWrite = true) {
   const token = await accessToken();
-  const res = await fetch(`https://firestore.googleapis.com/v1/${root()}${path}`, {
+  const res = await firestoreTransport.request(`https://firestore.googleapis.com/v1/${root()}${path}`, {
     ...init, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, cache: "no-store",
-  });
+  }, invalidateOnWrite);
   if (!res.ok) {
     if (res.status === 409 || res.status === 412) throw new Error("Activity changed. Refresh and try again.");
     if (res.status === 403) throw new Error("The service account lacks Firestore access. Grant Cloud Datastore User in Google Cloud IAM.");
-    if (res.status === 404) throw new Error("Firestore database or document was not found. Check the project and database.");
+    if (res.status === 404) throw new Error("Firestore returned HTTP 404.");
+    if (res.status === 429) {
+      console.warn("Firestore throttled a request (HTTP 429). Check Firestore usage and Google Cloud quotas.");
+      throw new Error("Firestore is rate-limited or out of quota. Check Firestore usage and Google Cloud quotas, then retry.");
+    }
     throw new Error(`Firestore returned HTTP ${res.status}. Check the server logs and project configuration.`);
   }
-  return res.json();
+  return res.data;
 }
 function decode(doc: FireDocument): Activity {
   const f = doc.fields ?? {};
@@ -78,37 +90,56 @@ function decode(doc: FireDocument): Activity {
     createdAt: f.createdAt?.timestampValue ?? "",
   };
 }
-export const ACTIVITY_SORTS = ["createdAt", "denomName", "country", "points", "mode"] as const;
-export type ActivitySort = typeof ACTIVITY_SORTS[number];
-export async function listActivities(pageToken = "", sort: ActivitySort = "createdAt", direction: "asc" | "desc" = "desc", filter = "", country = "") {
+// Cursor offsets preserve matches left over in a Firestore page after filtering.
+async function filteredDocuments(path: string, orderBy: string, pageToken: string, matches: (doc: FireDocument) => boolean, filtering = false) {
   let cursor = { token: "", offset: 0 };
   if (pageToken) {
     try {
       const parsed = JSON.parse(Buffer.from(pageToken, "base64url").toString()) as typeof cursor;
-      if (typeof parsed.token !== "string" || !Number.isInteger(parsed.offset) || parsed.offset < 0 || parsed.offset > 25) throw new Error();
+      if (typeof parsed.token !== "string" || !Number.isInteger(parsed.offset) || parsed.offset < 0 || parsed.offset > 100) throw new Error();
       cursor = parsed;
     } catch { throw new Error("Invalid page token. Refresh the table."); }
   }
-  const activities: Activity[] = [];
-  for (let scan = 0; scan < 12; scan++) {
-    const params = new URLSearchParams({ pageSize: "25", orderBy: `${sort} ${direction}` });
+  const rows: FireDocument[] = [];
+  const encode = (value: typeof cursor) => Buffer.from(JSON.stringify(value)).toString("base64url");
+  for (let scan = 0; ; scan++) {
+    const params = new URLSearchParams({ pageSize: filtering ? "100" : String(ADMIN_PAGE_SIZE), orderBy });
     if (cursor.token) params.set("pageToken", cursor.token);
-    const data = await firestore(`/activities?${params}`) as { documents?: FireDocument[]; nextPageToken?: string };
+    const data = await firestore(`${path}?${params}`) as { documents?: FireDocument[]; nextPageToken?: string };
     const docs = data.documents ?? [];
     for (let i = cursor.offset; i < docs.length; i++) {
-      const row = decode(docs[i]);
-      const matchesFilter = !filter || row.mode === filter || (filter === "voided" && row.voided) || (filter === "active" && !row.voided);
-      if (matchesFilter && (!country || row.country === country)) activities.push(row);
-      if (activities.length === 25) {
+      if (!matches(docs[i])) continue;
+      if (filtering && rows.length === ADMIN_PAGE_SIZE) {
+        return { rows, nextPageToken: encode({ token: cursor.token, offset: i }) };
+      }
+      rows.push(docs[i]);
+      if (!filtering && rows.length === ADMIN_PAGE_SIZE) {
         const next = i + 1 < docs.length ? { token: cursor.token, offset: i + 1 }
           : data.nextPageToken ? { token: data.nextPageToken, offset: 0 } : null;
-        return { activities, nextPageToken: next ? Buffer.from(JSON.stringify(next)).toString("base64url") : "" };
+        return { rows, nextPageToken: next ? encode(next) : "" };
       }
     }
-    if (!data.nextPageToken) return { activities, nextPageToken: "" };
+    if (!data.nextPageToken) return { rows, nextPageToken: "" };
     cursor = { token: data.nextPageToken, offset: 0 };
+    // Bound searches over large collections. The next page continues the scan.
+    if (scan >= 1) return { rows, nextPageToken: encode(cursor) };
   }
-  return { activities, nextPageToken: Buffer.from(JSON.stringify(cursor)).toString("base64url") };
+}
+
+const includesSearch = (values: (string | undefined)[], search: string) =>
+  !search || values.some(value => value?.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
+
+export const ACTIVITY_SORTS = ["createdAt", "denomName", "country", "points", "mode"] as const;
+export type ActivitySort = typeof ACTIVITY_SORTS[number];
+export async function listActivities(pageToken = "", sort: ActivitySort = "createdAt", direction: "asc" | "desc" = "desc",
+  filter = "", country = "", status = "", level = "", search = "") {
+  const page = await filteredDocuments("/activities", `${sort} ${direction}`, pageToken, doc => {
+    const row = decode(doc);
+    return (!filter || row.mode === filter) && (!country || row.country === country)
+      && (!status || row.voided === (status === "voided")) && (!level || (row.level ?? "legacy") === level)
+      && includesSearch([row.id, row.uid, row.denomName, row.country], search);
+  }, Boolean(filter || country || status || level || search));
+  return { activities: page.rows.map(decode), nextPageToken: page.nextPageToken };
 }
 
 export type BoardEntry = { key: string; name: string; points: number; rank: number };
@@ -177,19 +208,19 @@ export async function recordVisit(browserId: string, day: string, sessionId?: st
   const token = await accessToken();
   const fields = { firstSeen: { timestampValue: new Date().toISOString() }, day: { stringValue: day } };
   for (const path of [`visitors/${id}`, `visitDays/${day}/visitors/${id}`]) {
-    const res = await fetch(`https://firestore.googleapis.com/v1/${root()}/${path}?currentDocument.exists=false`, {
+    const res = await firestoreTransport.request(`https://firestore.googleapis.com/v1/${root()}/${path}?currentDocument.exists=false`, {
       method: "PATCH", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({ fields }), cache: "no-store",
-    });
+    }, false);
     if (!res.ok && res.status !== 409 && res.status !== 412) throw new Error(`Visit recording failed (HTTP ${res.status}).`);
   }
   if (sessionId) {
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(sessionId)) throw new Error("Invalid session.");
     const session = createHash("sha256").update(`${id}:${sessionId}`).digest("hex");
-    const res = await fetch(`https://firestore.googleapis.com/v1/${root()}/visitSessions/${session}?currentDocument.exists=false`, {
+    const res = await firestoreTransport.request(`https://firestore.googleapis.com/v1/${root()}/visitSessions/${session}?currentDocument.exists=false`, {
       method: "PATCH", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({ fields }), cache: "no-store",
-    });
+    }, false);
     if (!res.ok && res.status !== 409 && res.status !== 412) throw new Error("Session recording failed.");
   }
 }
@@ -204,7 +235,7 @@ export async function markVisitorPlayed(browserId: string, activityId: string, u
   for (const path of [`visitors/${id}`, `visitDays/${day}/visitors/${id}`]) {
     await firestore(`/${path}?updateMask.fieldPaths=played&currentDocument.exists=true`, {
       method: "PATCH", body: JSON.stringify({ fields: { played: { booleanValue: true } } }),
-    });
+    }, false);
   }
 }
 
@@ -219,14 +250,18 @@ async function countDocuments(collectionId: string, parent = "", field?: { path:
   return Number(data[0]?.result?.aggregateFields?.total?.integerValue ?? 0);
 }
 
-export async function audienceTotals() {
-  const [total, played, sessions, plays] = await Promise.all([
+export function audienceTotals() {
+  return firestoreTransport.memoize("audience", 20_000, buildAudienceTotals);
+}
+async function buildAudienceTotals() {
+  const [total, played, sessions, plays, todayCount] = await Promise.all([
     countVisitors(),
     countDocuments("visitors", "", { path: "played", value: { booleanValue: true } }),
     countDocuments("visitSessions"),
     countDocuments("activities", "", { path: "voided", value: { booleanValue: false } }),
+    countVisitors(`/visitDays/${new Date().toISOString().slice(0, 10)}`),
   ]);
-  return { total, played, sessions, plays };
+  return { total, played, sessions, plays, todayCount };
 }
 
 async function countVisitors(parent = "") {
@@ -238,14 +273,18 @@ async function countVisitors(parent = "") {
   return Number(data[0]?.result?.aggregateFields?.total?.integerValue ?? 0);
 }
 
-export async function visitorReport(day: string, pageToken = "") {
+export function visitorReport(day: string, pageToken = "", search = "", playedFilter = "") {
+  return firestoreTransport.memoize(JSON.stringify(["visitors", day, pageToken, search, playedFilter]), 15_000,
+    () => buildVisitorReport(day, pageToken, search, playedFilter));
+}
+async function buildVisitorReport(day: string, pageToken: string, search: string, playedFilter: string) {
   if (!validDay(day)) throw new Error("Choose a valid date.");
   const today = new Date().toISOString().slice(0, 10);
-  const params = new URLSearchParams({ pageSize: "25", orderBy: "firstSeen desc" });
-  if (pageToken) params.set("pageToken", pageToken);
   const [total, todayCount, dayCount, data, played, dayPlayed, sessions, daySessions, plays, dayPlayCount] = await Promise.all([
     countVisitors(), countVisitors(`/visitDays/${today}`), countVisitors(`/visitDays/${day}`),
-    firestore(`/visitDays/${day}/visitors?${params}`) as Promise<{ documents?: FireDocument[]; nextPageToken?: string }>,
+    filteredDocuments(`/visitDays/${day}/visitors`, "firstSeen desc", pageToken, d =>
+      includesSearch([d.name.split("/").at(-1)], search) &&
+      (!playedFilter || (d.fields.played?.booleanValue === true) === (playedFilter === "played")), Boolean(search || playedFilter)),
     countDocuments("visitors", "", { path: "played", value: { booleanValue: true } }),
     countDocuments("visitors", `/visitDays/${day}`, { path: "played", value: { booleanValue: true } }),
     countDocuments("visitSessions"),
@@ -253,8 +292,8 @@ export async function visitorReport(day: string, pageToken = "") {
     countDocuments("activities", "", { path: "voided", value: { booleanValue: false } }),
     countPlaysOnDay(day),
   ]);
-  return { total, todayCount, dayCount, played, dayPlayed, sessions, daySessions, plays, dayPlays: dayPlayCount, day, visitors: (data.documents ?? []).map((d) => ({
-    id: d.name.split("/").at(-1)!, firstSeen: d.fields.firstSeen?.timestampValue ?? "", day,
+  return { total, todayCount, dayCount, played, dayPlayed, sessions, daySessions, plays, dayPlays: dayPlayCount, day, visitors: data.rows.map((d) => ({
+    id: d.name.split("/").at(-1)!, firstSeen: d.fields.firstSeen?.timestampValue ?? "", day, played: d.fields.played?.booleanValue === true,
   })), nextPageToken: data.nextPageToken ?? "" };
 }
 
@@ -282,7 +321,10 @@ async function countPlaysOnDay(day: string) {
   }
 }
 
-export async function gameReport() {
+export function gameReport() {
+  return firestoreTransport.memoize("game-report", 30_000, buildGameReport);
+}
+async function buildGameReport() {
   const now = new Date();
   const days = reportDays(now);
   const count = await firestore(":runAggregationQuery", {
@@ -323,19 +365,23 @@ export async function gameReport() {
   }
   return summarizeGames(rows, now, allTime, partial);
 }
-export async function listPlayers(pageToken = "") {
-  const params = new URLSearchParams({ pageSize: "100", orderBy: "updatedAt desc" });
-  if (pageToken) params.set("pageToken", pageToken);
-  const data = await firestore(`/players?${params}`) as { documents?: FireDocument[]; nextPageToken?: string };
+export async function listPlayers(pageToken = "", search = "", country = "") {
+  const data = await filteredDocuments("/players", "updatedAt desc", pageToken, d =>
+    (!country || d.fields.country?.stringValue === country) &&
+    includesSearch([d.name.split("/").at(-1), d.fields.displayName?.stringValue, d.fields.denomName?.stringValue, d.fields.country?.stringValue], search), Boolean(search || country));
   return {
-    players: (data.documents ?? []).map((d) => ({
+    players: data.rows.map((d) => ({
       uid: d.name.split("/").at(-1)!, church: d.fields.denomName?.stringValue ?? "",
+      name: d.fields.displayName?.stringValue ?? "",
       country: d.fields.country?.stringValue ?? "", updatedAt: d.fields.updatedAt?.timestampValue ?? "",
     })),
-    nextPageToken: data.nextPageToken ?? "",
+    nextPageToken: data.nextPageToken,
   };
 }
-export async function livePlayers() {
+export function livePlayers() {
+  return firestoreTransport.memoize("live-players", 5_000, buildLivePlayers);
+}
+async function buildLivePlayers() {
   const queue = await firestore("/queue?pageSize=100&orderBy=heartbeat%20desc") as { documents?: FireDocument[] };
   const matches = await firestore("/matches?pageSize=20&orderBy=createdAt%20desc") as { documents?: FireDocument[] };
   const waiting = (queue.documents ?? []).filter((d) =>
@@ -394,8 +440,27 @@ export function isStandingKey(value: string): value is StandingKey {
   return standingKeys.includes(value as StandingKey);
 }
 
+// The table needs the complete selected board, while graphics only need the top entries.
+export function adminBoard(board: StandingKey, country = ""): Promise<BoardEntry[]> {
+  if (board !== "all") return graphicLeaderboard(board, country);
+  return firestoreTransport.memoize(JSON.stringify(["admin-board", country]), 30_000,
+    async () => (await adminLeaderboard(country)).entries);
+}
+
 // Load only the selected board for the publishing preview.
-export async function graphicLeaderboard(board: StandingKey, country = "") {
+export function graphicLeaderboard(board: StandingKey, country = "") {
+  return firestoreTransport.memoize(JSON.stringify(["graphic-board", board, country]), 30_000, () => buildGraphicLeaderboard(board, country));
+}
+async function buildGraphicLeaderboard(board: StandingKey, country: string) {
+  if (board === "all" && !country) {
+    const page = await firestore("/denominations?pageSize=10&orderBy=rankingPoints%20desc") as { documents?: FireDocument[] };
+    let previous = -1, rank = 0;
+    return (page.documents ?? []).map(doc => ({
+      key: doc.name.split("/").at(-1)!, name: doc.fields.name?.stringValue ?? doc.name.split("/").at(-1)!,
+      points: Number(doc.fields.rankingPoints?.integerValue ?? 0), rank: 0,
+    })).sort((a, b) => b.points - a.points || a.name.localeCompare(b.name) || a.key.localeCompare(b.key))
+      .map((entry, index) => { if (entry.points !== previous) rank = index + 1; previous = entry.points; return { ...entry, rank }; });
+  }
   if (board === "all") return (await adminLeaderboard(country)).entries;
   const field = board === "solo" || board === "battle" ? "mode" : "level";
   const scores = new Map<string, { name: string; points: number }>();
@@ -428,7 +493,10 @@ export async function graphicLeaderboard(board: StandingKey, country = "") {
     .map((entry, index) => { if (entry.points !== previous) rank = index + 1; previous = entry.points; return { ...entry, rank }; });
 }
 
-export async function adminStandings(country = ""): Promise<Standings> {
+export function adminStandings(country = ""): Promise<Standings> {
+  return firestoreTransport.memoize(JSON.stringify(["standings", country]), 30_000, () => buildAdminStandings(country));
+}
+async function buildAdminStandings(country: string): Promise<Standings> {
   const all = await adminLeaderboard(country);
   const maps = Object.fromEntries(standingKeys.slice(1).map(k => [k, new Map<string, { name: string; points: number }>()])) as Record<Exclude<StandingKey, "all">, Map<string, { name: string; points: number }>>;
   let token = "";
