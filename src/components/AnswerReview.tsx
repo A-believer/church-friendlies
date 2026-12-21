@@ -24,7 +24,7 @@ export default function AnswerReview({ results }: { results: AnswerResult[] }) {
                     </>
                   )}
                 </p>
-                <p className="text-xs text-slate-400">📖 {q.reference}</p>
+                <p className="text-xs text-slate-400"><a className="underline" href={`https://www.biblegateway.com/passage/?search=${encodeURIComponent(q.reference)}&version=NKJV`} target="_blank" rel="noreferrer">📖 {q.reference} · NKJV</a></p>
               </div>
               <span className="font-bold text-amber-600">+{r.points}</span>
             </div>

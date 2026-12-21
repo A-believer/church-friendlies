@@ -6,6 +6,7 @@ import {
   QUESTIONS_BY_ID,
   TIME_LIMIT,
   scoreAnswer,
+  LEVEL_INFO,
   shuffledOptions,
   type Question,
 } from "@/lib/questions";
@@ -59,7 +60,7 @@ export default function QuizRunner({ questionIds, seed, onAnswer, onFinish, topS
     (choice: string | null) => {
       if (revealed) return;
       const correct = choice === q.options[0];
-      const points = scoreAnswer(correct);
+      const points = scoreAnswer(correct, q.difficulty);
       const r: AnswerResult = { questionId: q.id, chosen: choice, correct, points };
       results.current = [...results.current, r];
       total.current += points;
@@ -70,6 +71,11 @@ export default function QuizRunner({ questionIds, seed, onAnswer, onFinish, topS
     },
     [revealed, q, index, onAnswer]
   );
+
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent("quiz-music", { detail: true }));
+    return () => { window.dispatchEvent(new CustomEvent("quiz-music", { detail: false })); };
+  }, []);
 
   // ticking clock
   useEffect(() => {
@@ -100,6 +106,7 @@ export default function QuizRunner({ questionIds, seed, onAnswer, onFinish, topS
     }, REVEAL_MS);
     return () => clearTimeout(t);
   }, [revealed, index, questionIds, onFinish]);
+
 
   const diff = DIFF_LABEL[q.difficulty];
   const timerColor = secondsLeft <= 5 ? "bg-rose-500" : secondsLeft <= 10 ? "bg-amber-400" : "bg-indigo-500";
@@ -134,7 +141,7 @@ export default function QuizRunner({ questionIds, seed, onAnswer, onFinish, topS
         animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}
         className="quiz-question rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
         <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${diff.cls}`}>
-          {diff.text}
+          {LEVEL_INFO[q.difficulty].name} · {LEVEL_INFO[q.difficulty].weight} pts
         </span>
         <h2 className="mt-3 text-xl font-bold leading-snug text-slate-800">{q.question}</h2>
       </motion.div>
@@ -170,10 +177,11 @@ export default function QuizRunner({ questionIds, seed, onAnswer, onFinish, topS
         {revealed && (
           <p className="animate-fade-in font-medium text-slate-600">
             {chosen === null ? "⏰ Time up! " : chosen === q.options[0] ? "🎉 Correct! " : "Not quite. "}
-            <span className="text-slate-400">📖 {q.reference}</span>
+            <a className="text-indigo-600 underline" href={`https://www.biblegateway.com/passage/?search=${encodeURIComponent(q.reference)}&version=NKJV`} target="_blank" rel="noreferrer">📖 {q.reference} · NKJV</a>
           </p>
         )}
       </div>
     </div>
   );
 }
+

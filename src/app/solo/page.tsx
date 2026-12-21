@@ -6,15 +6,20 @@ import QuizRunner, { type AnswerResult } from "@/components/QuizRunner";
 import { SaveStatus } from "@/components/AnswerReview";
 import ResultExtras from "@/components/ResultExtras";
 import TopBar from "@/components/TopBar";
-import { pickQuestionIds, QUESTIONS_PER_GAME } from "@/lib/questions";
+import { pickQuestionIds, QUESTIONS_PER_GAME, type Difficulty } from "@/lib/questions";
 import { useProfile } from "@/lib/profile";
 import { recordGame } from "@/lib/leaderboard";
 import { firebaseConfigured } from "@/lib/firebase";
+
+import { LevelPicker, LevelFeedback, readProgress, saveLevelResult } from "@/components/LevelExperience";
 
 type Phase = "intro" | "countdown" | "playing" | "done";
 
 export default function SoloPage() {
   const { profile, loaded } = useProfile();
+  const [level, setLevel] = useState<Difficulty>("easy");
+  const [roundLevel, setRoundLevel] = useState<Difficulty>("easy");
+  const [progress, setProgress] = useState(readProgress);
   const [phase, setPhase] = useState<Phase>("intro");
   const [ids, setIds] = useState<string[]>([]);
   const [seed, setSeed] = useState("");
@@ -25,7 +30,8 @@ export default function SoloPage() {
   const [save, setSave] = useState<"idle" | "saving" | "saved" | "error" | "offline">("idle");
 
   const start = () => {
-    setIds(pickQuestionIds());
+    setRoundLevel(level);
+    setIds(pickQuestionIds(level));
     setSeed(String(Math.random()));
     setResults([]);
     setScore(0);
@@ -46,6 +52,7 @@ export default function SoloPage() {
 
   const finish = useCallback(
     async (r: AnswerResult[], total: number) => {
+      setProgress(saveLevelResult(level, r.filter(x => x.correct).length));
       setResults(r);
       setScore(total);
       setPhase("done");
@@ -53,14 +60,14 @@ export default function SoloPage() {
       if (!firebaseConfigured) return setSave("offline");
       setSave("saving");
       try {
-        setRank(await recordGame(profile, total, false, "solo"));
+        setRank(await recordGame(profile, total, false, "solo", level));
         setSave("saved");
       } catch (e) {
         console.error(e);
         setSave("error");
       }
     },
-    [profile]
+    [profile, level]
   );
 
   if (!loaded) return null;
@@ -102,6 +109,7 @@ export default function SoloPage() {
           <p className="mt-1 font-bold">{correct}/{QUESTIONS_PER_GAME} correct</p>
           <p className="mt-2 text-sm text-indigo-100">{msg}</p>
         </div>
+        <LevelFeedback level={roundLevel} correct={correct} progress={progress} onChoose={d => { setLevel(d); setPhase("intro"); }} />
         <SaveStatus state={save} rank={rank} church={profile.denomName} />
         <div className="grid gap-3">
           <button onClick={start} className="h-12 rounded-2xl bg-amber-400 font-extrabold text-indigo-950 active:scale-[0.98]">
@@ -124,9 +132,10 @@ export default function SoloPage() {
           <p className="mt-2 text-slate-500">
             {QUESTIONS_PER_GAME} Bible questions
             <br />
-            7–10 seconds per question. Every correct answer earns 1 point.
+            15–8 seconds per question. Earn 1–5 points per correct answer.
           </p>
         </div>
+        <LevelPicker value={level} onChange={setLevel} />
         <button
           onClick={start}
           className="h-14 w-full rounded-2xl bg-indigo-600 text-lg font-extrabold text-white shadow-md shadow-indigo-200 active:scale-[0.98]"

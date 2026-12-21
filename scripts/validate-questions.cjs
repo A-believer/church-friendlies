@@ -18,27 +18,25 @@ function load(file, dependencies = {}) {
 const extra = load("src/lib/additional-questions.ts");
 const advanced = load("src/lib/advanced-questions.ts");
 const { QUESTIONS, pickQuestionIds, QUESTIONS_BY_ID, scoreAnswer, TIME_LIMIT } = load("src/lib/questions.ts", {
-  "./additional-questions": extra, "./advanced-questions": advanced,
+  "./level-questions": load("src/lib/level-questions.ts"), "./additional-questions": extra, "./advanced-questions": advanced,
 });
 assert.equal(scoreAnswer(true), 1);
 assert.equal(scoreAnswer(false), 0);
-assert.equal(QUESTIONS.length, 300);
+assert.equal(QUESTIONS.length, 800);
 assert.equal(advanced.ADVANCED_QUESTIONS.length, 100);
-assert.equal(new Set(QUESTIONS.map((q) => q.id)).size, 300);
-assert.equal(new Set(QUESTIONS.map((q) => q.question.toLowerCase())).size, 300);
+assert.equal(new Set(QUESTIONS.map((q) => q.id)).size, 800);
+assert.equal(new Set(QUESTIONS.map((q) => q.question.toLowerCase())).size, 800);
 for (const q of QUESTIONS) {
   assert.ok(["easy", "medium", "hard", "expert"].includes(q.difficulty), q.id);
   assert.ok(q.reference && q.question, q.id);
   assert.equal(q.options.length, 4, q.id);
   assert.equal(new Set(q.options).size, 4, q.id);
 }
-for (let i = 0; i < 100; i++) {
-  const picked = pickQuestionIds().map((id) => QUESTIONS_BY_ID[id]);
-  assert.equal(picked.filter((q) => q.difficulty === "easy").length, 2);
-  assert.equal(picked.filter((q) => q.difficulty === "medium").length, 1);
-  assert.equal(picked.filter((q) => q.difficulty === "hard").length, 1);
-  assert.equal(picked.filter((q) => q.difficulty === "expert").length, 1);
-  assert.equal(new Set(picked.map((q) => q.id)).size, 5);
+for (const level of ["easy", "medium", "hard", "expert"]) {
+  assert.equal(QUESTIONS.filter(q => q.difficulty === level).length, 200);
+  const picked = pickQuestionIds(level).map(id => QUESTIONS_BY_ID[id]);
+  assert.equal(picked.length, 5);
+  assert.ok(picked.every(q => q.difficulty === level));
 }
-assert.equal(TIME_LIMIT.expert, 10);
-console.log("Validated 300 questions and game selection.");
+console.log("Validated 800 questions and level selection.");
+

@@ -32,16 +32,13 @@ export function ensureSignedIn(): Promise<User> {
   const { auth } = getFirebase();
   authPromise = new Promise<User>((resolve, reject) => {
     const unsub = onAuthStateChanged(auth, (user) => {
-      if (user) {
-        unsub();
-        resolve(user);
-      }
-    });
-    signInAnonymously(auth).catch((e) => {
       unsub();
-      authPromise = null;
-      reject(e);
-    });
+      if (user) resolve(user);
+      else signInAnonymously(auth).then(result => resolve(result.user)).catch(e => {
+        authPromise = null;
+        reject(e);
+      });
+    }, e => { authPromise = null; reject(e); });
   });
   return authPromise;
 }

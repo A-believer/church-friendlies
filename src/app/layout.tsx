@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Nunito } from "next/font/google";
 import Preferences from "@/components/Preferences";
+import ProgressSync from "@/components/ProgressSync";
+import MusicPlayer from "@/components/MusicPlayer";
 import VisitTracker from "@/components/VisitTracker";
 import Link from "next/link";
 import "./globals.css";
@@ -40,11 +42,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full font-sans">
         <VisitTracker />
+        <ProgressSync />
         <main className="mx-auto flex min-h-dvh w-full max-w-4xl flex-col px-4 pb-8 pt-4 md:px-8 md:pt-8">
           {children}
           <footer className="mt-6 flex items-end justify-between">
             <Link href="/privacy" className="text-sm font-semibold text-slate-500">Privacy</Link>
-            <Preferences />
+            <div className="flex items-end gap-3"><MusicPlayer /><Preferences /></div>
           </footer>
         </main>
       </body>

@@ -7,6 +7,16 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    match /playerProgress/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['levels', 'updatedAt'])
+        && request.resource.data.levels is map
+        && request.resource.data.levels.keys().hasOnly(['easy', 'medium', 'hard', 'expert'])
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
     match /players/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow create, update: if signedIn() && request.auth.uid == uid
@@ -29,6 +39,9 @@ service cloud.firestore {
     }
     function denomPath(id) {
       return /databases/$(database)/documents/denominations/$(id);
+    }
+    function weightedPoints(a) {
+      return a.points * (a.get('scoringVersion', 2) == 4 ? 1 : a.get('level', 'easy') == 'expert' ? 4 : a.get('level', 'easy') == 'hard' ? 3 : a.get('level', 'easy') == 'medium' ? 2 : 1);
     }
     function denomFieldsOk() {
       let d = request.resource.data;
@@ -53,7 +66,7 @@ service cloud.firestore {
       allow create: if signedIn() && denomFieldsOk()
         && key.matches('^[a-zA-Z0-9_-]{1,60}$') && newActivityMatches(key)
         && request.resource.data.totalPoints == getAfter(activityPath(request.resource.data.lastActivityId)).data.points
-        && request.resource.data.rankingPoints == request.resource.data.totalPoints
+        && request.resource.data.rankingPoints == weightedPoints(getAfter(activityPath(request.resource.data.lastActivityId)).data)
         && request.resource.data.gamesPlayed == 1
         && request.resource.data.wins == (getAfter(activityPath(request.resource.data.lastActivityId)).data.won ? 1 : 0);
 
@@ -61,7 +74,7 @@ service cloud.firestore {
         && request.resource.data.name == resource.data.name && request.resource.data.abbr == resource.data.abbr
         && newActivityMatches(key)
         && request.resource.data.totalPoints - resource.data.totalPoints == getAfter(activityPath(request.resource.data.lastActivityId)).data.points
-        && request.resource.data.rankingPoints == resource.data.get('rankingPoints', 0) + getAfter(activityPath(request.resource.data.lastActivityId)).data.points
+        && request.resource.data.rankingPoints == resource.data.get('rankingPoints', 0) + weightedPoints(getAfter(activityPath(request.resource.data.lastActivityId)).data)
         && request.resource.data.gamesPlayed == resource.data.gamesPlayed + 1
         && request.resource.data.wins - resource.data.wins == (getAfter(activityPath(request.resource.data.lastActivityId)).data.won ? 1 : 0);
 
@@ -71,14 +84,14 @@ service cloud.firestore {
     match /activities/{id} {
       allow read: if signedIn() && resource.data.uid == request.auth.uid;
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['uid', 'denomKey', 'denomName', 'denomAbbr', 'country', 'mode', 'points', 'scoringVersion', 'won', 'voided', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['uid', 'denomKey', 'denomName', 'denomAbbr', 'country', 'mode', 'points', 'scoringVersion', 'level', 'won', 'voided', 'createdAt'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.denomKey is string
         && request.resource.data.denomKey.matches('^[a-zA-Z0-9_-]{1,60}$')
         && request.resource.data.country is string && request.resource.data.country.size() > 0 && request.resource.data.country.size() <= 80
         && request.resource.data.mode in ['solo', 'battle']
         && request.resource.data.points is int && request.resource.data.points >= 0
-        && request.resource.data.scoringVersion == 2 && request.resource.data.points <= 5
+        && ((request.resource.data.scoringVersion == 2 && !request.resource.data.keys().hasAny(['level'])) || (request.resource.data.scoringVersion in [3, 4] && request.resource.data.level in ['easy', 'medium', 'hard', 'expert'])) && request.resource.data.points <= (request.resource.data.scoringVersion == 4 ? (request.resource.data.level == 'expert' ? 25 : request.resource.data.level == 'hard' ? 15 : request.resource.data.level == 'medium' ? 10 : 5) : 5)
         && request.resource.data.won is bool && (request.resource.data.mode != 'solo' || !request.resource.data.won)
         && request.resource.data.voided == false && request.resource.data.createdAt == request.time
         && getAfter(denomPath(request.resource.data.denomKey)).data.lastActivityId == id;
@@ -132,7 +145,7 @@ service cloud.firestore {
           && request.auth.uid in get(matchPath(matchId)).data.players
           && request.resource.data.score is int
           && request.resource.data.score >= 0
-          && request.resource.data.score <= 5;
+          && request.resource.data.score <= 25;
       }
     }
   }

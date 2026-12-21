@@ -1,4 +1,5 @@
 import { EXTRA_QUESTIONS } from "./additional-questions";
+import { LEVEL_QUESTIONS } from "./level-questions";
 import { ADVANCED_QUESTIONS } from "./advanced-questions";
 
 export type Difficulty = "easy" | "medium" | "hard" | "expert";
@@ -96,7 +97,7 @@ const BASE_QUESTIONS: Question[] = [
   { id: "h25", difficulty: "hard", question: "Who was the mother of the prophet Samuel?", options: ["Hannah", "Peninnah", "Elizabeth", "Rachel"], reference: "1 Samuel 1:20" },
 ];
 
-export const QUESTIONS: Question[] = [...BASE_QUESTIONS, ...EXTRA_QUESTIONS, ...ADVANCED_QUESTIONS];
+export const QUESTIONS: Question[] = [...BASE_QUESTIONS, ...EXTRA_QUESTIONS, ...ADVANCED_QUESTIONS, ...LEVEL_QUESTIONS];
 
 export const QUESTIONS_BY_ID: Record<string, Question> = Object.fromEntries(
   QUESTIONS.map((q) => [q.id, q])
@@ -104,10 +105,10 @@ export const QUESTIONS_BY_ID: Record<string, Question> = Object.fromEntries(
 
 /** Seconds allowed per question. */
 export const TIME_LIMIT: Record<Difficulty, number> = {
-  easy: 7,
-  medium: 7,
-  hard: 7,
-  expert: 10,
+  easy: 15,
+  medium: 12,
+  hard: 10,
+  expert: 8,
 };
 
 export const QUESTIONS_PER_GAME = 5;
@@ -121,15 +122,16 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
-/** Picks 5 questions, including one from the advanced pool. */
-export function pickQuestionIds(): string[] {
-  const byDiff = (d: Difficulty) => shuffle(QUESTIONS.filter((q) => q.difficulty === d));
-  return [
-    ...byDiff("easy").slice(0, 2),
-    ...byDiff("medium").slice(0, 1),
-    ...byDiff("hard").slice(0, 1),
-    ...byDiff("expert").slice(0, 1),
-  ].map((q) => q.id);
+export const LEVELS: Difficulty[] = ["easy", "medium", "hard", "expert"];
+export const LEVEL_INFO: Record<Difficulty, { name: string; description: string; weight: number }> = {
+  easy: { name: "Beginner", description: "Familiar Bible stories and foundations", weight: 1 },
+  medium: { name: "Enthusiast", description: "Recall stories, people and places", weight: 2 },
+  hard: { name: "Theologian", description: "Detailed passages and connections", weight: 3 },
+  expert: { name: "Elder", description: "Close reading of rarely noticed details", weight: 5 },
+};
+
+export function pickQuestionIds(level: Difficulty = "medium"): string[] {
+  return shuffle(QUESTIONS.filter(q => q.difficulty === level)).slice(0, QUESTIONS_PER_GAME).map(q => q.id);
 }
 
 /** Returns shuffled options for display. Uses a seed so both battle players see the same order. */
@@ -148,6 +150,6 @@ export function shuffledOptions(q: Question, seed: string): string[] {
   return a;
 }
 
-export function scoreAnswer(correct: boolean): number {
-  return correct ? 1 : 0;
+export function scoreAnswer(correct: boolean, level: Difficulty = "easy"): number {
+  return correct ? LEVEL_INFO[level].weight : 0;
 }

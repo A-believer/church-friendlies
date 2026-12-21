@@ -17,7 +17,7 @@ import {
 import { getFirebase, ensureSignedIn } from "./firebase";
 import type { Profile } from "./profile";
 import { profileLocation } from "./profile";
-import { pickQuestionIds } from "./questions";
+import { pickQuestionIds, type Difficulty } from "./questions";
 
 export interface PlayerInfo {
   denomKey: string;
@@ -31,6 +31,7 @@ export interface MatchDoc {
   info: Record<string, PlayerInfo>;
   questionIds: string[];
   seed: string;
+  level?: Difficulty;
 }
 
 export interface PlayerProgress {
@@ -51,7 +52,8 @@ const RETRY_MS = 2_500;
 export async function joinQueue(
   profile: Profile,
   onMatched: (matchId: string, uid: string) => void,
-  onError: (e: Error) => void
+  onError: (e: Error) => void,
+  level: Difficulty = "medium"
 ): Promise<() => void> {
   const user = await ensureSignedIn();
   const uid = user.uid;
@@ -75,6 +77,7 @@ export async function joinQueue(
   await setDoc(myRef, {
     uid,
     ...info,
+    level,
     sameDenomOnly: false,
     status: "waiting",
     matchId: null,
@@ -115,6 +118,7 @@ export async function joinQueue(
         .map((d) => d.data())
         .filter((d) => d.uid !== uid)
         .filter((d) => d.heartbeat instanceof Timestamp && now - d.heartbeat.toMillis() < STALE_MS)
+        .filter((d) => (d.level ?? "medium") === level)
         .filter((d) => d.denomKey !== profile.denomKey && !d.sameDenomOnly)
         .sort((a, b) => a.heartbeat.toMillis() - b.heartbeat.toMillis());
 
@@ -126,7 +130,7 @@ export async function joinQueue(
           const [mine, theirs] = await Promise.all([tx.get(myRef), tx.get(theirRef)]);
           if (mine.data()?.status !== "waiting" || theirs.data()?.status !== "waiting") return false;
           const t = theirs.data()!;
-          if (t.denomKey === profile.denomKey || t.sameDenomOnly) return false;
+          if ((t.level ?? "medium") !== level || t.denomKey === profile.denomKey || t.sameDenomOnly) return false;
           const match: MatchDoc & { createdAt: unknown; expireAt: Timestamp } = {
             players: [uid, t.uid],
             info: {
@@ -138,7 +142,8 @@ export async function joinQueue(
                 location: t.location,
               },
             },
-            questionIds: pickQuestionIds(),
+            questionIds: pickQuestionIds(level),
+            level,
             seed: matchRef.id,
             createdAt: serverTimestamp(),
             expireAt: Timestamp.fromMillis(Date.now() + 86_400_000),

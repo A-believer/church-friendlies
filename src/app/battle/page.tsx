@@ -17,14 +17,18 @@ import {
   type PlayerProgress,
 } from "@/lib/matchmaking";
 import { recordGame } from "@/lib/leaderboard";
-import { QUESTIONS_PER_GAME } from "@/lib/questions";
+import { QUESTIONS_PER_GAME, type Difficulty } from "@/lib/questions";
+
+import { LevelPicker, LevelFeedback, readProgress, saveLevelResult } from "@/components/LevelExperience";
 
 type Phase = "setup" | "searching" | "vs" | "playing" | "waiting" | "done";
 
-const PER_QUESTION_MAX_MS = 10_000;
+const PER_QUESTION_MAX_MS = 17_200;
 
 export default function BattlePage() {
   const { profile, loaded } = useProfile();
+  const [level, setLevel] = useState<Difficulty>("easy");
+  const [progress, setProgress] = useState(readProgress);
   const [phase, setPhase] = useState<Phase>("setup");
   const [error, setError] = useState<string | null>(null);
   const [searchSecs, setSearchSecs] = useState(0);
@@ -61,7 +65,8 @@ export default function BattlePage() {
           console.error(e);
           setError("Connection problem. Please try again.");
           setPhase("setup");
-        }
+        },
+        level
       );
     } catch (e) {
       console.error(e);
@@ -147,10 +152,10 @@ export default function BattlePage() {
     const won = outcome === "win";
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSave("saving");
-    recordGame(profile, myScore, won, "battle")
+    recordGame(profile, myScore, won, "battle", match?.level ?? level)
       .then((position) => { setRank(position); setSave("saved"); })
       .catch(() => setSave("error"));
-  }, [phase, profile, outcome, myScore]);
+  }, [phase, profile, outcome, myScore, match, level]);
 
   const onAnswer = useCallback(
     (i: number, _r: AnswerResult, total: number, all: AnswerResult[]) => {
@@ -166,6 +171,7 @@ export default function BattlePage() {
 
   const onFinish = useCallback(
     (results: AnswerResult[], total: number) => {
+      setProgress(saveLevelResult(match?.level ?? level, results.filter(r => r.correct).length));
       setMyResults(results);
       setMyScore(total);
       setPhase("waiting");
@@ -176,7 +182,7 @@ export default function BattlePage() {
         done: true,
       }).catch(() => {});
     },
-    [matchId, uid]
+    [matchId, uid, match, level]
   );
 
   const resetAll = () => {
@@ -272,6 +278,7 @@ export default function BattlePage() {
           </div>
           {oppGone && !opp?.done && <p className="mt-3 text-xs text-indigo-100">Opponent left the battle.</p>}
         </div>
+        <LevelFeedback level={match?.level ?? level} correct={myResults.filter(r => r.correct).length} progress={progress} onChoose={d => { resetAll(); setLevel(d); }} />
         <SaveStatus state={save} rank={rank} church={profile.denomName} />
         <div className="grid grid-cols-2 gap-3">
           <button onClick={resetAll} className="h-12 rounded-2xl bg-amber-400 font-extrabold text-indigo-950 active:scale-[0.98]">
@@ -290,6 +297,7 @@ export default function BattlePage() {
   return (
     <div className="flex flex-1 flex-col">
       <TopBar title="Church Friendlies Battle" />
+      {phase === "setup" && <LevelPicker value={level} onChange={setLevel} />}
       {phase === "searching" ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
           <div className="search-arena w-full max-w-xl rounded-3xl px-5 py-10">

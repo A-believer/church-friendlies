@@ -10,13 +10,14 @@ import {
   where,
 } from "firebase/firestore";
 import { getFirebase, ensureSignedIn } from "./firebase";
+import { LEVEL_INFO, type Difficulty } from "./questions";
 import type { Profile } from "./profile";
 
 /** Adds a finished game's points to the player's denomination on the leaderboard. */
-export async function recordGame(profile: Profile, points: number, won: boolean, mode: "solo" | "battle") {
+export async function recordGame(profile: Profile, points: number, won: boolean, mode: "solo" | "battle", level: Difficulty = "medium") {
   const user = await ensureSignedIn();
   const { db } = getFirebase();
-  const score = Math.max(0, Math.min(5, Math.round(points)));
+  const score = Math.max(0, Math.min(5 * LEVEL_INFO[level].weight, Math.round(points)));
   const activityRef = doc(collection(db, "activities"));
   const denomRef = doc(db, "denominations", profile.denomKey);
   const rankingPoints = await runTransaction(db, async (tx) => {
@@ -42,7 +43,8 @@ export async function recordGame(profile: Profile, points: number, won: boolean,
       country: profile.country,
       mode,
       points: score,
-      scoringVersion: 2,
+      scoringVersion: 4,
+      level,
       won,
       voided: false,
       createdAt: serverTimestamp(),
