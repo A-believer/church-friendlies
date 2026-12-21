@@ -30,6 +30,7 @@ const players = activities.map((a, i) => ({ name: `players/u${i}`, fields: {
 global.fetch = async input => {
   const url = new URL(input);
   if (url.hostname === "oauth2.googleapis.com") return { ok: true, json: async () => ({ access_token: "test", expires_in: 3600 }) };
+  if (url.pathname.includes("/playerXp/")) return { ok: false, status: 404, json: async () => ({}) };
   const docs = url.pathname.endsWith("/activities") ? activities : players;
   const start = Number(url.searchParams.get("pageToken") || 0);
   const end = start + Number(url.searchParams.get("pageSize"));
@@ -38,6 +39,7 @@ global.fetch = async input => {
 const admin = load("src/lib/admin-firestore.ts", {
   "./game-stats": {}, "./admin-pagination": load("src/lib/admin-pagination.ts"),
   "./firestore-transport": load("src/lib/firestore-transport.ts"),
+  "./player-xp": load("src/lib/player-xp.ts"),
 });
 async function collect(fetchPage, field) {
   const rows = [];

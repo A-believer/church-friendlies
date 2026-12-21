@@ -13,7 +13,7 @@ import type { Activity, ActivitySort, BoardEntry, Standings, StandingKey } from 
 
 type Visitor = { id: string; firstSeen: string; day: string; played: boolean };
 type Report = { total: number; todayCount: number; dayCount: number; played: number; dayPlayed: number; sessions: number; daySessions: number; plays: number; dayPlays: number; day: string; visitors: Visitor[]; nextPageToken: string };
-type Player = { uid: string; name: string; church: string; country: string; updatedAt: string };
+type Player = { uid: string; name: string; church: string; country: string; updatedAt: string; xp: number; level: number; referrals: number };
 type Live = { waiting: string[]; battles: { uid: string; points: number; done: boolean }[][] };
 const today = () => new Date().toISOString().slice(0, 10);
 const columns: { key: ActivitySort; label: string }[] = [
@@ -566,17 +566,17 @@ function PlayerTable({ refresh }: { refresh: number }) {
   }, [token, refresh, query, country, requestKey]);
   function reset() { setTokens([""]); setPage(0); }
   return <section className="admin-panel grid gap-3"><h3 className="text-xl font-black">Player profiles</h3>
-    <p className="admin-note">Recently updated profiles. Select a church to view the player ID.</p>
+      <p className="admin-note">Recently updated profiles. Select a church to view player details.</p>
     <div className="admin-table-filters">
       <TableSearch value={search} placeholder="Name, church, country or ID" onChange={v => { setSearch(v); reset(); }} />
       <CountryFilter value={country} onChange={v => { setCountry(v); reset(); }} />
     </div>
     {error && <p role="alert" className="admin-error">{error}</p>}
-    <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Player</th><th>Church</th><th>Country</th><th>Updated</th></tr></thead>
+      <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Player</th><th>Church</th><th>Country</th><th>Level</th><th>XP</th><th>Referrals</th></tr></thead>
       <tbody>{loadedKey === requestKey && rows.map((p) => <tr key={p.uid} onClick={() => setSelected(p)}>
         <td>{p.name || "Anonymous"}</td>
         <td><button className="table-link" onClick={() => setSelected(p)}>{p.church}</button></td>
-        <td>{p.country}</td><td>{formatDate(p.updatedAt)}</td></tr>)}</tbody></table></div>
+          <td>{p.country}</td><td>{p.level}</td><td>{p.xp?.toLocaleString() ?? "—"}</td><td>{p.referrals ?? "—"}</td></tr>)}</tbody></table></div>
     {loadedKey !== requestKey && <p role="status">Loading profiles…</p>}
     {loadedKey === requestKey && !error && !rows.length && <p className="admin-note">No matching profiles loaded.</p>}
     {loadedKey === requestKey && next && rows.length < ADMIN_PAGE_SIZE && <p className="admin-note">More records may match on the next page.</p>}
@@ -584,7 +584,9 @@ function PlayerTable({ refresh }: { refresh: number }) {
       onNext={() => { setTokens((t) => [...t.slice(0, page + 1), next]); setPage((p) => p + 1); setRows([]); setNext(""); }} />
     {selected && <Modal title="Player profile" onClose={() => setSelected(null)}><dl className="admin-details">
       <dt>Player ID</dt><dd className="break-all">{selected.uid}</dd><dt>Name</dt><dd>{selected.name || "Anonymous"}</dd><dt>Church</dt><dd>{selected.church}</dd>
-      <dt>Country</dt><dd>{selected.country}</dd><dt>Updated</dt><dd>{formatDate(selected.updatedAt)}</dd>
+        <dt>Country</dt><dd>{selected.country}</dd><dt>Level</dt><dd>{selected.level}</dd>
+        <dt>XP</dt><dd>{selected.xp?.toLocaleString() ?? "—"}</dd><dt>Successful referrals</dt><dd>{selected.referrals ?? "—"}</dd>
+        <dt>Updated</dt><dd>{formatDate(selected.updatedAt)}</dd>
     </dl></Modal>}
   </section>;
 }

@@ -2,6 +2,7 @@ import { createHash, createSign } from "node:crypto";
 import { reportDays, summarizeGames, type GameStatRow } from "./game-stats";
 import { ADMIN_PAGE_SIZE } from "./admin-pagination";
 import { firestoreTransport } from "./firestore-transport";
+import { xpProgress } from "./player-xp";
 
 type Value = { stringValue?: string; integerValue?: string; booleanValue?: boolean; timestampValue?: string; arrayValue?: { values?: Value[] } };
 type FireDocument = { name: string; fields: Record<string, Value>; updateTime: string };
@@ -384,12 +385,18 @@ export async function listPlayers(pageToken = "", search = "", country = "") {
   const data = await filteredDocuments("/players", "updatedAt desc", pageToken, d =>
     (!country || d.fields.country?.stringValue === country) &&
     includesSearch([d.name.split("/").at(-1), d.fields.displayName?.stringValue, d.fields.denomName?.stringValue, d.fields.country?.stringValue], search), Boolean(search || country));
-  return {
-    players: data.rows.map((d) => ({
-      uid: d.name.split("/").at(-1)!, church: d.fields.denomName?.stringValue ?? "",
-      name: d.fields.displayName?.stringValue ?? "",
+  const players = await Promise.all(data.rows.map(async d => {
+    const uid = d.name.split("/").at(-1)!;
+    let progress: FireDocument | null = null;
+    try { progress = await firestore(`/playerXp/${uid}`) as FireDocument; }
+    catch (e) { if (!(e instanceof Error) || !e.message.includes("HTTP 404")) throw e; }
+    const xp = Number(progress?.fields.xp?.integerValue ?? 0);
+    return { uid, church: d.fields.denomName?.stringValue ?? "", name: d.fields.displayName?.stringValue ?? "",
       country: d.fields.country?.stringValue ?? "", updatedAt: d.fields.updatedAt?.timestampValue ?? "",
-    })),
+      xp, level: xpProgress(xp).level, referrals: Number(progress?.fields.referrals?.integerValue ?? 0) };
+  }));
+  return {
+    players,
     nextPageToken: data.nextPageToken,
   };
 }

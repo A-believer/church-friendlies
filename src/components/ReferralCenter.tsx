@@ -30,12 +30,11 @@ export default function ReferralCenter() {
     const url = new URL(window.location.href);
     const ref = url.searchParams.get("ref")?.toUpperCase();
     if (ref && /^[A-F0-9]{12}$/.test(ref)) {
-      setCode(ref);
       void referralRequest("claim", ref).then(() => {
         if (!active) return;
         setBanner("Referral linked. Finish a scored round to complete the invitation.");
         url.searchParams.delete("ref"); window.history.replaceState(null, "", url);
-      }).catch(e => { if (active) setBanner(e instanceof Error ? e.message : "Could not link referral."); });
+      }).catch(e => { if (active) { setCode(ref); setBanner(e instanceof Error ? e.message : "Could not link referral."); } });
     }
     return () => { active = false; window.removeEventListener("open-referrals", open); };
   }, []);
