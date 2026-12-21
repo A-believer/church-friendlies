@@ -1,12 +1,24 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { motion, MotionConfig } from "framer-motion";
+import { motion, MotionConfig, useAnimationControls } from "framer-motion";
+
+function PathObserver({ onPathChange }: { onPathChange: (path: string) => void }) {
+  const path = usePathname();
+  useEffect(() => { if (path) onPathChange(path); }, [path, onPathChange]);
+  return null;
+}
 
 export default function AppMotion({ children }: { children: React.ReactNode }) {
-  const path = usePathname();
+  const [path, setPath] = useState<string | null>(null);
+  const controls = useAnimationControls();
   const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!path) return;
+    controls.set({ opacity: 0.96, y: 3 });
+    void controls.start({ opacity: 1, y: 0, transition: { duration: 0.16 } });
+  }, [path, controls]);
   useEffect(() => {
     const element = root.current;
     if (!element || !("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -44,8 +56,8 @@ export default function AppMotion({ children }: { children: React.ReactNode }) {
     };
   }, [path]);
   return <MotionConfig reducedMotion="user">
-    <motion.div key={path} ref={root} initial={{ opacity: 0.96, y: 3 }} animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.16 }} className="flex flex-1 flex-col">
+    <Suspense fallback={null}><PathObserver onPathChange={setPath} /></Suspense>
+    <motion.div ref={root} initial={false} animate={controls} className="flex flex-1 flex-col">
       {children}
     </motion.div>
   </MotionConfig>;
