@@ -41,7 +41,7 @@ service cloud.firestore {
       return /databases/$(database)/documents/denominations/$(id);
     }
     function weightedPoints(a) {
-      return a.points * (a.get('scoringVersion', 2) == 4 ? 1 : a.get('level', 'easy') == 'expert' ? 4 : a.get('level', 'easy') == 'hard' ? 3 : a.get('level', 'easy') == 'medium' ? 2 : 1);
+      return a.points * (a.get('scoringVersion', 2) in [4, 5] ? 1 : a.get('level', 'easy') == 'expert' ? 4 : a.get('level', 'easy') == 'hard' ? 3 : a.get('level', 'easy') == 'medium' ? 2 : 1);
     }
     function denomFieldsOk() {
       let d = request.resource.data;
@@ -91,7 +91,7 @@ service cloud.firestore {
         && request.resource.data.country is string && request.resource.data.country.size() > 0 && request.resource.data.country.size() <= 80
         && request.resource.data.mode in ['solo', 'battle']
         && request.resource.data.points is int && request.resource.data.points >= 0
-        && ((request.resource.data.scoringVersion == 2 && !request.resource.data.keys().hasAny(['level'])) || (request.resource.data.scoringVersion in [3, 4] && request.resource.data.level in ['easy', 'medium', 'hard', 'expert'])) && request.resource.data.points <= (request.resource.data.scoringVersion == 4 ? (request.resource.data.level == 'expert' ? 25 : request.resource.data.level == 'hard' ? 15 : request.resource.data.level == 'medium' ? 10 : 5) : 5)
+        && ((request.resource.data.scoringVersion == 2 && !request.resource.data.keys().hasAny(['level'])) || (request.resource.data.scoringVersion in [3, 4, 5] && request.resource.data.level in ['easy', 'medium', 'hard', 'expert'])) && request.resource.data.points <= (request.resource.data.scoringVersion == 5 ? (request.resource.data.level == 'expert' ? 20 : request.resource.data.level == 'hard' ? 15 : request.resource.data.level == 'medium' ? 10 : 5) : request.resource.data.scoringVersion == 4 ? (request.resource.data.level == 'expert' ? 25 : request.resource.data.level == 'hard' ? 15 : request.resource.data.level == 'medium' ? 10 : 5) : 5)
         && request.resource.data.won is bool && (request.resource.data.mode != 'solo' || !request.resource.data.won)
         && request.resource.data.voided == false && request.resource.data.createdAt == request.time
         && getAfter(denomPath(request.resource.data.denomKey)).data.lastActivityId == id;

@@ -200,10 +200,10 @@ function ActivityTable({ refresh }: { refresh: number }) {
     <div className="admin-table-wrap"><table className="admin-table">
       <thead><tr>{columns.map((c) => <th key={c.key} aria-sort={sort === c.key ? direction === "asc" ? "ascending" : "descending" : "none"}>
         <button onClick={() => changeSort(c.key)}>{c.label} {sort === c.key ? direction === "asc" ? "↑" : "↓" : "↕"}</button>
-      </th>)}<th>Status</th></tr></thead>
+      </th>)}<th>Level</th><th>Status</th></tr></thead>
       <tbody>{!loading && rows.map((r) => <tr key={r.id} onClick={() => setSelected(r)}>
         <td><button className="table-link" onClick={() => setSelected(r)}>{formatDate(r.createdAt)}</button></td>
-        <td>{r.denomName}</td><td>{r.country}</td><td>{r.mode}</td><td>{r.points}</td><td>{r.voided ? "Voided" : "Active"}</td>
+        <td>{r.denomName}</td><td>{r.country}</td><td>{r.mode}</td><td>{r.points}</td><td>{r.level ?? "Legacy"}</td><td>{r.voided ? "Voided" : "Active"}</td>
       </tr>)}</tbody>
     </table></div>
     {!loading && !error && rows.length === 0 && <p className="admin-note">No matching activities on this page.</p>}
@@ -295,6 +295,7 @@ function ActivityModal({ row, onClose, onSave }: { row: Activity; onClose: () =>
       <dt>Church</dt><dd>{row.denomName}</dd>
       <dt>Game</dt><dd>{row.mode}</dd>
       <dt>Played</dt><dd>{formatDate(row.createdAt)}</dd>
+      <dt>Level</dt><dd>{row.level ?? "Legacy"}</dd>
       <dt>Score version</dt><dd>{row.scoringVersion}</dd>
     </dl>
     {!editing ? <button className="admin-primary" onClick={() => setEditing(true)}>Edit activity</button> :
@@ -309,7 +310,7 @@ function ActivityModal({ row, onClose, onSave }: { row: Activity; onClose: () =>
           </select>
         </label>
         <label className="admin-filter">Points
-          <input className="admin-input" type="number" required min={0} max={row.scoringVersion === 2 ? 5 : row.mode === "solo" ? 950 : 1050}
+          <input className="admin-input" type="number" required min={0} max={row.scoringVersion === 5 ? 5 * (({ easy: 1, medium: 2, hard: 3, expert: 4 } as Record<string, number>)[row.level ?? "easy"] ?? 1) : row.scoringVersion === 4 ? 25 : row.scoringVersion >= 2 ? 5 : row.mode === "solo" ? 950 : 1050}
             value={draft.points} onChange={(e) => setDraft({ ...draft, points: Number(e.target.value) })} />
         </label>
         {row.mode === "battle" && <label><input type="checkbox" checked={draft.won} onChange={(e) => setDraft({ ...draft, won: e.target.checked })} /> Battle win</label>}
@@ -378,3 +379,4 @@ function LivePanel({ refresh }: { refresh: number }) {
       </div>)}</>}
   </section>;
 }
+

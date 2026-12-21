@@ -5,7 +5,7 @@ type Value = { stringValue?: string; integerValue?: string; booleanValue?: boole
 type FireDocument = { name: string; fields: Record<string, Value>; updateTime: string };
 export type Activity = {
   id: string; uid: string; denomKey: string; denomName: string; denomAbbr: string;
-  country: string; mode: "solo" | "battle"; points: number; won: boolean; voided: boolean; createdAt: string; scoringVersion: number;
+  country: string; mode: "solo" | "battle"; points: number; won: boolean; voided: boolean; createdAt: string; scoringVersion: number; level?: string;
 };
 
 let cached: { token: string; expires: number } | undefined;
@@ -72,6 +72,7 @@ function decode(doc: FireDocument): Activity {
     id: doc.name.split("/").at(-1)!, uid: str("uid"), denomKey: str("denomKey"),
     denomName: str("denomName"), denomAbbr: str("denomAbbr"), country: str("country"),
     mode: str("mode") as Activity["mode"], points: Number(f.points?.integerValue ?? 0),
+    level: str("level") || undefined,
     scoringVersion: Number(f.scoringVersion?.integerValue ?? 1),
     won: f.won?.booleanValue ?? false, voided: f.voided?.booleanValue ?? false,
     createdAt: f.createdAt?.timestampValue ?? "",
@@ -140,11 +141,13 @@ export async function adminLeaderboard(country = "") {
       const docs = data.flatMap((item) => item.document ? [item.document] : []);
       for (const doc of docs) {
         const f = doc.fields;
-        if (f.voided?.booleanValue || f.scoringVersion?.integerValue !== "2") continue;
+        if (f.voided?.booleanValue || !["2", "3", "4", "5"].includes(f.scoringVersion?.integerValue ?? "")) continue;
         const key = f.denomKey?.stringValue;
         if (!key) continue;
         const entry = scores.get(key) ?? { name: f.denomName?.stringValue ?? key, points: 0 };
-        entry.points += Number(f.points?.integerValue ?? 0);
+        const version = Number(f.scoringVersion?.integerValue);
+        const weight = version === 3 ? (({ easy: 1, medium: 2, hard: 3, expert: 4 } as Record<string, number>)[f.level?.stringValue ?? "easy"] ?? 1) : 1;
+        entry.points += Number(f.points?.integerValue ?? 0) * weight;
         scores.set(key, entry);
       }
       last = docs.length === 300 ? docs[docs.length - 1].name : "";
@@ -282,12 +285,13 @@ export async function editActivity(id: string, changes: Pick<Activity, "country"
   if (!/^[a-zA-Z0-9]{20}$/.test(id)) throw new Error("Invalid activity ID.");
   const doc = await firestore(`/activities/${id}`) as FireDocument;
   const old = decode(doc);
-  if (changes.points > (old.scoringVersion === 2 ? 5 : old.mode === "solo" ? 950 : 1050) || (old.mode === "solo" && changes.won)) {
+  if (changes.points > (old.scoringVersion === 5 ? 5 * (({ easy: 1, medium: 2, hard: 3, expert: 4 } as Record<string, number>)[old.level ?? "easy"] ?? 1) : old.scoringVersion === 4 ? 25 : old.scoringVersion === 3 || old.scoringVersion === 2 ? 5 : old.mode === "solo" ? 950 : 1050) || (old.mode === "solo" && changes.won)) {
     throw new Error("Invalid score or win for this mode.");
   }
   if (!/^[a-zA-Z0-9_-]{1,60}$/.test(old.denomKey)) throw new Error("Invalid denomination.");
   const active = !changes.voided;
   const delta = (active ? changes.points : 0) - (!old.voided ? old.points : 0);
+  const rankingDelta = delta * (old.scoringVersion === 3 ? (({ easy: 1, medium: 2, hard: 3, expert: 4 } as Record<string, number>)[old.level ?? "easy"] ?? 1) : 1);
   const gamesDelta = Number(active) - Number(!old.voided);
   const winsDelta = Number(active && changes.won) - Number(!old.voided && old.won);
   const integer = (n: number) => ({ integerValue: String(n) });
@@ -299,7 +303,7 @@ export async function editActivity(id: string, changes: Pick<Activity, "country"
     { update: { name: doc.name, fields }, updateMask: { fieldPaths: Object.keys(fields) }, currentDocument: { updateTime: doc.updateTime } },
     { transform: { document: `${root()}/denominations/${old.denomKey}`, fieldTransforms: [
       { fieldPath: "totalPoints", increment: integer(delta) },
-      ...(old.scoringVersion === 2 ? [{ fieldPath: "rankingPoints", increment: integer(delta) }] : []),
+      ...(old.scoringVersion >= 2 ? [{ fieldPath: "rankingPoints", increment: integer(rankingDelta) }] : []),
       { fieldPath: "gamesPlayed", increment: integer(gamesDelta) },
       { fieldPath: "wins", increment: integer(winsDelta) },
       { fieldPath: "updatedAt", setToServerValue: "REQUEST_TIME" },
@@ -307,3 +311,4 @@ export async function editActivity(id: string, changes: Pick<Activity, "country"
   ] }) });
   return { ...old, ...changes };
 }
+

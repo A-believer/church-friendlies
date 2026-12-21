@@ -1,0 +1,36 @@
+"use client";
+import Link from "next/link";
+import { LevelPicker } from "./LevelExperience";
+import TopBar from "./TopBar";
+import { LEVEL_INFO, TIME_LIMIT, QUESTIONS_PER_GAME, type Difficulty } from "@/lib/questions";
+
+export default function GameSetup({ mode, level, onLevel, onStart, error }: {
+  mode: "solo" | "battle"; level: Difficulty; onLevel: (d: Difficulty) => void; onStart: () => void; error?: string | null;
+}) {
+  const battle = mode === "battle";
+  return <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
+    <TopBar title={battle ? "Church Battle" : "Solo Walk"} />
+    <section className="rounded-3xl bg-indigo-600 p-5 text-white shadow-sm">
+      <p className="text-xs font-bold uppercase tracking-widest text-indigo-200">{battle ? "Head to head" : "Individual practice"}</p>
+      <h2 className="mt-1 text-2xl font-black">{battle ? "Challenge another church" : "Test your Bible knowledge"}</h2>
+      <p className="mt-2 text-sm text-indigo-100">{battle
+        ? "Play the same questions as a player from a different denomination. The highest score wins."
+        : "Take a timed round at your own level and earn points for your church."}</p>
+      <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold">
+        <span className="rounded-full bg-white/20 px-3 py-1">{QUESTIONS_PER_GAME} questions</span>
+        <span className="rounded-full bg-white/20 px-3 py-1">{battle ? "Two players" : "Solo play"}</span>
+      </div>
+    </section>
+    <LevelPicker value={level} onChange={onLevel} />
+    <section className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+      <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Your round</p>
+      <p className="mt-1 font-black text-slate-800">{LEVEL_INFO[level].name} · {TIME_LIMIT[level]} seconds per question</p>
+      <p className="mt-1 text-sm text-slate-500">Up to {QUESTIONS_PER_GAME * LEVEL_INFO[level].weight} points for your church.</p>
+      {error && <p role="alert" className="mt-3 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
+      <button onClick={onStart} className="mt-4 min-h-12 w-full rounded-2xl bg-indigo-600 px-4 font-extrabold text-white hover:bg-indigo-700 active:scale-[0.98]">
+        {battle ? "Find opponent" : "Start solo round"}
+      </button>
+      <Link href="/" className="mt-3 block text-center text-sm font-semibold text-slate-500 underline">Back to home</Link>
+    </section>
+  </div>;
+}

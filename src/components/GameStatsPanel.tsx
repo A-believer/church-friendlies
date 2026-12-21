@@ -47,9 +47,20 @@ export default function GameStatsPanel({ refresh }: { refresh: number }) {
       <div className="admin-stats game-stat-cards">
         <div className="admin-stat"><p>Results today</p><strong>{((last?.solo ?? 0) + (last?.battle ?? 0)).toLocaleString()}</strong></div>
         <div className="admin-stat"><p>Active players · 7 days</p><strong>{report.activePlayers.toLocaleString()}</strong></div>
-        <div className="admin-stat"><p>Average score · 7 days</p><strong>{report.averageScore === null ? "—" : `${report.averageScore.toFixed(1)}/5`}</strong></div>
+        <div className="admin-stat"><p>Average correct · 7 days</p><strong>{report.averageScore === null ? "—" : `${report.averageScore.toFixed(1)}/5`}</strong></div>
         <div className="admin-stat"><p>Results all time</p><strong>{report.allTime.toLocaleString()}</strong></div>
       </div>
+      <section className="grid gap-2">
+        <h4 className="font-black">Difficulty breakdown · 7 days</h4>
+        <div className="grid grid-cols-2 gap-2">
+          {report.levels.map((l, i) => <div key={l.level} className="admin-stat">
+            <p>{["Beginner", "Enthusiast", "Theologian", "Elder"][i]} · {i + 1} pt</p>
+            <strong>{l.games.toLocaleString()} games</strong>
+            <p>{l.averagePoints === null ? "No scores" : `${l.averagePoints.toFixed(1)} avg points`}</p>
+          </div>)}
+        </div>
+        <p className="admin-note">Historical games retain their original points. Games without a level are excluded here.</p>
+      </section>
       <div>
         <div className="admin-heading"><h4 className="font-black">Daily results</h4>
           <div className="chart-legend"><span><i className="legend-solo" /> Solo</span><span><i className="legend-battle" /> Battle</span></div>
@@ -72,7 +83,7 @@ export default function GameStatsPanel({ refresh }: { refresh: number }) {
           <td>{d.averageScore === null ? "—" : d.averageScore.toFixed(1)}</td>
         </tr>)}</tbody>
       </table></div>
-      <p className="admin-note">Last 7 days · {solo.toLocaleString()} solo · {battle.toLocaleString()} battle. Averages use current-scoring games only. Players are unique anonymous player IDs.</p>
+      <p className="admin-note">Last 7 days · {solo.toLocaleString()} solo · {battle.toLocaleString()} battle. Averages show correct answers out of five, normalized for level points. Players are unique anonymous player IDs.</p>
       <p className="admin-note">Updated {new Date(report.updatedAt).toLocaleString()}. {auto ? "Refreshes every 60 seconds." : "Auto-refresh paused."}</p>
     </>}
   </section>;

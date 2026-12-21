@@ -127,7 +127,7 @@ export const LEVEL_INFO: Record<Difficulty, { name: string; description: string;
   easy: { name: "Beginner", description: "Familiar Bible stories and foundations", weight: 1 },
   medium: { name: "Enthusiast", description: "Recall stories, people and places", weight: 2 },
   hard: { name: "Theologian", description: "Detailed passages and connections", weight: 3 },
-  expert: { name: "Elder", description: "Close reading of rarely noticed details", weight: 5 },
+  expert: { name: "Elder", description: "Close reading of rarely noticed details", weight: 4 },
 };
 
 export function pickQuestionIds(level: Difficulty = "medium"): string[] {

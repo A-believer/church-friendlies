@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import QuizRunner, { type AnswerResult } from "@/components/QuizRunner";
 import { SaveStatus } from "@/components/AnswerReview";
 import ResultExtras from "@/components/ResultExtras";
+import GameSetup from "@/components/GameSetup";
 import TopBar from "@/components/TopBar";
 import { useProfile } from "@/lib/profile";
 import { firebaseConfigured } from "@/lib/firebase";
@@ -17,9 +18,9 @@ import {
   type PlayerProgress,
 } from "@/lib/matchmaking";
 import { recordGame } from "@/lib/leaderboard";
-import { QUESTIONS_PER_GAME, type Difficulty } from "@/lib/questions";
+import { QUESTIONS_PER_GAME, LEVEL_INFO, type Difficulty } from "@/lib/questions";
 
-import { LevelPicker, LevelFeedback, readProgress, saveLevelResult } from "@/components/LevelExperience";
+import { LevelFeedback, readProgress, saveLevelResult } from "@/components/LevelExperience";
 
 type Phase = "setup" | "searching" | "vs" | "playing" | "waiting" | "done";
 
@@ -293,64 +294,18 @@ export default function BattlePage() {
     );
   }
 
-  // ── setup / searching ──
-  return (
-    <div className="flex flex-1 flex-col">
-      <TopBar title="Church Friendlies Battle" />
-      {phase === "setup" && <LevelPicker value={level} onChange={setLevel} />}
-      {phase === "searching" ? (
-        <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
-          <div className="search-arena w-full max-w-xl rounded-3xl px-5 py-10">
-            <div className="search-orbit mx-auto" aria-hidden>
-              <span className="search-satellite satellite-one">✦</span>
-              <span className="search-satellite satellite-two">✧</span>
-              <span className="search-satellite satellite-three">✦</span>
-              <span className="search-globe">🌍</span>
-            </div>
-            <h2 className="mt-6 text-2xl font-black text-slate-800">Finding your challenger</h2>
-            <p className="mt-2 text-sm text-slate-600" role="status">Searching across churches<span className="search-dots">…</span></p>
-            <p className="mt-4 inline-block rounded-full bg-indigo-600 px-4 py-1 text-sm font-bold text-white">{searchSecs}s waiting</p>
-            <p className="mt-5 text-sm text-slate-600"> {[
-              "A fresh set of Bible questions awaits.",
-              "Your answers help your church climb.",
-              "A friendly challenge could be moments away.",
-            ][Math.floor(searchSecs / 8) % 3]}</p>
-          </div>
-          {searchSecs > 45 && (
-            <p className="rounded-2xl bg-amber-50 p-3 text-sm text-amber-800">
-              Few players online right now. Invite a friend to open Church Friendlies, or try{" "}
-              <Link href="/solo" className="font-bold underline">Solo Walk</Link>.
-            </p>
-          )}
-          <button onClick={cancelSearch} className="h-12 w-full rounded-2xl bg-slate-200 font-bold text-slate-700">
-            Cancel
-          </button>
-        </div>
-      ) : (
-        <div className="animate-fade-in flex flex-1 flex-col gap-5">
-          <div className="text-center">
-            <span className="text-6xl">⚔️</span>
-            <p className="mt-2 text-slate-500">
-              Get paired with another player. You both answer the same {QUESTIONS_PER_GAME} timed questions. Highest score wins!
-            </p>
-          </div>
-
-          <p className="rounded-2xl bg-white p-4 text-center text-sm font-semibold text-slate-600 ring-1 ring-slate-200">
-            You’ll be matched with a player from a different denomination.
-          </p>
-
-          {error && <p className="rounded-2xl bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
-
-          <button
-            onClick={startSearch}
-            className="mt-auto h-14 w-full rounded-2xl bg-indigo-600 text-lg font-extrabold text-white shadow-md shadow-indigo-200 active:scale-[0.98]"
-          >
-            Find opponent
-          </button>
-        </div>
-      )}
-    </div>
-  );
+  if (phase === "searching") return <div className="mx-auto flex w-full max-w-xl flex-col gap-4">
+    <TopBar title="Church Battle" />
+    <section className="rounded-3xl bg-white p-6 text-center shadow-sm ring-1 ring-slate-200">
+      <div className="search-orbit mx-auto" aria-hidden><span className="search-globe">🌍</span></div>
+      <h2 className="mt-4 text-2xl font-black text-slate-800">Finding your opponent</h2>
+      <p role="status" className="mt-2 text-sm text-slate-600">Looking for a {LEVEL_INFO[level].name} player from another denomination.</p>
+      <p className="mt-3 text-sm font-bold text-indigo-600">{searchSecs}s elapsed</p>
+      {searchSecs > 45 && <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">Matching can take longer when fewer players are online. You can cancel and try Solo Walk.</p>}
+    </section>
+    <button onClick={cancelSearch} className="min-h-12 rounded-2xl bg-slate-200 font-bold text-slate-700">Cancel search</button>
+  </div>;
+  return <GameSetup mode="battle" level={level} onLevel={setLevel} onStart={() => void startSearch()} error={error} />;
 }
 
 function PlayerBadge({ label, denom, loc, cls }: { label: string; denom: string; loc: string; cls: string }) {

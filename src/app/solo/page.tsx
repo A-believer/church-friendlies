@@ -5,13 +5,14 @@ import { useCallback, useState } from "react";
 import QuizRunner, { type AnswerResult } from "@/components/QuizRunner";
 import { SaveStatus } from "@/components/AnswerReview";
 import ResultExtras from "@/components/ResultExtras";
+import GameSetup from "@/components/GameSetup";
 import TopBar from "@/components/TopBar";
 import { pickQuestionIds, QUESTIONS_PER_GAME, type Difficulty } from "@/lib/questions";
 import { useProfile } from "@/lib/profile";
 import { recordGame } from "@/lib/leaderboard";
 import { firebaseConfigured } from "@/lib/firebase";
 
-import { LevelPicker, LevelFeedback, readProgress, saveLevelResult } from "@/components/LevelExperience";
+import { LevelFeedback, readProgress, saveLevelResult } from "@/components/LevelExperience";
 
 type Phase = "intro" | "countdown" | "playing" | "done";
 
@@ -122,27 +123,5 @@ export default function SoloPage() {
     );
   }
 
-  return (
-    <div className="flex flex-1 flex-col">
-      <TopBar title="Solo Walk" />
-      <div className="animate-fade-in flex flex-1 flex-col items-center justify-center gap-6 text-center">
-        <span className="text-7xl">🙏</span>
-        <div>
-          <h2 className="text-2xl font-black text-slate-800">Ready for a solo quiz?</h2>
-          <p className="mt-2 text-slate-500">
-            {QUESTIONS_PER_GAME} Bible questions
-            <br />
-            15–8 seconds per question. Earn 1–5 points per correct answer.
-          </p>
-        </div>
-        <LevelPicker value={level} onChange={setLevel} />
-        <button
-          onClick={start}
-          className="h-14 w-full rounded-2xl bg-indigo-600 text-lg font-extrabold text-white shadow-md shadow-indigo-200 active:scale-[0.98]"
-        >
-          Start
-        </button>
-      </div>
-    </div>
-  );
+  return <GameSetup mode="solo" level={level} onLevel={setLevel} onStart={start} />;
 }

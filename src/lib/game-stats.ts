@@ -3,6 +3,7 @@ export type GameStatRow = {
   mode: "solo" | "battle";
   points: number;
   scoringVersion: number;
+  level?: string;
   voided: boolean;
   createdAt: string;
 };
@@ -17,6 +18,7 @@ export type GameDay = {
 
 export type GameReport = {
   allTime: number;
+  levels: { level: string; games: number; averagePoints: number | null }[];
   days: GameDay[];
   activePlayers: number;
   averageScore: number | null;
@@ -33,18 +35,26 @@ export function summarizeGames(rows: GameStatRow[], now: Date, allTime: number, 
   const days = reportDays(now);
   const buckets = new Map(days.map((day) => [day, { solo: 0, battle: 0, players: new Set<string>(), sum: 0, scored: 0 }]));
   const players = new Set<string>();
+  const levels = ["easy", "medium", "hard", "expert"].map(level => ({ level, games: 0, points: 0 }));
   let sum = 0, scored = 0;
   for (const row of rows) {
     const bucket = buckets.get(row.createdAt.slice(0, 10));
     if (!bucket || row.voided || (row.mode !== "solo" && row.mode !== "battle")) continue;
     bucket[row.mode]++;
     if (row.uid) { bucket.players.add(row.uid); players.add(row.uid); }
-    // Older games used weighted scoring and are excluded from averages.
-    if (row.scoringVersion === 2 && Number.isFinite(row.points)) {
-      bucket.sum += row.points; bucket.scored++; sum += row.points; scored++;
+    const level = levels.find(l => l.level === row.level);
+    if (level && row.scoringVersion >= 3 && Number.isFinite(row.points)) {
+      level.games++; level.points += row.points;
+    }
+    if (row.scoringVersion >= 2 && Number.isFinite(row.points)) {
+      const weight = row.scoringVersion >= 4 && level
+        ? (({ easy: 1, medium: 2, hard: 3, expert: row.scoringVersion === 4 ? 5 : 4 } as Record<string, number>)[level.level] ?? 1) : 1;
+      const correct = row.points / weight;
+      bucket.sum += correct; bucket.scored++; sum += correct; scored++;
     }
   }
   return {
+    levels: levels.map(l => ({ level: l.level, games: l.games, averagePoints: l.games ? l.points / l.games : null })),
     allTime, activePlayers: players.size, averageScore: scored ? sum / scored : null, partial,
     updatedAt: now.toISOString(),
     days: days.map((day) => {
@@ -53,3 +63,4 @@ export function summarizeGames(rows: GameStatRow[], now: Date, allTime: number, 
     }),
   };
 }
+
