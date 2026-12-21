@@ -1,12 +1,26 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import AnswerReview from "./AnswerReview";
+import ShareInvite from "./ShareInvite";
 import type { AnswerResult } from "./QuizRunner";
 import type { Profile } from "@/lib/profile";
 
 export default function ResultExtras({ results, profile }: { results: AnswerResult[]; profile: Profile }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [showInvite, setShowInvite] = useState(false);
+  useEffect(() => {
+    try {
+      const key = "churchfriendlies.firstGameInviteShown";
+      if (localStorage.getItem(key)) return;
+      localStorage.setItem(key, "yes");
+      // Show the invitation once after a completed game on this browser.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setShowInvite(true);
+    } catch {
+      // The game remains usable if browser storage is unavailable.
+    }
+  }, []);
   useEffect(() => {
     if (profile.denomKey !== "unaffiliated" || localStorage.getItem("churchfriendlies.discoveryShown")) return;
     dialog.current?.showModal();
@@ -14,6 +28,18 @@ export default function ResultExtras({ results, profile }: { results: AnswerResu
   }, [profile.denomKey]);
   return (
     <>
+      {showInvite && <section className="share-panel" aria-label="Invite after your first game">
+        <div className="min-w-0 flex-1">
+          <h2 className="font-black">Invite your friends</h2>
+          <p className="text-sm text-slate-500">
+            {profile.denomKey === "unaffiliated"
+              ? "Share Church Friendlies so others can play Bible quizzes too."
+              : "Invite people from your church to play and help your church climb the leaderboard."}
+          </p>
+        </div>
+        <ShareInvite profile={profile} />
+        <button className="text-sm font-bold text-slate-500" onClick={() => setShowInvite(false)}>Dismiss</button>
+      </section>}
       <details className="rounded-2xl bg-white ring-1 ring-slate-200">
         <summary className="cursor-pointer px-4 py-3 font-bold text-slate-700">View answer details</summary>
         <div className="p-3"><AnswerReview results={results} /></div>

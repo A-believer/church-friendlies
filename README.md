@@ -62,7 +62,7 @@ Selecting a church or denomination triggers an optional browser location request
 
 Battles pair players from different denominations. Players without a church can choose No Church Affiliation and receive a Google Maps discovery invitation after their first completed game on that browser.
 
-The home screen includes a share button after a church is saved. Its link prefills the recipient’s church selection for review. Existing profiles remain unchanged until the recipient saves.
+The home screen includes a share button after a church is saved. The first completed game also prompts the player to invite church friends. The link prefills the recipient’s church selection for review. Existing profiles remain unchanged until the recipient saves.
 
 New completed games are stored in `activities` and update `denominations` in one transaction. Existing leaderboard totals are retained. Games played before activity logging was added cannot be individually edited here. Older matchmaking or leaderboard documents may still contain previously collected location information and require separate cleanup if desired.
 
@@ -76,5 +76,5 @@ The searchable directory prioritizes Nigerian churches and includes churches acr
 
 Every correct answer earns 1 point, with no speed or win bonus. Each game has five questions. Church rankings use points earned under this scoring system. Older weighted totals are retained for historical records and do not affect the new ranking. Tied churches share a position.
 
-The bank contains 200 questions with Scripture references. Run `npm run test:questions` to check IDs, options and game selection.
+The bank contains 300 questions with Scripture references, including 100 advanced questions. Each game draws two easy, one medium, one hard and one advanced question. Advanced questions emphasize linked details and receive 10 seconds each. Run `npm run test:questions` to check IDs, options and game selection.
 # church-friendlies

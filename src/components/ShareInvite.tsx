@@ -9,7 +9,7 @@ export default function ShareInvite({ profile }: { profile: Profile }) {
   const [status, setStatus] = useState("");
   const church = profile.denomKey === "unaffiliated" ? "" : profile.denomName;
   const message = church
-    ? `Join me on Church Friendlies! Play Bible quizzes for ${church}.`
+    ? `Join me on Church Friendlies! Play Bible quizzes for ${church} and help our church climb the leaderboard.`
     : "Join me on Church Friendlies for a friendly Bible quiz!";
 
   function openInvite() {

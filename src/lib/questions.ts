@@ -1,6 +1,7 @@
 import { EXTRA_QUESTIONS } from "./additional-questions";
+import { ADVANCED_QUESTIONS } from "./advanced-questions";
 
-export type Difficulty = "easy" | "medium" | "hard";
+export type Difficulty = "easy" | "medium" | "hard" | "expert";
 
 export interface Question {
   id: string;
@@ -95,7 +96,7 @@ const BASE_QUESTIONS: Question[] = [
   { id: "h25", difficulty: "hard", question: "Who was the mother of the prophet Samuel?", options: ["Hannah", "Peninnah", "Elizabeth", "Rachel"], reference: "1 Samuel 1:20" },
 ];
 
-export const QUESTIONS: Question[] = [...BASE_QUESTIONS, ...EXTRA_QUESTIONS];
+export const QUESTIONS: Question[] = [...BASE_QUESTIONS, ...EXTRA_QUESTIONS, ...ADVANCED_QUESTIONS];
 
 export const QUESTIONS_BY_ID: Record<string, Question> = Object.fromEntries(
   QUESTIONS.map((q) => [q.id, q])
@@ -106,6 +107,7 @@ export const TIME_LIMIT: Record<Difficulty, number> = {
   easy: 7,
   medium: 7,
   hard: 7,
+  expert: 10,
 };
 
 export const QUESTIONS_PER_GAME = 5;
@@ -119,13 +121,14 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
-/** Picks 5 questions: 2 easy, 2 medium, 1 hard – a mix for novice to expert. */
+/** Picks 5 questions, including one from the advanced pool. */
 export function pickQuestionIds(): string[] {
   const byDiff = (d: Difficulty) => shuffle(QUESTIONS.filter((q) => q.difficulty === d));
   return [
     ...byDiff("easy").slice(0, 2),
-    ...byDiff("medium").slice(0, 2),
+    ...byDiff("medium").slice(0, 1),
     ...byDiff("hard").slice(0, 1),
+    ...byDiff("expert").slice(0, 1),
   ].map((q) => q.id);
 }
 

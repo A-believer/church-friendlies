@@ -31,6 +31,7 @@ const DIFF_LABEL: Record<Question["difficulty"], { text: string; cls: string }> 
   easy: { text: "Novice", cls: "bg-emerald-100 text-emerald-700" },
   medium: { text: "Disciple", cls: "bg-sky-100 text-sky-700" },
   hard: { text: "Expert", cls: "bg-fuchsia-100 text-fuchsia-700" },
+  expert: { text: "Challenge", cls: "bg-amber-100 text-amber-700" },
 };
 
 export default function QuizRunner({ questionIds, seed, onAnswer, onFinish, topSlot }: Props) {
