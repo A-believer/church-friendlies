@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { BATTLE_REVEAL_MS } from "@/lib/battle-timing";
 import {
   QUESTIONS_BY_ID,
   TIME_LIMIT,
@@ -13,6 +14,7 @@ import {
 
 export interface AnswerResult {
   questionId: string;
+  question?: Question;
   chosen: string | null;
   correct: boolean;
   points: number;
@@ -20,10 +22,13 @@ export interface AnswerResult {
 
 interface Props {
   questionIds: string[];
+  questions?: Question[];
   seed: string;
   onAnswer?: (index: number, result: AnswerResult, totalScore: number, results: AnswerResult[]) => void;
   onFinish: (results: AnswerResult[], totalScore: number) => void;
   topSlot?: (score: number) => React.ReactNode;
+  /** Shared server timestamp for the first battle question. */
+  syncStart?: number;
 }
 
 const REVEAL_MS = 2200;
@@ -35,21 +40,25 @@ const DIFF_LABEL: Record<Question["difficulty"], { text: string; cls: string }> 
   expert: { text: "Challenge", cls: "bg-amber-100 text-amber-700" },
 };
 
-export default function QuizRunner({ questionIds, seed, onAnswer, onFinish, topSlot }: Props) {
+export default function QuizRunner({ questionIds, questions, seed, onAnswer, onFinish, topSlot, syncStart }: Props) {
+  const questionMap = useMemo(() => Object.fromEntries((questions ?? []).map(q => [q.id, q])), [questions]);
+  const getQuestion = useCallback((id: string) => questionMap[id] ?? QUESTIONS_BY_ID[id], [questionMap]);
   const reducedMotion = useReducedMotion();
   const [index, setIndex] = useState(0);
   const [chosen, setChosen] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+  const [revealUntil, setRevealUntil] = useState(0);
   const [deadline, setDeadline] = useState<number>(() => {
-    const q = QUESTIONS_BY_ID[questionIds[0]];
-    return Date.now() + TIME_LIMIT[q.difficulty] * 1000;
+    const q = getQuestion(questionIds[0]);
+    return (syncStart ?? Date.now()) + TIME_LIMIT[q.difficulty] * 1000;
   });
+  const submitted = useRef(false);
   const results = useRef<AnswerResult[]>([]);
   const total = useRef(0);
   const [score, setScore] = useState(0);
 
-  const q = QUESTIONS_BY_ID[questionIds[index]];
+  const q = getQuestion(questionIds[index]);
   const limitSec = TIME_LIMIT[q.difficulty];
   const options = useMemo(() => shuffledOptions(q, seed), [q, seed]);
   const msLeft = Math.max(0, deadline - now);
@@ -58,18 +67,21 @@ export default function QuizRunner({ questionIds, seed, onAnswer, onFinish, topS
 
   const submit = useCallback(
     (choice: string | null) => {
-      if (revealed) return;
+      if (submitted.current) return;
+      submitted.current = true;
+      if (Date.now() >= deadline) choice = null;
       const correct = choice === q.options[0];
       const points = scoreAnswer(correct, q.difficulty);
-      const r: AnswerResult = { questionId: q.id, chosen: choice, correct, points };
+      const r: AnswerResult = { questionId: q.id, question: q, chosen: choice, correct, points };
       results.current = [...results.current, r];
       total.current += points;
       setScore(total.current);
       setChosen(choice);
+      setRevealUntil(Date.now() + (syncStart === undefined ? REVEAL_MS : BATTLE_REVEAL_MS));
       setRevealed(true);
       onAnswer?.(index, r, total.current, results.current);
     },
-    [revealed, q, index, onAnswer]
+    [deadline, q, index, onAnswer, syncStart]
   );
 
   useEffect(() => {
@@ -79,10 +91,10 @@ export default function QuizRunner({ questionIds, seed, onAnswer, onFinish, topS
 
   // ticking clock
   useEffect(() => {
-    if (revealed) return;
+    if (revealed && syncStart === undefined) return;
     const t = setInterval(() => setNow(Date.now()), 100);
     return () => clearInterval(t);
-  }, [revealed]);
+  }, [revealed, syncStart]);
 
   // time up
   useEffect(() => {
@@ -97,56 +109,54 @@ export default function QuizRunner({ questionIds, seed, onAnswer, onFinish, topS
         onFinish(results.current, total.current);
         return;
       }
-      const next = QUESTIONS_BY_ID[questionIds[index + 1]];
+      const next = getQuestion(questionIds[index + 1]);
+      submitted.current = false;
       setIndex(index + 1);
       setChosen(null);
       setRevealed(false);
       setNow(Date.now());
       setDeadline(Date.now() + TIME_LIMIT[next.difficulty] * 1000);
-    }, REVEAL_MS);
+    }, Math.max(0, revealUntil - Date.now()));
     return () => clearTimeout(t);
-  }, [revealed, index, questionIds, onFinish]);
+  }, [revealed, index, questionIds, onFinish, revealUntil, getQuestion]);
 
 
   const diff = DIFF_LABEL[q.difficulty];
-  const timerColor = secondsLeft <= 5 ? "bg-rose-500" : secondsLeft <= 10 ? "bg-amber-400" : "bg-indigo-500";
+  const timerColor = secondsLeft <= 5 ? "#e34d67" : secondsLeft <= 10 ? "#e6a126" : "#7955d9";
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="quiz-runner flex flex-col gap-6">
       {topSlot?.(score)}
 
-      <div className="flex items-center justify-between text-sm font-semibold text-slate-500">
+      <div className="flex items-center justify-between gap-4 text-sm font-semibold text-slate-500">
         <span>
           Question {index + 1}/{questionIds.length}
         </span>
-        {!topSlot && <span className="rounded-full bg-amber-100 px-3 py-1 text-amber-700">⭐ {score} pts</span>}
-      </div>
-
-      {/* timer */}
-      <div className="flex items-center gap-3">
-        <div className="h-3 flex-1 overflow-hidden rounded-full bg-slate-200">
-          <div
-            className={`h-full rounded-full transition-[width] duration-100 ease-linear ${timerColor}`}
-            style={{ width: `${revealed ? 0 : pct}%` }}
-          />
+        <div className="flex items-center gap-4">
+          {!topSlot && <span className="rounded-full bg-amber-100 px-3 py-1 text-amber-700">⭐ {score} pts</span>}
+          <div className="quiz-clock" role="timer" aria-label={revealed ? "Question finished" : `${secondsLeft} seconds remaining`}
+            style={{ color: revealed ? "var(--muted)" : timerColor }}>
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <circle cx="32" cy="32" r="27" fill="none" stroke="var(--line)" strokeWidth="5" />
+              <circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round"
+                strokeDasharray={169.65} strokeDashoffset={169.65 * (1 - (revealed ? 0 : Math.min(100, pct) / 100))}
+                transform="rotate(-90 32 32)" />
+            </svg>
+            <span aria-hidden="true"><strong>{revealed ? "–" : secondsLeft}</strong><small>sec</small></span>
+          </div>
         </div>
-        <span
-          className={`w-10 text-right text-lg font-black tabular-nums ${secondsLeft <= 5 && !revealed ? "text-rose-600 animate-pulse" : "text-slate-700"}`}
-        >
-          {revealed ? "–" : `${secondsLeft}s`}
-        </span>
       </div>
 
       <motion.div key={q.id} initial={reducedMotion ? false : { opacity: 0, y: 9 }}
         animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}
-        className="quiz-question rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
+        className="quiz-question rounded-3xl p-6 shadow-sm md:p-8">
         <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${diff.cls}`}>
           {LEVEL_INFO[q.difficulty].name} · {LEVEL_INFO[q.difficulty].weight} pts
         </span>
-        <h2 className="mt-3 text-xl font-bold leading-snug text-slate-800">{q.question}</h2>
+        <h2 className="mt-5 text-xl font-extrabold leading-relaxed md:text-2xl">{q.question}</h2>
       </motion.div>
 
-      <div className="grid gap-3">
+      <div className="grid gap-4">
         {options.map((opt, i) => {
           const isCorrect = opt === q.options[0];
           const isChosen = opt === chosen;
@@ -178,6 +188,7 @@ export default function QuizRunner({ questionIds, seed, onAnswer, onFinish, topS
           <p className="animate-fade-in font-medium text-slate-600">
             {chosen === null ? "⏰ Time up! " : chosen === q.options[0] ? "🎉 Correct! " : "Not quite. "}
             <a className="text-indigo-600 underline" href={`https://www.biblegateway.com/passage/?search=${encodeURIComponent(q.reference)}&version=NKJV`} target="_blank" rel="noreferrer">📖 {q.reference} · NKJV</a>
+            {syncStart !== undefined && <span className="mt-1 block text-slate-500">{index + 1 === questionIds.length ? "Round ending" : "Next question"} in {Math.max(0, Math.ceil((revealUntil - now) / 1000))}s</span>}
           </p>
         )}
       </div>

@@ -9,7 +9,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid visit." }, { status: 400 });
   }
   try {
-    await recordVisit(body.browserId, new Date().toISOString().slice(0, 10));
+    await recordVisit(body.browserId, new Date().toISOString().slice(0, 10), typeof body.sessionId === "string" ? body.sessionId : undefined);
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "Visit could not be recorded." }, { status: 503 });

@@ -17,26 +17,34 @@ function load(file, dependencies = {}) {
 
 const extra = load("src/lib/additional-questions.ts");
 const advanced = load("src/lib/advanced-questions.ts");
+const stories = load("src/lib/story-questions.ts");
+const faith = load("src/lib/faith-questions.ts");
 const { QUESTIONS, pickQuestionIds, QUESTIONS_BY_ID, scoreAnswer, TIME_LIMIT } = load("src/lib/questions.ts", {
   "./level-questions": load("src/lib/level-questions.ts"), "./additional-questions": extra, "./advanced-questions": advanced,
+  "./story-questions": stories,
+  "./faith-questions": faith,
 });
 assert.equal(scoreAnswer(true), 1);
 assert.equal(scoreAnswer(false), 0);
-assert.equal(QUESTIONS.length, 800);
 assert.equal(advanced.ADVANCED_QUESTIONS.length, 100);
-assert.equal(new Set(QUESTIONS.map((q) => q.id)).size, 800);
-assert.equal(new Set(QUESTIONS.map((q) => q.question.toLowerCase())).size, 800);
+assert.equal(stories.STORY_QUESTIONS.length, 100);
+assert.equal(faith.FAITH_QUESTIONS.length, 26);
+assert.equal(QUESTIONS.length, 385);
+assert.equal(new Set(QUESTIONS.map((q) => q.id)).size, QUESTIONS.length);
+assert.equal(new Set(QUESTIONS.map((q) => q.question.toLowerCase())).size, QUESTIONS.length);
 for (const q of QUESTIONS) {
+  assert.ok(!q.id.startsWith("level-"), q.id);
+  assert.doesNotMatch(q.question, /which bible book contains chapter|complete .*(?:\d+:\d+|___)/i, q.id);
   assert.ok(["easy", "medium", "hard", "expert"].includes(q.difficulty), q.id);
   assert.ok(q.reference && q.question, q.id);
   assert.equal(q.options.length, 4, q.id);
   assert.equal(new Set(q.options).size, 4, q.id);
 }
 for (const level of ["easy", "medium", "hard", "expert"]) {
-  assert.equal(QUESTIONS.filter(q => q.difficulty === level).length, 200);
+  assert.ok(QUESTIONS.filter(q => q.difficulty === level).length >= 25);
   const picked = pickQuestionIds(level).map(id => QUESTIONS_BY_ID[id]);
   assert.equal(picked.length, 5);
   assert.ok(picked.every(q => q.difficulty === level));
 }
-console.log("Validated 800 questions and level selection.");
+console.log(`Validated ${QUESTIONS.length} playable questions and level selection.`);
 

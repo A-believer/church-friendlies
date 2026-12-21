@@ -33,13 +33,11 @@ export function LevelPicker({ value, onChange }: { value: Difficulty; onChange: 
   </fieldset>;
 }
 
-export function LevelFeedback({ level, correct, progress, onChoose }: {
-  level: Difficulty; correct: number; progress: RecordMap; onChoose: (d: Difficulty) => void;
+export function LevelFeedback({ level, correct, progress }: {
+  level: Difficulty; correct: number; progress: RecordMap;
 }) {
   const i = LEVELS.indexOf(level);
-  const next = LEVELS[Math.min(i + 1, 3)];
   const perfect = progress[level]?.perfect ?? 0;
-  const recommended = correct === 5 && perfect >= 3 ? next : correct <= 2 && i > 0 ? LEVELS[i - 1] : level;
   const messages = correct <= 2
     ? ["The Bereans searched the Scriptures daily. Your Bible might be asking for a reunion.", "Even the Bereans checked the text. Time for a little more chapter and verse."]
     : correct < 5 ? ["Good progress. A little more study could turn those misses into a clean sweep."]
@@ -53,6 +51,5 @@ export function LevelFeedback({ level, correct, progress, onChoose }: {
       : correct <= 2 && i > 0 ? "Try a lower level to build confidence."
       : i === 3 && perfect >= 3 ? "Elder rank earned. Keep defending your knowledge."
       : "Try this level again to build your record."}</p>
-    {recommended !== level && <button onClick={() => onChoose(recommended)} className="mt-3 rounded-xl bg-indigo-600 px-4 py-2 font-bold text-white">Choose {LEVEL_INFO[recommended].name}</button>}
   </section>;
 }

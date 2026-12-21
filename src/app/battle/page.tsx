@@ -1,14 +1,17 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import QuizRunner, { type AnswerResult } from "@/components/QuizRunner";
 import { SaveStatus } from "@/components/AnswerReview";
 import ResultExtras from "@/components/ResultExtras";
 import GameSetup from "@/components/GameSetup";
 import TopBar from "@/components/TopBar";
+import RoundActions from "@/components/RoundActions";
 import { useProfile } from "@/lib/profile";
-import { firebaseConfigured } from "@/lib/firebase";
+import { ensureSignedIn, firebaseConfigured } from "@/lib/firebase";
+import { validChallengeId } from "@/lib/challenges";
 import {
   joinQueue,
   subscribeMatch,
@@ -17,6 +20,7 @@ import {
   type MatchDoc,
   type PlayerProgress,
 } from "@/lib/matchmaking";
+import { BATTLE_START_DELAY_MS } from "@/lib/battle-timing";
 import { recordGame } from "@/lib/leaderboard";
 import { QUESTIONS_PER_GAME, LEVEL_INFO, type Difficulty } from "@/lib/questions";
 
@@ -27,8 +31,10 @@ type Phase = "setup" | "searching" | "vs" | "playing" | "waiting" | "done";
 const PER_QUESTION_MAX_MS = 17_200;
 
 export default function BattlePage() {
+  const router = useRouter();
   const { profile, loaded } = useProfile();
   const [level, setLevel] = useState<Difficulty>("easy");
+  const [nextLevel, setNextLevel] = useState<Difficulty | null>(null);
   const [progress, setProgress] = useState(readProgress);
   const [phase, setPhase] = useState<Phase>("setup");
   const [error, setError] = useState<string | null>(null);
@@ -38,38 +44,57 @@ export default function BattlePage() {
   const [match, setMatch] = useState<MatchDoc | null>(null);
   const [opp, setOpp] = useState<PlayerProgress | null>(null);
   const [oppGone, setOppGone] = useState(false);
-  const [vsCount, setVsCount] = useState(4);
+  const [vsCount, setVsCount] = useState(6);
   const [myResults, setMyResults] = useState<AnswerResult[]>([]);
   const [myScore, setMyScore] = useState(0);
   const [save, setSave] = useState<"idle" | "saving" | "saved" | "error" | "offline">("idle");
   const [rank, setRank] = useState<number | null>(null);
   const cancelRef = useRef<(() => void) | null>(null);
+  const searchGeneration = useRef(0);
   const recorded = useRef(false);
 
   const oppUid = match?.players.find((p) => p !== uid) ?? "";
   const oppInfo = match && oppUid ? match.info[oppUid] : null;
+  const startsAt = match?.createdAt ? match.createdAt.toMillis() + BATTLE_START_DELAY_MS : undefined;
+
+  useEffect(() => {
+    if (!loaded || !profile || !firebaseConfigured) return;
+    const id = new URLSearchParams(window.location.search).get("match");
+    if (!id || !validChallengeId(id)) return;
+    let active = true;
+    ensureSignedIn().then(user => {
+      if (active) { setUid(user.uid); setMatchId(id); setPhase("searching"); }
+    }).catch(() => { if (active) setError("Could not open the challenge."); });
+    return () => { active = false; };
+  }, [loaded, profile]);
 
   // ── matchmaking ──
   const startSearch = async () => {
     if (!profile) return;
+    const generation = ++searchGeneration.current;
     setError(null);
     setSearchSecs(0);
     setPhase("searching");
     try {
-      cancelRef.current = await joinQueue(
+      const cancel = await joinQueue(
         profile,
         (id, myUid) => {
+          if (generation !== searchGeneration.current) return;
           setUid(myUid);
           setMatchId(id);
         },
         (e) => {
+          if (generation !== searchGeneration.current) return;
           console.error(e);
           setError("Connection problem. Please try again.");
           setPhase("setup");
         },
         level
       );
+      if (generation !== searchGeneration.current) cancel();
+      else cancelRef.current = cancel;
     } catch (e) {
+      if (generation !== searchGeneration.current) return;
       console.error(e);
       setError("Couldn’t join matchmaking. Check your connection and Firebase setup.");
       setPhase("setup");
@@ -77,12 +102,15 @@ export default function BattlePage() {
   };
 
   const cancelSearch = () => {
+    searchGeneration.current++;
     cancelRef.current?.();
     cancelRef.current = null;
+    setMatchId(""); setMatch(null);
+    if (new URLSearchParams(window.location.search).has("match")) router.replace("/battle");
     setPhase("setup");
   };
 
-  useEffect(() => () => cancelRef.current?.(), []);
+  useEffect(() => () => { searchGeneration.current++; cancelRef.current?.(); }, []);
 
   useEffect(() => {
     if (phase !== "searching") return;
@@ -93,7 +121,10 @@ export default function BattlePage() {
   // ── match subscriptions ──
   useEffect(() => {
     if (!matchId) return;
-    return subscribeMatch(matchId, setMatch, (e) => setError(e.message));
+    return subscribeMatch(matchId, setMatch, () => {
+      setError("This match could not be opened. Check the invite or your connection.");
+      setMatchId(""); setPhase("setup");
+    });
   }, [matchId]);
 
   useEffect(() => {
@@ -103,27 +134,25 @@ export default function BattlePage() {
 
   // once match doc loads: show VS screen, announce presence, countdown
   useEffect(() => {
-    if (!match || !uid || phase !== "searching") return;
+    if (!match || !uid || !startsAt || phase !== "searching") return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setVsCount(4);
+    setVsCount(Math.max(0, Math.ceil((startsAt - Date.now()) / 1000)));
     setPhase("vs");
     writeProgress(matchId, uid, { index: 0, score: 0, correct: 0, done: false }).catch(() => {});
-  }, [match, uid, phase, matchId]);
+  }, [match, uid, phase, matchId, startsAt]);
 
   useEffect(() => {
     if (phase !== "vs") return;
-    const t = setInterval(() => {
-      setVsCount((c) => {
-        if (c <= 1) {
-          clearInterval(t);
-          setPhase("playing");
-          return 0;
-        }
-        return c - 1;
-      });
-    }, 1000);
+    if (startsAt === undefined) return;
+    const tick = () => {
+      const remaining = Math.max(0, Math.ceil((startsAt - Date.now()) / 1000));
+      setVsCount(remaining);
+      if (remaining === 0) setPhase("playing");
+    };
+    tick();
+    const t = setInterval(tick, 200);
     return () => clearInterval(t);
-  }, [phase]);
+  }, [phase, startsAt]);
 
   // opponent inactivity timeout (only while we wait for them)
   useEffect(() => {
@@ -187,6 +216,9 @@ export default function BattlePage() {
   );
 
   const resetAll = () => {
+    setLevel(nextLevel ?? match?.level ?? level);
+    setNextLevel(null);
+    if (new URLSearchParams(window.location.search).has("match")) router.replace("/battle");
     recorded.current = false;
     setMatchId("");
     setMatch(null);
@@ -224,9 +256,9 @@ export default function BattlePage() {
   if (phase === "vs" && oppInfo) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-6 text-center">
-        <PlayerBadge label="You" denom={profile.denomAbbr} loc={match!.info[uid].location} cls="bg-indigo-600 text-white" />
+        <PlayerBadge label={profile.displayName ? `You · ${profile.displayName}` : "You"} denom={profile.denomAbbr} loc={match!.info[uid].location} cls="bg-indigo-600 text-white" />
         <span className="animate-pop text-5xl font-black text-amber-500">VS</span>
-        <PlayerBadge label="Opponent" denom={oppInfo.denomAbbr} loc={oppInfo.location} cls="bg-amber-400 text-indigo-950" />
+        <PlayerBadge label={oppInfo.displayName ?? "Opponent"} denom={oppInfo.denomAbbr} loc={oppInfo.location} cls="bg-amber-400 text-indigo-950" />
         <p className="text-slate-500">
           Starting in <b key={vsCount} className="animate-pop inline-block text-2xl text-indigo-600">{vsCount}</b>
         </p>
@@ -239,7 +271,9 @@ export default function BattlePage() {
     return (
       <QuizRunner
         questionIds={match.questionIds}
+        questions={match.questionSnapshots}
         seed={match.seed}
+        syncStart={startsAt}
         onAnswer={onAnswer}
         onFinish={onFinish}
         topSlot={(score) => <BattleScoreboard yourScore={score} opponent={oppInfo?.denomAbbr ?? "Opponent"} progress={opp} />}
@@ -279,16 +313,9 @@ export default function BattlePage() {
           </div>
           {oppGone && !opp?.done && <p className="mt-3 text-xs text-indigo-100">Opponent left the battle.</p>}
         </div>
-        <LevelFeedback level={match?.level ?? level} correct={myResults.filter(r => r.correct).length} progress={progress} onChoose={d => { resetAll(); setLevel(d); }} />
+        <RoundActions level={nextLevel ?? match?.level ?? level} onLevel={setNextLevel} onReplay={resetAll} busy={save === "saving"} battle />
+        <LevelFeedback level={match?.level ?? level} correct={myResults.filter(r => r.correct).length} progress={progress} />
         <SaveStatus state={save} rank={rank} church={profile.denomName} />
-        <div className="grid grid-cols-2 gap-3">
-          <button onClick={resetAll} className="h-12 rounded-2xl bg-amber-400 font-extrabold text-indigo-950 active:scale-[0.98]">
-            Battle again
-          </button>
-          <Link href="/" className="flex h-12 items-center justify-center rounded-2xl bg-white font-extrabold text-slate-700 ring-1 ring-slate-200">
-            Home
-          </Link>
-        </div>
         <ResultExtras results={myResults} profile={profile} />
       </div>
     );

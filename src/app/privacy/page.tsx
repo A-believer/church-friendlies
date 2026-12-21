@@ -15,6 +15,7 @@ export default function PrivacyPage() {
     if (value) {
       localStorage.removeItem("churchfriendlies.visitor");
       localStorage.removeItem("churchfriendlies.visitDay");
+      sessionStorage.removeItem("churchfriendlies.visitSession");
     }
     setDisabled(value);
   }
@@ -22,7 +23,7 @@ export default function PrivacyPage() {
     <TopBar title="Privacy" />
     <section className="admin-panel grid gap-3">
       <h2 className="text-xl font-black">Visitor statistics</h2>
-      <p>We use a random browser ID to count visits. The server stores a hash of that ID and the visit date. We do not store IP addresses in the visitor records.</p>
+      <p>We use a random browser ID to count visitors and sessions. When a tracked browser completes a game, we mark its visitor record as having played. The server stores a hash of the browser ID, visit dates and the played flag. We do not store IP addresses in the visitor records.</p>
       <label className="flex items-center gap-2 font-bold">
         <input type="checkbox" checked={disabled} onChange={(e) => change(e.target.checked)} />
         Stop counting visits from this browser
@@ -31,7 +32,8 @@ export default function PrivacyPage() {
     </section>
     <section className="admin-panel grid gap-2">
       <h2 className="text-xl font-black">Church and location</h2>
-      <p>Your selected church and country are saved for games. If you allow location access, a location service receives your coordinates to find your country. You can decline and still play.</p>
+      <p>Your selected church, country and optional player name are saved for games. If you allow location access, a location service receives your coordinates to find your country. You can decline and still play.</p>
+      <p>Private challenges show your player name and church to anyone with the link. The first eligible player to accept joins the match. Anonymous sign-in remembers this browser’s player ID.</p>
     </section>
   </div>;
 }

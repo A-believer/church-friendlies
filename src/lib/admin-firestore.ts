@@ -52,7 +52,7 @@ async function accessToken() {
 function root() {
   return `projects/${config().project_id}/databases/(default)/documents`;
 }
-async function firestore(path: string, init: RequestInit = {}) {
+export async function firestore(path: string, init: RequestInit = {}) {
   const token = await accessToken();
   const res = await fetch(`https://firestore.googleapis.com/v1/${root()}${path}`, {
     ...init, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, cache: "no-store",
@@ -169,7 +169,7 @@ export function validDay(day: string) {
 }
 
 // One random browser ID per visitor, with a separate record per UTC day.
-export async function recordVisit(browserId: string, day: string) {
+export async function recordVisit(browserId: string, day: string, sessionId?: string) {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(browserId) || !validDay(day)) {
     throw new Error("Invalid visit.");
   }
@@ -183,6 +183,50 @@ export async function recordVisit(browserId: string, day: string) {
     });
     if (!res.ok && res.status !== 409 && res.status !== 412) throw new Error(`Visit recording failed (HTTP ${res.status}).`);
   }
+  if (sessionId) {
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(sessionId)) throw new Error("Invalid session.");
+    const session = createHash("sha256").update(`${id}:${sessionId}`).digest("hex");
+    const res = await fetch(`https://firestore.googleapis.com/v1/${root()}/visitSessions/${session}?currentDocument.exists=false`, {
+      method: "PATCH", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ fields }), cache: "no-store",
+    });
+    if (!res.ok && res.status !== 409 && res.status !== 412) throw new Error("Session recording failed.");
+  }
+}
+
+// Associate a tracked browser with a verified completed activity. No UID is stored in visitor records.
+export async function markVisitorPlayed(browserId: string, activityId: string, uid: string, day: string) {
+  if (!/^[a-zA-Z0-9]{20}$/.test(activityId)) throw new Error("Invalid activity.");
+  const activity = await firestore(`/activities/${activityId}`) as FireDocument;
+  if (activity.fields.uid?.stringValue !== uid || activity.fields.voided?.booleanValue) throw new Error("Invalid activity.");
+  await recordVisit(browserId, day);
+  const id = createHash("sha256").update(browserId).digest("hex");
+  for (const path of [`visitors/${id}`, `visitDays/${day}/visitors/${id}`]) {
+    await firestore(`/${path}?updateMask.fieldPaths=played&currentDocument.exists=true`, {
+      method: "PATCH", body: JSON.stringify({ fields: { played: { booleanValue: true } } }),
+    });
+  }
+}
+
+async function countDocuments(collectionId: string, parent = "", field?: { path: string; value: Value }) {
+  const query = {
+    from: [{ collectionId }],
+    ...(field ? { where: { fieldFilter: { field: { fieldPath: field.path }, op: "EQUAL", value: field.value } } } : {}),
+  };
+  const data = await firestore(`${parent}:runAggregationQuery`, {
+    method: "POST", body: JSON.stringify({ structuredAggregationQuery: { structuredQuery: query, aggregations: [{ alias: "total", count: {} }] } }),
+  }) as { result?: { aggregateFields?: { total?: { integerValue?: string } } } }[];
+  return Number(data[0]?.result?.aggregateFields?.total?.integerValue ?? 0);
+}
+
+export async function audienceTotals() {
+  const [total, played, sessions, plays] = await Promise.all([
+    countVisitors(),
+    countDocuments("visitors", "", { path: "played", value: { booleanValue: true } }),
+    countDocuments("visitSessions"),
+    countDocuments("activities", "", { path: "voided", value: { booleanValue: false } }),
+  ]);
+  return { total, played, sessions, plays };
 }
 
 async function countVisitors(parent = "") {
@@ -199,13 +243,43 @@ export async function visitorReport(day: string, pageToken = "") {
   const today = new Date().toISOString().slice(0, 10);
   const params = new URLSearchParams({ pageSize: "25", orderBy: "firstSeen desc" });
   if (pageToken) params.set("pageToken", pageToken);
-  const [total, todayCount, dayCount, data] = await Promise.all([
+  const [total, todayCount, dayCount, data, played, dayPlayed, sessions, daySessions, plays, dayPlayCount] = await Promise.all([
     countVisitors(), countVisitors(`/visitDays/${today}`), countVisitors(`/visitDays/${day}`),
     firestore(`/visitDays/${day}/visitors?${params}`) as Promise<{ documents?: FireDocument[]; nextPageToken?: string }>,
+    countDocuments("visitors", "", { path: "played", value: { booleanValue: true } }),
+    countDocuments("visitors", `/visitDays/${day}`, { path: "played", value: { booleanValue: true } }),
+    countDocuments("visitSessions"),
+    countDocuments("visitSessions", "", { path: "day", value: { stringValue: day } }),
+    countDocuments("activities", "", { path: "voided", value: { booleanValue: false } }),
+    countPlaysOnDay(day),
   ]);
-  return { total, todayCount, dayCount, day, visitors: (data.documents ?? []).map((d) => ({
+  return { total, todayCount, dayCount, played, dayPlayed, sessions, daySessions, plays, dayPlays: dayPlayCount, day, visitors: (data.documents ?? []).map((d) => ({
     id: d.name.split("/").at(-1)!, firstSeen: d.fields.firstSeen?.timestampValue ?? "", day,
   })), nextPageToken: data.nextPageToken ?? "" };
+}
+
+async function countPlaysOnDay(day: string) {
+  const end = new Date(Date.parse(day) + 86_400_000).toISOString();
+  let count = 0;
+  let cursor: { time: string; name: string } | undefined;
+  for (;;) {
+    const query = {
+      from: [{ collectionId: "activities" }], select: { fields: [{ fieldPath: "createdAt" }, { fieldPath: "voided" }] },
+      where: { compositeFilter: { op: "AND", filters: [
+        { fieldFilter: { field: { fieldPath: "createdAt" }, op: "GREATER_THAN_OR_EQUAL", value: { timestampValue: `${day}T00:00:00Z` } } },
+        { fieldFilter: { field: { fieldPath: "createdAt" }, op: "LESS_THAN", value: { timestampValue: end } } },
+      ] } },
+      orderBy: [{ field: { fieldPath: "createdAt" }, direction: "ASCENDING" }, { field: { fieldPath: "__name__" }, direction: "ASCENDING" }],
+      limit: 300,
+      ...(cursor ? { startAt: { values: [{ timestampValue: cursor.time }, { referenceValue: cursor.name }], before: false } } : {}),
+    };
+    const data = await firestore(":runQuery", { method: "POST", body: JSON.stringify({ structuredQuery: query }) }) as { document?: FireDocument }[];
+    const docs = data.flatMap(item => item.document ? [item.document] : []);
+    count += docs.filter(doc => doc.fields.voided?.booleanValue === false).length;
+    if (docs.length < 300) return count;
+    const last = docs[docs.length - 1];
+    cursor = { time: last.fields.createdAt.timestampValue!, name: last.name };
+  }
 }
 
 export async function gameReport() {
@@ -315,6 +389,44 @@ export async function editActivity(id: string, changes: Pick<Activity, "country"
 export type StandingKey = "all" | "solo" | "battle" | "easy" | "medium" | "hard" | "expert";
 export type Standings = Record<StandingKey, BoardEntry[]>;
 const standingKeys: StandingKey[] = ["all", "solo", "battle", "easy", "medium", "hard", "expert"];
+
+export function isStandingKey(value: string): value is StandingKey {
+  return standingKeys.includes(value as StandingKey);
+}
+
+// Load only the selected board for the publishing preview.
+export async function graphicLeaderboard(board: StandingKey, country = "") {
+  if (board === "all") return (await adminLeaderboard(country)).entries;
+  const field = board === "solo" || board === "battle" ? "mode" : "level";
+  const scores = new Map<string, { name: string; points: number }>();
+  let cursor = "";
+  do {
+    const query = {
+      from: [{ collectionId: "activities" }],
+      where: { fieldFilter: { field: { fieldPath: field }, op: "EQUAL", value: { stringValue: board } } },
+      orderBy: [{ field: { fieldPath: "__name__" }, direction: "ASCENDING" }], limit: 300,
+      ...(cursor ? { startAt: { values: [{ referenceValue: cursor }], before: false } } : {}),
+    };
+    const data = await firestore(":runQuery", { method: "POST", body: JSON.stringify({ structuredQuery: query }) }) as { document?: FireDocument }[];
+    const docs = data.flatMap(item => item.document ? [item.document] : []);
+    for (const doc of docs) {
+      const f = doc.fields;
+      const version = Number(f.scoringVersion?.integerValue ?? 1);
+      if (f.voided?.booleanValue || ![2, 3, 4, 5].includes(version) || (country && f.country?.stringValue !== country)) continue;
+      const key = f.denomKey?.stringValue;
+      if (!key) continue;
+      const weight = version === 3 ? (({ easy: 1, medium: 2, hard: 3, expert: 4 } as Record<string, number>)[f.level?.stringValue ?? "easy"] ?? 1) : 1;
+      const entry = scores.get(key) ?? { name: f.denomName?.stringValue ?? key, points: 0 };
+      entry.points += Number(f.points?.integerValue ?? 0) * weight;
+      scores.set(key, entry);
+    }
+    cursor = docs.length === 300 ? docs[docs.length - 1].name : "";
+  } while (cursor);
+  let previous = -1, rank = 0;
+  return [...scores].map(([key, value]) => ({ key, ...value, rank: 0 }))
+    .sort((a, b) => b.points - a.points || a.name.localeCompare(b.name))
+    .map((entry, index) => { if (entry.points !== previous) rank = index + 1; previous = entry.points; return { ...entry, rank }; });
+}
 
 export async function adminStandings(country = ""): Promise<Standings> {
   const all = await adminLeaderboard(country);

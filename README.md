@@ -26,6 +26,10 @@ Open http://localhost:3000. To test a battle, use separate browser profiles or a
 
 ## Admin dashboard
 
+The Question bank tab lets administrators search and filter the active bank, create and edit questions, and delete or restore them. Changes are stored in Firestore's `questionOverrides` collection using the existing service account. New games load the current bank. New battles keep question snapshots so later edits do not change a round in progress. Each difficulty must retain at least five active questions.
+
+Run `npm run test:question-bank` to validate the question manager and its storage logic with a simulated Firestore store. Without a service account, local play uses the built-in bank and admin editing is unavailable.
+
 Type `/admin` into the address bar. The app has no admin navigation link. Set these server-only environment variables in `.env.local` and in your deployment environment.
 
 - `ADMIN_PASSWORD` must be at least 12 characters. Use a unique password.
@@ -52,6 +56,10 @@ The Game stats tab shows daily solo and battle results for the last seven UTC da
 
 Visitor statistics start when the tracking feature is deployed. Each browser stores a random ID locally. The server stores its hash once per browser and once per UTC day in `visitors` and `visitDays/{day}/visitors`. The dashboard counts unique browsers, so clearing storage or using another browser can count again. These are not authenticated user counts. The app does not store IP addresses in these records. Configure retention and hosting-level rate limiting for your deployment.
 
+The Visitors tab also shows tracked browsers that completed a game, visit sessions, and completed player results. Sessions are tracked per tab, ending after 30 minutes of inactivity or at UTC midnight. Session counts and visitor-to-play links begin with this update and cannot be reconstructed for earlier visits. Plays come from non-voided activity records and can include browsers that opted out of visitor tracking. Battle results count once per player.
+
+The Social graphics tab previews and exports 1080 × 1920 PNGs for any leaderboard, game activity, or community reach. Leaderboards support country filters and top 5 or top 10. Previews refresh every 60 seconds while the tab is visible and can be refreshed manually. Device sharing is available where the browser supports file sharing.
+
 ## Promotional assets
 
 The two PNGs and a 12-second silent MP4 are in `public/promos`. Run `npm run render:promos` to regenerate them and the Open Graph image. The social image is also used for link previews. Set `NEXT_PUBLIC_SITE_URL` to your production origin if it differs from the default Vercel URL.
@@ -74,11 +82,23 @@ The quiz answers and scoring run in the browser. Firestore rules constrain score
 
 The searchable directory prioritizes Nigerian churches and includes churches across Africa. Players can enter a church that is missing. Directory research included [Churchlist Nigeria](https://churchlist.ng/church-denominations-in-nigeria/), the [Christian Council of Ghana](https://www.christiancouncilofghana.org/Pages/Member-Churches.php), [National Council of Churches of Kenya](https://ncck.org/membership-of-ncck/), [South African Council of Churches](https://sacc.org.za/members/) and [Global Mission Database](https://www.globalmissiondata.org/denominations.php?b=Ghana&submit=Search). No directory can guarantee complete coverage.
 
+## Private friend challenges
+
+Choose **Invite a friend** on the home or results screen. Enter a player name, choose a level, and share the link through WhatsApp, the device share sheet, or a copied message. An optional friend name and church personalize the message. The first player from a different church to accept starts the battle. Links expire after 24 hours.
+
+The app uses Firebase Anonymous Authentication and saves the player name locally and in the player document. The browser remembers its anonymous ID while Firebase storage persists. There is no cross-device account recovery. Anyone with the link can see the host name and church.
+
+Deploy the updated Firestore rules before using private challenges or saving player names. Test with two separate browser profiles and different churches. Anonymous authentication must be enabled.
+
 ## Scoring
 
-Every correct answer earns 1 point, with no speed or win bonus. Each game has five questions. Church rankings use points earned under this scoring system. Older weighted totals are retained for historical records and do not affect the new ranking. Tied churches share a position.
+Each correct answer earns 1, 2, 3 or 4 points according to the selected level. Each game has five questions. There is no speed or win bonus. Tied churches share a position.
 
-The bank contains 300 questions with Scripture references, including 100 advanced questions. Each game draws two easy, one medium, one hard and one advanced question. Advanced questions emphasize linked details and receive 10 seconds each. Run `npm run test:questions` to check IDs, options and game selection.
+The playable bank contains 385 questions with Scripture references, including introductory Christology, salvation and first-century church history. Each game draws five questions from the selected level. Beginner rounds allow 15 seconds per question and Elder rounds allow 8 seconds. Legacy questions remain available to resolve older matches. Run `npm run test:questions` to check IDs, options and game selection.
+
+## Vertical promotions
+
+Five 1080 × 1920 PNGs, a silent vertical MP4 and posting captions are in `public/promos/vertical`. Run `npm run render:vertical` to regenerate the artwork and video.
 # church-friendlies
 
 ### NKJV review

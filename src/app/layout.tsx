@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Nunito } from "next/font/google";
 import Preferences from "@/components/Preferences";
 import ProgressSync from "@/components/ProgressSync";
@@ -41,13 +42,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem('churchfriendlies.theme');document.documentElement.dataset.theme=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch(e){}` }} />
       </head>
       <body className="min-h-full font-sans">
-        <VisitTracker />
+        <Suspense fallback={null}><VisitTracker /></Suspense>
         <ProgressSync />
         <main className="mx-auto flex min-h-dvh w-full max-w-4xl flex-col px-4 pb-8 pt-4 md:px-8 md:pt-8">
           {children}
           <footer className="mt-6 flex items-end justify-between">
             <Link href="/privacy" className="text-sm font-semibold text-slate-500">Privacy</Link>
-            <div className="flex items-end gap-3"><MusicPlayer /><Preferences /></div>
+            <div className="flex items-center gap-3"><MusicPlayer /><Preferences /></div>
           </footer>
         </main>
       </body>

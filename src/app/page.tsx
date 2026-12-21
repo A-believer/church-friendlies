@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion, MotionConfig } from "framer-motion";
 import { useEffect, useState } from "react";
 import ProfileSetup from "@/components/ProfileSetup";
@@ -13,17 +14,20 @@ import { savePlayerProfile } from "@/lib/player-profile";
 import { customDenomination, resolveDenomination } from "@/lib/denominations";
 
 export default function Home() {
+  const router = useRouter();
   const { profile, setProfile, loaded } = useProfile();
   const [editing, setEditing] = useState(false);
   const [syncError, setSyncError] = useState(false);
   const [invite, setInvite] = useState<Profile | null>(null);
 
   useEffect(() => {
+    // Restore the requested edit screen from the browser URL on mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (new URLSearchParams(window.location.search).get("edit") === "1") setEditing(true);
     const name = new URLSearchParams(window.location.search).get("church")?.trim().slice(0, 60);
     if (!name || name.length < 2) return;
     const d = resolveDenomination(name) ?? customDenomination(name);
     // The recipient chooses whether to save the invited denomination.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setInvite({ denomKey: d.key, denomName: d.name, denomAbbr: d.abbr, country: "Unknown" });
   }, []);
 
@@ -42,6 +46,8 @@ export default function Home() {
     clearInvite();
     setSyncError(false);
     if (firebaseConfigured) savePlayerProfile(p).catch(() => setSyncError(true));
+    const challenge = new URLSearchParams(window.location.search).get("challenge");
+    if (challenge && /^[A-Za-z0-9]{20}$/.test(challenge)) router.push(`/challenge/${challenge}`);
   };
 
   if (!loaded) return null;
@@ -87,7 +93,7 @@ export default function Home() {
         <section className="share-panel">
           <div><h2 className="font-black">Invite your church friends</h2>
             <p className="text-sm text-slate-500">Share a link that opens your church’s invite.</p></div>
-          <ShareInvite profile={profile} />
+          <ShareInvite profile={profile} onProfileChange={save} />
         </section>
       </>}
     </div>

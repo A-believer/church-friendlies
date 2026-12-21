@@ -7,7 +7,9 @@ import { SaveStatus } from "@/components/AnswerReview";
 import ResultExtras from "@/components/ResultExtras";
 import GameSetup from "@/components/GameSetup";
 import TopBar from "@/components/TopBar";
-import { pickQuestionIds, QUESTIONS_PER_GAME, type Difficulty } from "@/lib/questions";
+import RoundActions from "@/components/RoundActions";
+import { QUESTIONS_PER_GAME, type Difficulty, type Question } from "@/lib/questions";
+import { loadQuestionBank, selectQuestions } from "@/lib/question-bank";
 import { useProfile } from "@/lib/profile";
 import { recordGame } from "@/lib/leaderboard";
 import { firebaseConfigured } from "@/lib/firebase";
@@ -23,6 +25,9 @@ export default function SoloPage() {
   const [progress, setProgress] = useState(readProgress);
   const [phase, setPhase] = useState<Phase>("intro");
   const [ids, setIds] = useState<string[]>([]);
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [starting, setStarting] = useState(false);
+  const [error, setError] = useState("");
   const [seed, setSeed] = useState("");
   const [count, setCount] = useState(3);
   const [results, setResults] = useState<AnswerResult[]>([]);
@@ -30,9 +35,19 @@ export default function SoloPage() {
   const [rank, setRank] = useState<number | null>(null);
   const [save, setSave] = useState<"idle" | "saving" | "saved" | "error" | "offline">("idle");
 
-  const start = () => {
+  const start = async () => {
+    if (starting) return;
+    setStarting(true); setError("");
+    let selected: Question[];
+    try { selected = selectQuestions(await loadQuestionBank(), level); }
+    catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load questions.");
+      setPhase("intro"); setStarting(false); return;
+    }
+    setStarting(false);
+    setQuestions(selected);
     setRoundLevel(level);
-    setIds(pickQuestionIds(level));
+    setIds(selected.map(q => q.id));
     setSeed(String(Math.random()));
     setResults([]);
     setScore(0);
@@ -92,7 +107,7 @@ export default function SoloPage() {
   }
 
   if (phase === "playing") {
-    return <QuizRunner questionIds={ids} seed={seed} onFinish={finish} />;
+    return <QuizRunner questionIds={ids} questions={questions} seed={seed} onFinish={finish} />;
   }
 
   if (phase === "done") {
@@ -110,18 +125,13 @@ export default function SoloPage() {
           <p className="mt-1 font-bold">{correct}/{QUESTIONS_PER_GAME} correct</p>
           <p className="mt-2 text-sm text-indigo-100">{msg}</p>
         </div>
-        <LevelFeedback level={roundLevel} correct={correct} progress={progress} onChoose={d => { setLevel(d); setPhase("intro"); }} />
+        <RoundActions level={level} onLevel={setLevel} onReplay={() => void start()} busy={starting || save === "saving"} />
+        <LevelFeedback level={roundLevel} correct={correct} progress={progress} />
         <SaveStatus state={save} rank={rank} church={profile.denomName} />
-        <div className="grid gap-3">
-          <button onClick={start} className="h-12 rounded-2xl bg-amber-400 font-extrabold text-indigo-950 active:scale-[0.98]">
-            Play again
-          </button>
-          <Link href="/" className="flex h-12 items-center justify-center rounded-2xl bg-white font-extrabold text-slate-700 ring-1 ring-slate-200">Home</Link>
-        </div>
         <ResultExtras results={results} profile={profile} />
       </div>
     );
   }
 
-  return <GameSetup mode="solo" level={level} onLevel={setLevel} onStart={start} />;
+  return <GameSetup mode="solo" level={level} onLevel={setLevel} onStart={() => void start()} error={error} starting={starting} />;
 }

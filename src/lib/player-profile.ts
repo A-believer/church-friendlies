@@ -6,6 +6,7 @@ export async function savePlayerProfile(profile: Profile) {
   const user = await ensureSignedIn();
   const { db } = getFirebase();
   await setDoc(doc(db, "players", user.uid), {
+    ...(profile.displayName ? { displayName: profile.displayName } : {}),
     denomKey: profile.denomKey,
     denomName: profile.denomName,
     denomAbbr: profile.denomAbbr,

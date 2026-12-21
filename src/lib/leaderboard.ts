@@ -10,6 +10,7 @@ import {
 import { getFirebase, ensureSignedIn } from "./firebase";
 import { LEVEL_INFO, type Difficulty } from "./questions";
 import type { Profile } from "./profile";
+import { linkCompletedGame } from "./visit-tracking";
 
 /** Adds a finished game's points to the player's denomination on the leaderboard. */
 export async function recordGame(profile: Profile, points: number, won: boolean, mode: "solo" | "battle", level: Difficulty = "medium") {
@@ -48,11 +49,14 @@ export async function recordGame(profile: Profile, points: number, won: boolean,
       createdAt: serverTimestamp(),
     });
     tx.set(doc(db, "players", user.uid), {
+      ...(profile.displayName ? { displayName: profile.displayName } : {}),
       denomKey: profile.denomKey, denomName: name, denomAbbr: abbr,
       country: profile.country, updatedAt: serverTimestamp(),
     });
     return (existing?.rankingPoints ?? 0) + score as number;
   });
+  // Analytics must never interrupt a completed game or its leaderboard update.
+  void user.getIdToken().then(token => linkCompletedGame(activityRef.id, token)).catch(() => {});
   try { return (await denominationRank())?.rank ?? null; } catch { return null; }
 }
 

@@ -4,10 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import AnswerReview from "./AnswerReview";
 import ShareInvite from "./ShareInvite";
 import type { AnswerResult } from "./QuizRunner";
-import type { Profile } from "@/lib/profile";
+import { useProfile, type Profile } from "@/lib/profile";
+import { savePlayerProfile } from "@/lib/player-profile";
+import { firebaseConfigured } from "@/lib/firebase";
 
 export default function ResultExtras({ results, profile }: { results: AnswerResult[]; profile: Profile }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const { setProfile } = useProfile();
   const [showInvite, setShowInvite] = useState(false);
   useEffect(() => {
     try {
@@ -34,10 +37,13 @@ export default function ResultExtras({ results, profile }: { results: AnswerResu
           <p className="text-sm text-slate-500">
             {profile.denomKey === "unaffiliated"
               ? "Share Church Friendlies so others can play Bible quizzes too."
-              : "Invite people from your church to play and help your church climb the leaderboard."}
+              : "Challenge a friend from another church to the same five questions."}
           </p>
         </div>
-        <ShareInvite profile={profile} />
+        <ShareInvite profile={profile} onProfileChange={p => {
+          setProfile(p);
+          if (firebaseConfigured) void savePlayerProfile(p).catch(() => {});
+        }} />
         <button className="text-sm font-bold text-slate-500" onClick={() => setShowInvite(false)}>Dismiss</button>
       </section>}
       <details className="rounded-2xl bg-white ring-1 ring-slate-200">

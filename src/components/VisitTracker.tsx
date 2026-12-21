@@ -2,27 +2,26 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { trackSession } from "@/lib/visit-tracking";
 
 export default function VisitTracker() {
   const pathname = usePathname();
   useEffect(() => {
     if (pathname?.startsWith("/admin") || pathname === "/privacy") return;
-    try {
-      if (localStorage.getItem("churchfriendlies.noTracking") === "yes") return;
-      let browserId = localStorage.getItem("churchfriendlies.visitor");
-      if (!browserId) {
-        browserId = crypto.randomUUID();
-        localStorage.setItem("churchfriendlies.visitor", browserId);
-      }
-      const day = new Date().toISOString().slice(0, 10);
-      const key = "churchfriendlies.visitDay";
-      if (localStorage.getItem(key) === day) return;
-      void fetch("/api/visit", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ browserId }),
-      }).then((res) => { if (res.ok) localStorage.setItem(key, day); }).catch(() => {});
-    } catch {
-      // Browsers without local storage or secure random IDs can still use the app.
-    }
+    trackSession();
+    let last = Date.now();
+    const activity = () => {
+      const now = Date.now();
+      if (now - last < 60_000) return;
+      last = now;
+      trackSession();
+    };
+    window.addEventListener("pointerdown", activity);
+    window.addEventListener("keydown", activity);
+    return () => {
+      window.removeEventListener("pointerdown", activity);
+      window.removeEventListener("keydown", activity);
+    };
   }, [pathname]);
   return null;
 }

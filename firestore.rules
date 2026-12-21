@@ -20,7 +20,9 @@ service cloud.firestore {
     match /players/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['denomKey', 'denomName', 'denomAbbr', 'country', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['denomKey', 'denomName', 'denomAbbr', 'country', 'displayName', 'updatedAt'])
+        && request.resource.data.get('displayName', '') is string
+        && request.resource.data.get('displayName', '').size() <= 40
         && request.resource.data.denomKey is string
         && request.resource.data.denomKey.matches('^[a-zA-Z0-9_-]{1,60}$')
         && request.resource.data.denomName is string && request.resource.data.denomName.size() > 0 && request.resource.data.denomName.size() <= 60
@@ -32,6 +34,42 @@ service cloud.firestore {
 
     function matchPath(id) {
       return /databases/$(database)/documents/matches/$(id);
+    }
+    function challengePath(id) {
+      return /databases/$(database)/documents/challenges/$(id);
+    }
+    function namedPlayerOk(p) {
+      return p is map && p.keys().hasOnly(['displayName', 'denomKey', 'denomName', 'denomAbbr', 'location'])
+        && p.displayName is string && p.displayName.size() > 0 && p.displayName.size() <= 40
+        && p.denomKey is string && p.denomKey.matches('^[a-zA-Z0-9_-]{1,60}$')
+        && p.denomName is string && p.denomName.size() > 0 && p.denomName.size() <= 60
+        && p.denomAbbr is string && p.denomAbbr.size() > 0 && p.denomAbbr.size() <= 60
+        && p.location is string && p.location.size() > 0 && p.location.size() <= 80;
+    }
+    match /challenges/{id} {
+      allow get: if signedIn();
+      allow list, delete: if false;
+      allow create: if signedIn() && id.matches('^[a-zA-Z0-9]{20}$')
+        && request.resource.data.keys().hasOnly(['hostUid', 'host', 'level', 'status', 'createdAt'])
+        && request.resource.data.hostUid == request.auth.uid
+        && namedPlayerOk(request.resource.data.host)
+        && request.resource.data.level in ['easy', 'medium', 'hard', 'expert']
+        && request.resource.data.status == 'waiting'
+        && request.resource.data.createdAt == request.time;
+      allow update: if signedIn() && resource.data.status == 'waiting' && (
+        (request.auth.uid == resource.data.hostUid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+          && request.resource.data.status == 'cancelled')
+        || (request.auth.uid != resource.data.hostUid
+          && request.time < resource.data.createdAt + duration.value(24, 'h')
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'guestUid'])
+          && request.resource.data.status == 'active' && request.resource.data.guestUid == request.auth.uid
+          && getAfter(matchPath(id)).data.players == [resource.data.hostUid, request.auth.uid]
+          && getAfter(matchPath(id)).data.info[resource.data.hostUid] == resource.data.host
+          && namedPlayerOk(getAfter(matchPath(id)).data.info[request.auth.uid])
+          && getAfter(matchPath(id)).data.info[request.auth.uid].denomKey != resource.data.host.denomKey
+          && getAfter(matchPath(id)).data.level == resource.data.level)
+      );
     }
 
     function activityPath(id) {
@@ -131,6 +169,9 @@ service cloud.firestore {
       allow read: if signedIn() && request.auth.uid in resource.data.players;
 
       allow create: if signedIn()
+        && (!exists(challengePath(matchId)) || (
+          getAfter(challengePath(matchId)).data.status == 'active'
+          && getAfter(challengePath(matchId)).data.guestUid == request.auth.uid))
         && request.resource.data.players is list
         && request.resource.data.players.size() == 2
         && request.auth.uid in request.resource.data.players

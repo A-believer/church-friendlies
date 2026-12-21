@@ -17,9 +17,11 @@ import {
 import { getFirebase, ensureSignedIn } from "./firebase";
 import type { Profile } from "./profile";
 import { profileLocation } from "./profile";
-import { pickQuestionIds, type Difficulty } from "./questions";
+import { type Difficulty, type Question } from "./questions";
+import { loadQuestionBank, selectQuestions } from "./question-bank";
 
 export interface PlayerInfo {
+  displayName?: string;
   denomKey: string;
   denomName: string;
   denomAbbr: string;
@@ -30,9 +32,12 @@ export interface MatchDoc {
   players: string[];
   info: Record<string, PlayerInfo>;
   questionIds: string[];
+  questionSnapshots?: Question[];
   seed: string;
   level?: Difficulty;
+  createdAt?: Timestamp;
 }
+
 
 export interface PlayerProgress {
   index: number; // number of questions answered
@@ -55,6 +60,8 @@ export async function joinQueue(
   onError: (e: Error) => void,
   level: Difficulty = "medium"
 ): Promise<() => void> {
+  const bank = await loadQuestionBank();
+  const selected = selectQuestions(bank, level);
   const user = await ensureSignedIn();
   const uid = user.uid;
   const { db } = getFirebase();
@@ -109,8 +116,10 @@ export async function joinQueue(
     (e) => onError(e)
   );
 
+  let matching = false;
   const tryMatch = async () => {
-    if (stopped || matched) return;
+    if (stopped || matched || matching) return;
+    matching = true;
     try {
       const snap = await getDocs(query(queueCol, where("status", "==", "waiting"), limit(30)));
       const now = Date.now() + serverOffset;
@@ -131,7 +140,7 @@ export async function joinQueue(
           if (mine.data()?.status !== "waiting" || theirs.data()?.status !== "waiting") return false;
           const t = theirs.data()!;
           if ((t.level ?? "medium") !== level || t.denomKey === profile.denomKey || t.sameDenomOnly) return false;
-          const match: MatchDoc & { createdAt: unknown; expireAt: Timestamp } = {
+          const match: Omit<MatchDoc, "createdAt"> & { createdAt: unknown; expireAt: Timestamp } = {
             players: [uid, t.uid],
             info: {
               [uid]: info,
@@ -142,7 +151,8 @@ export async function joinQueue(
                 location: t.location,
               },
             },
-            questionIds: pickQuestionIds(level),
+            questionIds: selected.map(q => q.id),
+            questionSnapshots: selected,
             level,
             seed: matchRef.id,
             createdAt: serverTimestamp(),
@@ -157,6 +167,8 @@ export async function joinQueue(
       }
     } catch (e) {
       console.warn("matchmaking attempt failed", e);
+    } finally {
+      matching = false;
     }
   };
 
@@ -180,7 +192,8 @@ export function subscribeMatch(matchId: string, cb: (m: MatchDoc) => void, onErr
   return onSnapshot(
     doc(db, "matches", matchId),
     (s) => {
-      if (s.exists()) cb(s.data() as MatchDoc);
+      // Wait for the server timestamp before starting the shared countdown.
+      if (s.exists() && s.data().createdAt instanceof Timestamp) cb(s.data() as MatchDoc);
     },
     onError
   );

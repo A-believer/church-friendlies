@@ -4,11 +4,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import BrandMark from "@/components/BrandMark";
 import GameStatsPanel from "@/components/GameStatsPanel";
+import SocialGraphics from "@/components/SocialGraphics";
+import QuestionManager from "@/components/QuestionManager";
 import { COUNTRIES } from "@/lib/locations";
 import type { Activity, ActivitySort, BoardEntry, Standings, StandingKey } from "@/lib/admin-firestore";
 
 type Visitor = { id: string; firstSeen: string; day: string };
-type Report = { total: number; todayCount: number; dayCount: number; day: string; visitors: Visitor[]; nextPageToken: string };
+type Report = { total: number; todayCount: number; dayCount: number; played: number; dayPlayed: number; sessions: number; daySessions: number; plays: number; dayPlays: number; day: string; visitors: Visitor[]; nextPageToken: string };
 type Player = { uid: string; church: string; country: string; updatedAt: string };
 type Live = { waiting: string[]; battles: { uid: string; points: number; done: boolean }[][] };
 const today = () => new Date().toISOString().slice(0, 10);
@@ -81,6 +83,8 @@ const sections = [
   { key: "live", label: "Live activity", description: "Current battles and queue", icon: "pulse" },
   { key: "activities", label: "Activities", description: "Review game records", icon: "list" },
   { key: "leaderboard", label: "Leaderboard", description: "Church standings", icon: "trophy" },
+  { key: "questions", label: "Question bank", description: "Manage quiz questions", icon: "list" },
+  { key: "graphics", label: "Social graphics", description: "Create shareable stats", icon: "chart" },
   { key: "visitors", label: "Visitors", description: "Traffic and browser IDs", icon: "visitors" },
   { key: "players", label: "Players", description: "Player profiles", icon: "person" },
 ] as const;
@@ -116,13 +120,14 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [refresh, setRefresh] = useState(0);
   const visitToken = visitTokens[visitPage];
   useEffect(() => {
+    if (tab !== "visitors") return;
     let active = true;
     const params = new URLSearchParams({ day, pageToken: visitToken });
     getJson<Report>(`/api/admin/visitors?${params}`).then((data) => {
       if (active) { setReport(data); setReportError(""); }
     }).catch((err) => { if (active) { setReport(null); setReportError(err.message); } });
     return () => { active = false; };
-  }, [day, visitToken, refresh]);
+  }, [day, visitToken, refresh, tab]);
   function changeDay(value: string) {
     if (!value) return;
     setDay(value); setVisitTokens([""]); setVisitPage(0); setReport(null);
@@ -158,22 +163,34 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
     </div>
     <div className="admin-content" id="admin-tab-panel" role="tabpanel" aria-labelledby={`admin-tab-${tab}`} tabIndex={0}>
     {tab === "visitors" && <>
-    <section aria-label="Visitor statistics" className="admin-stats">
-      <Stat label="All-time visitors" value={report?.total} />
-      <Stat label="Today (UTC)" value={report?.todayCount} />
-      <Stat label="Selected day" value={report?.dayCount} />
+    <section aria-label="All-time visitor statistics" className="admin-panel grid gap-3">
+      <h3 className="text-xl font-black">All-time audience</h3>
+      <div className="admin-stats audience-stats">
+      <Stat label="Unique visitors · browsers" value={report?.total} />
+      <Stat label="Visitors who played · browsers" value={report?.played} />
+      <Stat label="Visit sessions · since rollout" value={report?.sessions} />
+      <Stat label="Completed plays · player results" value={report?.plays} />
+      </div>
     </section>
     {reportError && <p role="alert" className="admin-error">{reportError}</p>}
-    <p className="admin-note">Visitors are unique browser IDs recorded since tracking began. Dates use UTC.</p>
+    <p className="admin-note">Visitors are browser IDs, not verified people. Sessions are tracked per tab and restart after 30 minutes of inactivity or at UTC midnight. Visitor-to-play links and sessions are counted from this update onward. Completed plays exclude voided results and can include untracked browsers. Battle results count per player.</p>
     </>}
     {tab === "stats" && <GameStatsPanel refresh={refresh} />}
     {tab === "activities" && <ActivityTable refresh={refresh} />}
     {tab === "leaderboard" && <LeaderboardTable refresh={refresh} />}
+    {tab === "graphics" && <SocialGraphics refresh={refresh} />}
+    {tab === "questions" && <QuestionManager refresh={refresh} />}
     {tab === "visitors" && <section className="admin-panel grid gap-3">
       <h3 className="text-xl font-black">Visitors by day</h3>
       <label className="admin-filter">Date (UTC)
         <input type="date" className="admin-input" value={day} max={today()} onChange={(e) => changeDay(e.target.value)} />
       </label>
+      <div className="admin-stats audience-stats">
+        <Stat label="Unique visitors" value={report?.dayCount} />
+        <Stat label="Visitors who played" value={report?.dayPlayed} />
+        <Stat label="Visit sessions" value={report?.daySessions} />
+        <Stat label="Completed plays" value={report?.dayPlays} />
+      </div>
       <div className="admin-table-wrap"><table className="admin-table">
         <thead><tr><th>Browser ID</th><th>First visit that day</th></tr></thead>
         <tbody>{report?.visitors.map((v) => <tr key={v.id} onClick={() => setSelectedVisitor(v)}>

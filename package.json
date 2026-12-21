@@ -9,8 +9,10 @@
     "lint": "eslint",
     "test:questions": "node scripts/validate-questions.cjs",
     "test:game-stats": "node scripts/validate-game-stats.cjs",
+    "test:question-bank": "node scripts/validate-question-bank.cjs",
     "check:firebase-admin": "node scripts/check-firebase-admin.cjs",
     "render:promos": "node scripts/render-promos.cjs",
+    "render:vertical": "node scripts/render-vertical-promos.cjs",
     "render:brand": "node scripts/render-brand.cjs"
   },
   "dependencies": {

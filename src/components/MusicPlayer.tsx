@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import ControlIcon from "./ControlIcon";
 
 // Original instrumental compositions. Notes are MIDI pitches, 0 denotes a rest.
 // The generated audio uses only Web Audio oscillators.
@@ -71,7 +72,8 @@ export default function MusicPlayer() {
       setEnabled(true);
     } catch { setEnabled(false); }
   }
-  return <button type="button" className="theme-toggle" aria-pressed={enabled} onClick={() => void toggle()}>
-    <span aria-hidden>♫</span> Music {enabled ? "on" : "off"}
+  return <button type="button" className="compact-button icon-button music-control" aria-label={enabled ? "Turn music off" : "Turn music on"}
+    title={enabled ? "Turn music off" : "Turn music on"} aria-pressed={enabled} onClick={() => void toggle()}>
+    <ControlIcon name="music" />
   </button>;
 }

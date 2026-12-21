@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 
 export interface Profile {
+  displayName?: string;
   denomKey: string;
   denomName: string;
   denomAbbr: string;
@@ -25,7 +26,8 @@ export function useProfile() {
       if (raw) {
         const old = JSON.parse(raw);
         if (old.denomKey && old.denomName && old.denomAbbr && old.country) {
-          const clean = { denomKey: old.denomKey, denomName: old.denomName, denomAbbr: old.denomAbbr, country: old.country };
+          const clean: Profile = { denomKey: old.denomKey, denomName: old.denomName, denomAbbr: old.denomAbbr, country: old.country,
+            ...(typeof old.displayName === "string" && old.displayName.trim() ? { displayName: old.displayName.trim().slice(0, 40) } : {}) };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
           localStorage.removeItem("faithclash.profile.v1");
           localStorage.removeItem("faithfriendlies.profile.v2");

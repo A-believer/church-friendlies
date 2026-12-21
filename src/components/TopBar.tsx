@@ -1,5 +1,6 @@
 import Link from "next/link";
 import BrandMark from "./BrandMark";
+import ControlIcon from "./ControlIcon";
 
 export default function TopBar({ title, backHref = "/" }: { title: string; backHref?: string }) {
   return (
@@ -7,9 +8,10 @@ export default function TopBar({ title, backHref = "/" }: { title: string; backH
       <Link
         href={backHref}
         aria-label="Back"
-        className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-xl shadow-sm ring-1 ring-slate-200 active:scale-95"
+        title="Back"
+        className="compact-button icon-button"
       >
-        ←
+        <ControlIcon name="back" />
       </Link>
       <h1 className="flex-1 text-lg font-extrabold text-slate-800">{title}</h1>
       <BrandMark size={34} />

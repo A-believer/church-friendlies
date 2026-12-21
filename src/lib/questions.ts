@@ -1,6 +1,8 @@
 import { EXTRA_QUESTIONS } from "./additional-questions";
 import { LEVEL_QUESTIONS } from "./level-questions";
 import { ADVANCED_QUESTIONS } from "./advanced-questions";
+import { STORY_QUESTIONS } from "./story-questions";
+import { FAITH_QUESTIONS } from "./faith-questions";
 
 export type Difficulty = "easy" | "medium" | "hard" | "expert";
 
@@ -97,10 +99,22 @@ const BASE_QUESTIONS: Question[] = [
   { id: "h25", difficulty: "hard", question: "Who was the mother of the prophet Samuel?", options: ["Hannah", "Peninnah", "Elizabeth", "Rachel"], reference: "1 Samuel 1:20" },
 ];
 
-export const QUESTIONS: Question[] = [...BASE_QUESTIONS, ...EXTRA_QUESTIONS, ...ADVANCED_QUESTIONS, ...LEVEL_QUESTIONS];
+// Older matches may still reference these IDs. Keep them available for
+// resolving saved matches, while excluding them from new rounds.
+const retiredIds = new Set(["e17", "e21", "e24", "e34", "e66", "m9", "m19", "m24", "m49", "m73", "h10", "h12", "h52"]);
+const previousQuestions = [...BASE_QUESTIONS, ...EXTRA_QUESTIONS, ...ADVANCED_QUESTIONS];
+export const QUESTIONS: Question[] = [
+  ...previousQuestions.filter(q => !retiredIds.has(q.id) &&
+    !/\b(?:complete|which (?:bible )?(?:book|chapter|verse|letter|gospel|psalm))\b/i.test(q.question)),
+  ...STORY_QUESTIONS.filter(q => {
+    const index = Number(q.id.split("-").at(-1));
+    return index > 6;
+  }),
+  ...FAITH_QUESTIONS,
+];
 
 export const QUESTIONS_BY_ID: Record<string, Question> = Object.fromEntries(
-  QUESTIONS.map((q) => [q.id, q])
+  [...previousQuestions, ...LEVEL_QUESTIONS, ...STORY_QUESTIONS, ...FAITH_QUESTIONS].map((q) => [q.id, q])
 );
 
 /** Seconds allowed per question. */
@@ -126,8 +140,8 @@ export const LEVELS: Difficulty[] = ["easy", "medium", "hard", "expert"];
 export const LEVEL_INFO: Record<Difficulty, { name: string; description: string; weight: number }> = {
   easy: { name: "Beginner", description: "Familiar Bible stories and foundations", weight: 1 },
   medium: { name: "Enthusiast", description: "Recall stories, people and places", weight: 2 },
-  hard: { name: "Theologian", description: "Detailed passages and connections", weight: 3 },
-  expert: { name: "Elder", description: "Close reading of rarely noticed details", weight: 4 },
+  hard: { name: "Theologian", description: "Story details and connections with less time", weight: 3 },
+  expert: { name: "Elder", description: "Faster rounds on people, events and teachings", weight: 4 },
 };
 
 export function pickQuestionIds(level: Difficulty = "medium"): string[] {

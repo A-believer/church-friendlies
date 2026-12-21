@@ -44,11 +44,10 @@ export default function Preferences() {
     document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
   }
   return (
-    <div ref={container} className="relative mt-6 self-end">
-      <button type="button" aria-label="Choose theme" aria-expanded={open} onClick={() => setOpen(!open)}
-        className="theme-toggle">
+    <div ref={container} className="relative self-end">
+      <button type="button" aria-label="Choose theme" title="Choose theme" aria-expanded={open} onClick={() => setOpen(!open)}
+        className="compact-button icon-button">
         <ThemeIcon dark={dark} />
-        <span>Theme</span>
       </button>
       {open && <div className="theme-menu">
         {(["light", "dark", "system"] as const).map((choice) => (
