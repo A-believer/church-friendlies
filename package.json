@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test:questions": "node scripts/validate-questions.cjs",
     "check:firebase-admin": "node scripts/check-firebase-admin.cjs",
-    "render:promos": "node scripts/render-promos.cjs"
+    "render:promos": "node scripts/render-promos.cjs",
+    "render:brand": "node scripts/render-brand.cjs"
   },
   "dependencies": {
     "firebase": "^13.5.1",

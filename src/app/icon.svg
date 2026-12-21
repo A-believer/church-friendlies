@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Church Friendlies">
+  <defs>
+    <linearGradient id="tile" x2="1" y2="1">
+      <stop stop-color="#49305e"/>
+      <stop offset="1" stop-color="#211a33"/>
+    </linearGradient>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#ffe3a0"/>
+      <stop offset="1" stop-color="#e6a66c"/>
+    </linearGradient>
+    <clipPath id="window">
+      <path d="M13 49V27Q13 14 32 7Q51 14 51 27V49Z"/>
+    </clipPath>
+  </defs>
+  <rect x="1" y="1" width="62" height="62" rx="16" fill="url(#tile)" stroke="#a87b82" stroke-width="2"/>
+  <g clip-path="url(#window)">
+    <path d="M13 7H51V49H13Z" fill="#66518b"/>
+    <path d="M32 29L12 13V30Z" fill="#55aaa8"/>
+    <path d="M32 29L12 30V42Z" fill="#387e91"/>
+    <path d="M32 29L21 8L32 6L43 8Z" fill="#db9669"/>
+    <path d="M32 29L52 13V30Z" fill="#69bdb5"/>
+    <path d="M32 29L52 30V42Z" fill="#487c9c"/>
+    <path d="M32 29L13 42V49H51V42Z" fill="#9b668d"/>
+    <path d="M32 16Q34 24 41 27Q34 29 32 37Q30 29 23 27Q30 24 32 16Z" fill="#fff0b8" stroke="#48304e" stroke-width="1.5"/>
+    <path d="M17 38Q24 36 32 41Q40 36 47 38V48Q39 46 32 51Q25 46 17 48Z" fill="url(#gold)" stroke="#3a2844" stroke-width="1.8" stroke-linejoin="round"/>
+    <path d="M32 41V49" stroke="#7d514d" stroke-width="1.5"/>
+  </g>
+  <path d="M13 49V27Q13 14 32 7Q51 14 51 27V49" fill="none" stroke="url(#gold)" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M12 53H52" stroke="#f5c780" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

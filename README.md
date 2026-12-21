@@ -54,6 +54,8 @@ Visitor statistics start when the tracking feature is deployed. Each browser sto
 
 The two PNGs and a 12-second silent MP4 are in `public/promos`. Run `npm run render:promos` to regenerate them and the Open Graph image. The social image is also used for link previews. Set `NEXT_PUBLIC_SITE_URL` to your production origin if it differs from the default Vercel URL.
 
+The app logo is in `public/brand/mark.svg`. After editing it, run `npm run render:brand` to regenerate the browser favicon and Apple touch icon.
+
 ## Data and privacy
 
 Selecting a church or denomination triggers an optional browser location request. When permission is granted, the browser sends current coordinates directly to [BigDataCloud](https://www.bigdatacloud.com/docs/article/why-is-reverse-geocoding-api-free), which also sees the requesting IP. Church Friendlies stores only the country and church details. If permission is denied or lookup fails, the player can continue with an unknown country. Location access requires HTTPS or localhost. Firebase Anonymous Auth supplies a random ID for matchmaking and activity records.
