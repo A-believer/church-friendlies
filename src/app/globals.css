@@ -755,7 +755,7 @@ main:has(.admin-shell) > div > footer, main:has(.admin-shell) > footer { display
 .home-games { width: min(100%, 640px); margin-inline: auto; }
 .home-games .section-heading { margin-bottom: 10px; }
 .home-game-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
-.home-game-grid > div:last-child { grid-column: 1 / -1; }
+.home-game-grid > div:nth-child(3) { grid-column: 1 / -1; }
 .home-game-tile {
   position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center;
   gap: 12px; aspect-ratio: 1 / 1; border-radius: 24px; border: 1px solid var(--line);
@@ -881,6 +881,42 @@ body { background: #f5f5fc; color: var(--ink); }
   .home-game-tile.tile-rivals { min-height: 82px; gap: 9px; padding: 6px 32px 6px 8px; }
   .tile-rivals .game-mode-art { width: clamp(64px, 22vw, 90px); }
   .tile-rivals .mode-arrow { top: 50%; }
+}
+
+.story-mode-teaser {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  overflow: hidden;
+  padding: clamp(12px, 3vw, 22px);
+  border: 1px solid #c29bdd;
+  border-bottom-width: 4px;
+  border-radius: 24px;
+  background: #f2dff7;
+  color: #402653;
+  box-shadow: 0 10px 20px -12px var(--shadow-color);
+}
+.story-mode-copy { display: grid; gap: 5px; min-width: 0; }
+.story-mode-copy h3 { font-size: clamp(1.1rem, 3.2vw, 1.5rem); font-weight: 800; line-height: 1.15; }
+.story-mode-copy p { font-size: clamp(.78rem, 2.4vw, .95rem); font-weight: 600; line-height: 1.4; }
+.story-coming-badge {
+  justify-self: start;
+  border-radius: 999px;
+  padding: 3px 9px;
+  background: #603c80;
+  color: #fff4dd;
+  font-size: .7rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.story-mode-art { width: clamp(94px, 32%, 190px); height: auto; flex-shrink: 0; }
+:root[data-theme="dark"] .story-mode-teaser {
+  background: #40284e;
+  border-color: #815a9b;
+  color: #f7e4ff;
 }
 
 /* Shared colors for game pages, account screens and administration */

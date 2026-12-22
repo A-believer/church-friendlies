@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { motion, MotionConfig } from "framer-motion";
 import { useEffect, useState } from "react";
@@ -80,12 +81,20 @@ export default function Home() {
         <section id="game-modes" aria-labelledby="game-heading" className="home-games">
           <div className="section-heading">
             <h2 id="game-heading">Choose a game</h2>
-            <InfoButton title="Game modes">Each game has five questions. Correct answers earn church points and individual XP when you finish the round.</InfoButton>
+            <InfoButton title="Game modes">Quiz rounds include five questions. Correct answers earn church points and individual XP when you finish the round. Story Mode is coming soon.</InfoButton>
           </div>
           <div className="home-game-grid">
             <ModeCard href="/daily" icon="daily" title="Daily challenge" description="Play today’s five questions." />
             <ModeCard href="/solo" icon="book" title="Solo Walk" description="Practice at your own pace." />
             <ModeCard href="/battle" icon="rivals" title="Church Battle" description="Challenge a friend or find a player." />
+            <article className="story-mode-teaser" aria-labelledby="story-mode-title">
+              <div className="story-mode-copy">
+                <span className="story-coming-badge">Coming soon</span>
+                <h3 id="story-mode-title">Story Mode</h3>
+                <p>Explore Bible stories, unlock chapters and build mastery along the way.</p>
+              </div>
+              <Image src="/story-mode-art.svg" alt="" width={320} height={200} className="story-mode-art" unoptimized />
+            </article>
           </div>
         </section>
         <MyDenominationRank profile={profile} />
