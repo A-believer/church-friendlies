@@ -111,7 +111,7 @@ export function CommunityInsights({ refresh, onLive, onLog }: { refresh: number;
     <section className="admin-panel grid gap-4">
       <div className="admin-heading"><div><p className="admin-eyebrow">Community</p><h3 className="text-xl font-black">Player participation</h3></div>
         <label className="admin-filter">Time period<select className="admin-input" value={period} onChange={e => setPeriod(e.target.value)}>
-          {([["all","All time"],["day","Today (UTC)"],["week","Last 7 days"],["month","Last 30 days"]]).map(([key,label]) => <option key={key} value={key}>{label}</option>)}
+          {([["all","All time"],["day","Today"],["week","Last 7 days"],["month","Last 30 days"]]).map(([key,label]) => <option key={key} value={key}>{label}</option>)}
         </select></label></div>
       {error && <p role="alert" className="admin-error">{error}</p>}
       <div className="admin-stats audience-stats">

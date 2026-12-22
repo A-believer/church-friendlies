@@ -92,7 +92,7 @@ export default function Home() {
           <button className="font-bold underline" onClick={() => save(profile)}>Retry</button>
         </p>}
         <LearningGoals />
-        <section aria-labelledby="game-heading" className="home-games">
+        <section id="game-modes" aria-labelledby="game-heading" className="home-games">
           <div className="section-heading">
             <h2 id="game-heading">Choose a game</h2>
             <InfoButton title="Game modes">Each game has five questions. Correct answers earn church points and individual XP when you finish the round.</InfoButton>

@@ -60,6 +60,7 @@ const bank = shared.LEVELS.flatMap(difficulty =>
 const selector = load("src/lib/question-bank.ts", { "./questions": shared });
 const xpRules = load("src/lib/player-xp.ts");
 const retention = load("src/lib/learning-retention.ts");
+const weekly = load("src/lib/weekly-quests.ts");
 const seasons = load("src/lib/weekly-season.ts");
 assert.equal(seasons.weekId(Date.parse("2026-12-22T12:00:00Z")), "2026-12-20");
 assert.equal(seasons.weekId(Date.parse("2026-12-26T23:59:59Z")), "2026-12-20");
@@ -79,6 +80,22 @@ assert.equal(goals.shields, 0);
 assert.equal(goals.days.length, 1);
 assert.equal(retention.currentRetention(goals, monday + 10 * 86400000).streak, 0);
 assert.equal(retention.recordLearning(goals, monday + 8 * 86400000, 0).rounds, 1);
+assert.equal(weekly.WEEKLY_PLAN.length, 10);
+for (const [i, plan] of weekly.WEEKLY_PLAN.entries()) {
+  const week = new Date(monday + i * 604800000).toISOString().slice(0, 10);
+  const quests = weekly.weeklyPlan(week).quests;
+  assert.equal(quests.length, 10);
+  assert.equal(new Set(quests.map(q => q.metric)).size, 10);
+  assert.equal(weekly.weeklyPlan(week).name, plan.name);
+}
+const learningRound = { mode: "solo", daily: true, won: false,
+  answers: ["easy", "medium", "apologist", "hard", "expert"].map(difficulty => ({ correct: true, question: { difficulty } })) };
+let weeklyProgress = retention.recordLearning(retention.emptyRetention(), monday, 5, learningRound);
+assert.equal(weekly.weeklyValue(weeklyProgress.weeklyLog, "allLevelsDays"), 1);
+assert.equal(weekly.weeklyValue(weeklyProgress.weeklyLog, "advancedPerfectDays"), 1);
+assert.equal(weekly.weeklyValue(weeklyProgress.weeklyLog, "soloDays"), 0);
+weeklyProgress = retention.currentRetention(weeklyProgress, monday + 604800000);
+assert.equal(weekly.weeklyValue(weeklyProgress.weeklyLog, "days"), 0);
 assert.equal(xpRules.xpProgress(0).level, 1);
 assert.equal(xpRules.xpProgress(99).level, 1);
 assert.equal(xpRules.xpProgress(100).level, 2);
@@ -91,6 +108,7 @@ assert.equal(xpRules.xpProgress(999999).level, 100);
 assert.equal(xpRules.xpProgress(999999).fraction, 1);
 assert.equal(xpRules.roundXp(1, 5, true), 110);
 const game = load("src/lib/game-security.ts", { "./admin-firestore": { firestore }, "./question-store": { gameQuestions: async () => bank },
+  "./duel-history": load("src/lib/duel-history.ts"),
   "./weekly-season": seasons,
   "./learning-retention": load("src/lib/learning-retention.ts"),
   "./question-bank": selector, "./questions": shared, "./battle-timing": load("src/lib/battle-timing.ts"),
@@ -132,14 +150,18 @@ async function main() {
   assert.equal(dailyA.question.id, dailyB.question.id);
   assert.equal((await game.startRound("daily-a", "easy", undefined, profile, true)).roundId, dailyA.roundId);
   let dailyView = dailyA;
+  const dailyLevels = [];
   for (let i = 0; i < 5; i++) {
     if (i) dailyView = await game.resumeRound("daily-a", dailyA.roundId);
+    dailyLevels.push(dailyView.question.difficulty);
     dailyView = await game.answerRound("daily-a", dailyA.roundId, i, "right");
   }
+  assert.deepEqual(dailyLevels.sort(), [...shared.LEVELS].sort());
+  assert.equal(dailyView.score, 15);
   assert.equal(dailyView.finished, true);
   const dailySaved = await game.finishRound("daily-a", dailyA.roundId);
-  assert.equal(dailySaved.xp, 110);
-  assert.equal(docs.get("playerXp/daily-a").fields.xp.integerValue, "110");
+  assert.equal(dailySaved.xp, 160);
+  assert.equal(docs.get("playerXp/daily-a").fields.xp.integerValue, "160");
   assert.deepEqual(await game.finishRound("daily-a", dailyA.roundId), { ...dailySaved, awarded: false });
   assert.equal((await game.startRound("daily-a", "easy", undefined, profile, true)).finished, true);
   now += 4000;
@@ -254,6 +276,49 @@ async function main() {
   assert.equal((await game.battleRematch("bob", rematch.matchId, "accept")).matchId, null);
   now += 600_001;
   assert.equal((await game.battleRematch("bob", rematch.matchId, "status")).available, false);
+  // Private duels require both players' consent, preserve church totals and
+  // record each player's history once, including same-church friends.
+  const friendlyId = "friendly123456789012";
+  const friends = ["friend-a", "friend-b"];
+  docs.set("matches/" + friendlyId, { fields: {
+    kind: { stringValue: "friendly" },
+    players: { arrayValue: { values: friends.map(stringValue => ({ stringValue })) } },
+    info: { mapValue: { fields: Object.fromEntries(friends.map(uid => [uid, { mapValue: { fields: {
+      denomKey: { stringValue: profile.denomKey }, displayName: { stringValue: uid },
+    } } }])) } },
+    level: { stringValue: "easy" }, createdAt: { timestampValue: new Date(now).toISOString() },
+  }, updateTime: "friendly-match" });
+  await assert.rejects(() => game.startRound(friends[0], "easy", friendlyId, profile), /confirm/);
+  assert.equal((await game.battleConsent(friends[0], friendlyId, "accept")).startsAt, null);
+  const agreed = await game.battleConsent(friends[1], friendlyId, "accept");
+  assert.ok(agreed.startsAt);
+  const fa = await game.startRound(friends[0], "easy", friendlyId, profile);
+  const fb = await game.startRound(friends[1], "easy", friendlyId, profile);
+  now = fa.starts + 1;
+  let fv = fa;
+  for (let i = 0; i < 5; i++) {
+    fv = await game.answerRound(friends[0], fa.roundId, i, "right");
+    await game.answerRound(friends[1], fb.roundId, i, "a");
+    if (i < 4) now = fv.starts + 1;
+  }
+  const churchBefore = structuredClone(docs.get("denominations/church"));
+  await game.finishRound(friends[0], fa.roundId);
+  await game.finishRound(friends[1], fb.roundId);
+  await game.finishRound(friends[0], fa.roundId);
+  assert.deepEqual(docs.get("denominations/church"), churchBefore);
+  const history = await game.friendlyHistory(friends[0]);
+  assert.equal(history.played, 1);
+  assert.equal(history.wins, 1);
+  assert.equal(history.perfects, 1);
+  assert.equal(history.recent[0].opponent, friends[1]);
+  await assert.rejects(() => game.friendlyReview("mallory", friendlyId), /unavailable/);
+  const sharedReview = await game.friendlyReview(friends[0], friendlyId);
+  assert.equal(sharedReview.length, 5);
+  assert.equal(sharedReview[0].yourCorrect, true);
+  assert.equal(sharedReview[0].friendCorrect, false);
+  await game.battleRematch(friends[0], friendlyId, "accept");
+  const friendlyRematch = await game.battleRematch(friends[1], friendlyId, "accept");
+  assert.equal(docs.get("matches/" + friendlyRematch.matchId).fields.kind.stringValue, "friendly");
   // Exercise complete rounds at every difficulty in both modes, including timeouts.
   for (const level of shared.LEVELS) {
     for (const mode of ["solo", "battle", "challenge"]) {

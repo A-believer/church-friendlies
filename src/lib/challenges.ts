@@ -9,6 +9,7 @@ export type Challenge = {
   hostUid: string;
   host: NamedPlayer;
   level: Difficulty;
+  kind?: "friendly";
   status: "waiting" | "active" | "cancelled";
   guestUid?: string;
   createdAt: Timestamp;
@@ -28,7 +29,7 @@ export async function createChallenge(profile: Profile, level: Difficulty) {
   const user = await ensureSignedIn();
   const { db } = getFirebase();
   const ref = doc(collection(db, "challenges"));
-  await setDoc(ref, { hostUid: user.uid, host, level, status: "waiting", createdAt: serverTimestamp() });
+  await setDoc(ref, { hostUid: user.uid, host, level, kind: "friendly", status: "waiting", createdAt: serverTimestamp() });
   return ref.id;
 }
 
@@ -48,6 +49,7 @@ export async function acceptChallenge(id: string, profile: Profile) {
     tx.set(matchRef, {
       players: [c.hostUid, user.uid], info: { [c.hostUid]: c.host, [user.uid]: guest },
       questionIds: [], level: c.level, seed: id, createdAt: serverTimestamp(),
+      ...(c.kind === "friendly" ? { kind: "friendly" } : {}),
     });
     tx.update(ref, { status: "active", guestUid: user.uid });
   });

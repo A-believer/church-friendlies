@@ -30,7 +30,7 @@ export default function LeaderboardPage() {
     <FeatureBanner kind="standing">
       <p className="feature-eyebrow">Church standings</p>
       <h2 className="text-2xl font-black">Weekly leaderboard</h2>
-      <p>Church standings start fresh every Sunday at 12:00 AM UTC.</p>
+      <p>Church standings start fresh at the end of every Saturday.</p>
     </FeatureBanner>
     {error && <p role="alert" className="admin-error">{error} <button className="underline" onClick={() => setRefresh(n => n + 1)}>Retry</button></p>}
     {!board && !error && <p role="status">Loading standings…</p>}
@@ -43,7 +43,7 @@ export default function LeaderboardPage() {
       </section>
       <section className="admin-panel grid gap-3">
         <h3 className="text-xl font-black">Top 10 this week</h3>
-        <p className="admin-note">Resets {new Date(board.endsAt).toLocaleString("en-GB", { timeZone: "UTC" })} UTC</p>
+        <p className="admin-note">Next reset {new Date(board.endsAt).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}</p>
         {!board.churches.length && <p>No church scores yet. Play a game to get started.</p>}
         {board.churches.slice(0, 10).map(c => {
           const rank = board.churches.findIndex(x => x.points === c.points) + 1;

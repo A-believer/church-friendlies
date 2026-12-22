@@ -3,8 +3,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { gameRequest } from "@/lib/game-client";
-import { quests, type Retention } from "@/lib/learning-retention";
+import type { Retention } from "@/lib/learning-retention";
+import { weeklyPlan, weeklyValue } from "@/lib/weekly-quests";
 import { firebaseConfigured } from "@/lib/firebase";
+import { ShareMyProgress, ShareProgressButton } from "./ProgressShare";
+import { utcWeek } from "@/lib/learning-retention";
 
 export default function LearningGoals() {
   const [data, setData] = useState<Retention | null>(null);
@@ -39,36 +42,57 @@ export default function LearningGoals() {
   if (!firebaseConfigured) return null;
   if (error) return <p role="alert" className="learning-error">Learning goals couldn’t load. <button onClick={refresh}>Retry</button></p>;
   if (!data) return null;
+  const plan = weeklyPlan(data.week);
+  const completed = plan.quests.filter(q => weeklyValue(data.weeklyLog, q.metric) >= q.goal).length;
+  const monday = data.week || utcWeek(new Date().toISOString().slice(0, 10));
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const date = new Date(Date.parse(monday + "T00:00:00Z") + i * 86400000);
+    return { id: date.toISOString().slice(0, 10), label: date.toLocaleDateString("en", { weekday: "short", timeZone: "UTC" }) };
+  });
   return <section aria-label="Learning goals" className="learning-goals">
-    <article className="learning-card learning-streak">
+    <article className="learning-card learning-streak streak-card">
       <div className="learning-card-heading">
-        <div><p className="learning-eyebrow">Daily habit</p><h2>Learning streak</h2></div>
+        <div><p className="learning-eyebrow">Daily habit</p><h2>Learning streak</h2>
+          <p className="streak-count">{data.streak} <span>day{data.streak === 1 ? "" : "s"}</span></p></div>
         <RetentionArt kind="streak" />
       </div>
-      <div className="learning-stats"><strong>{data.streak} days</strong><span>Best {data.best}</span><span>{data.shields} protection</span></div>
-      <p className="learning-description">Complete a round with a correct answer each UTC day. Reach 7 days to earn one protection.</p>
+      <div className="streak-days" aria-label="This week’s learning days">
+        {days.map(day => <div key={day.id} className="streak-day">
+          <span data-complete={data.days.includes(day.id)} aria-label={day.label + (data.days.includes(day.id) ? " completed" : " not completed")}>
+            {data.days.includes(day.id) ? "✓" : "·"}
+          </span><small>{day.label}</small>
+        </div>)}
+      </div>
+      <div className="learning-stats"><span>Best {data.best} days</span><span>{data.shields} protection</span></div>
+      <p className="learning-description">Complete a round with a correct answer each day. Reach 7 days to earn protection.</p>
       <div className="learning-badges">{[3, 7, 30].map(n =>
         <span key={n} data-earned={data.best >= n}>{data.best >= n ? "✓" : "○"} {n} days</span>)}</div>
-      {data.streak > 0 && <button className="learning-action" onClick={() => share(data.streak + "-day learning streak")}>Download streak card</button>}
+      {data.streak > 0 && <ShareProgressButton stats={{ kind: "streak", streak: data.streak, best: data.best }} />}
+      <ShareMyProgress />
     </article>
     <article className="learning-card learning-quests">
-      <div className="learning-card-heading">
-        <div><p className="learning-eyebrow">This week</p><h2>Weekly quests</h2></div>
-        <RetentionArt kind="quest" />
-      </div>
-      <p className="learning-description">Resets Monday at 00:00 UTC.</p>
+      <details className="learning-quest-dropdown">
+      <summary>
+        <span className="learning-card-heading">
+          <span><span className="learning-eyebrow">This week</span><span className="learning-quest-title">Weekly challenges</span></span>
+          <RetentionArt kind="quest" />
+        </span>
+        <span className="learning-dropdown-status"><span>{plan.name} · {completed}/10 completed</span><span className="learning-chevron" aria-hidden>⌄</span></span>
+      </summary>
+      <p className="learning-description">Progress resets at the start of Monday. Score at least one correct answer for a round to count.</p>
       <div className="learning-quest-list">
-      {quests.map(q => {
-        const value = q.key === "days" ? data.days.length : data[q.key];
-        return <div key={q.key} className="learning-quest">
+      {plan.quests.map(q => {
+        const value = weeklyValue(data.weeklyLog, q.metric);
+        return <div key={q.metric} className="learning-quest">
           <div className="learning-quest-label"><span>{q.title}</span><strong>{Math.min(value, q.goal)}/{q.goal}</strong></div>
           <progress aria-label={q.title} max={q.goal} value={Math.min(value, q.goal)} />
           {value >= q.goal && <span className="learning-complete">✓ Completed</span>}
         </div>;
       })}
       </div>
-      <div className="learning-actions"><Link href="/daily" className="learning-action">Play today’s challenge →</Link>
-      {quests.every(q => (q.key === "days" ? data.days.length : data[q.key]) >= q.goal) &&
+      </details>
+      <div className="learning-actions"><Link href="#game-modes" className="learning-action">Choose a game mode →</Link>
+      {completed === 10 &&
         <button className="learning-action" onClick={() => share("Weekly quests complete")}>Download quest card</button>}</div>
     </article>
   </section>;

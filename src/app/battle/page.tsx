@@ -8,6 +8,9 @@ import { SaveStatus } from "@/components/AnswerReview";
 import ResultExtras from "@/components/ResultExtras";
 import GameSetup from "@/components/GameSetup";
 import ShareInvite from "@/components/ShareInvite";
+import DuelHistory from "@/components/DuelHistory";
+import DuelCard from "@/components/DuelCard";
+import DuelReview from "@/components/DuelReview";
 import SectionArt from "@/components/SectionArt";
 import { savePlayerProfile } from "@/lib/player-profile";
 import TopBar from "@/components/TopBar";
@@ -155,7 +158,7 @@ export default function BattlePage() {
     if (!match || !uid || !startsAt || phase !== "searching") return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setVsCount(Math.max(0, Math.ceil((startsAt - Date.now()) / 1000)));
-    setPhase(!match.startsAt && match.info[uid]?.denomKey === oppInfo?.denomKey ? "consent" : "vs");
+    setPhase(!match.startsAt && (match.kind === "friendly" || match.info[uid]?.denomKey === oppInfo?.denomKey) ? "consent" : "vs");
   }, [match, uid, phase, matchId, startsAt, oppInfo?.denomKey]);
 
   useEffect(() => {
@@ -185,7 +188,10 @@ export default function BattlePage() {
       const result = await gameRequest<Consent>({ action: "battle-consent", matchId, decision });
       setConsent(result);
       if (result.startsAt && !result.declined) { setConsentStart(result.startsAt); setPhase("vs"); }
-      if (decision === "decline" && result.declined) rematch();
+      if (decision === "decline" && result.declined) {
+        if (match?.kind === "friendly") cancelSearch();
+        else rematch();
+      }
     } catch (e) { setConsentError(e instanceof Error ? e.message : "Could not update the match."); }
     finally { setConsentBusy(false); }
   };
@@ -359,9 +365,10 @@ export default function BattlePage() {
     <TopBar title="Church Battle" />
     <section className="battle-consent-card">
       <SectionArt kind="rivals" className="battle-consent-art" />
-      <p className="feature-eyebrow">Match found</p>
-      <h2>Same denomination</h2>
-      <p>You and your opponent play for <strong>{profile.denomName}</strong>. For each question you both miss, your denomination loses {LEVEL_INFO[match?.level ?? level].weight} point{LEVEL_INFO[match?.level ?? level].weight === 1 ? "" : "s"}.</p>
+      <p className="feature-eyebrow">{match?.kind === "friendly" ? "Friend challenge" : "Match found"}</p>
+      <h2>{match?.kind === "friendly" ? "Ready for your duel?" : "Same denomination"}</h2>
+      {match?.kind === "friendly" ? <p>Play five questions with <strong>{oppInfo?.displayName ?? "your friend"}</strong>. Both players must confirm. Church rankings stay unchanged.</p>
+        : <p>You and your opponent play for <strong>{profile.denomName}</strong>. For each question you both miss, your denomination loses {LEVEL_INFO[match?.level ?? level].weight} point{LEVEL_INFO[match?.level ?? level].weight === 1 ? "" : "s"}.</p>}
       {consent?.declined ? <p role="status">Your opponent chose to find another match.</p>
         : consent?.accepted.includes(uid) ? <p role="status">Waiting for your opponent to confirm…</p> : null}
       {consentError && <p role="alert" className="admin-error">{consentError}</p>}
@@ -369,8 +376,8 @@ export default function BattlePage() {
         {!consent?.declined && !consent?.accepted.includes(uid) &&
           <button className="compact-button compact-primary" disabled={consentBusy || !consent} onClick={() => void respondToBattle("accept")}>Continue battle</button>}
         {consent?.declined || consentError
-          ? <button className="compact-button" disabled={consentBusy} onClick={rematch}>Find another opponent</button>
-          : <button className="compact-button" disabled={consentBusy || !consent} onClick={() => void respondToBattle("decline")}>Rematch</button>}
+          ? <button className="compact-button" disabled={consentBusy} onClick={match?.kind === "friendly" ? cancelSearch : rematch}>{match?.kind === "friendly" ? "Back to battles" : "Find another opponent"}</button>
+          : <button className="compact-button" disabled={consentBusy || !consent} onClick={() => void respondToBattle("decline")}>{match?.kind === "friendly" ? "Decline" : "Rematch"}</button>}
       </div>
     </section>
   </div>;
@@ -423,6 +430,13 @@ export default function BattlePage() {
           </div>
           {oppGone && !opp?.done && <p className="mt-3 text-xs text-indigo-100">Opponent left the battle.</p>}
         </div>
+        {match?.kind === "friendly" && !incomplete && save === "saved" &&
+          <section className="duel-result-card">
+            <h2>Share your duel</h2>
+            <p>Correct answers · {myResults.filter(r => r.correct).length}/5 against {Math.round(oppScore / LEVEL_INFO[match.level ?? level].weight)}/5</p>
+            <DuelCard kind="result" title={title} detail={`${myResults.filter(r => r.correct).length}/5 vs ${Math.round(oppScore / LEVEL_INFO[match.level ?? level].weight)}/5 · Friendly duel`} />
+          </section>}
+        {match?.kind === "friendly" && !incomplete && save === "saved" && <DuelReview matchId={matchId} />}
         {!incomplete && opp?.done && <section className="round-actions" aria-label="Rematch with this opponent">
           <h2 className="round-actions-title">Rematch with this opponent</h2>
           <p className="text-sm text-slate-600">Play another five-question round at {LEVEL_INFO[match?.level ?? level].name}. Both players must agree.</p>
@@ -448,7 +462,7 @@ export default function BattlePage() {
         <LevelFeedback level={match?.level ?? level} correct={myResults.filter(r => r.correct).length} progress={progress} />
         {incomplete ? <p role="status" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
           Your opponent didn’t finish. This battle wasn’t added to the church rankings.
-        </p> : <SaveStatus state={save} rank={rank} church={profile.denomName} onRetry={() => {
+        </p> : match?.kind === "friendly" && save === "saved" ? <p role="status" className="duel-history-summary">Duel saved to your history. Church rankings are unchanged.</p> : <SaveStatus state={save} rank={rank} church={profile.denomName} onRetry={() => {
           setSave("saving");
           finishGame(roundId).then(position => { setRank(position); setSave("saved"); }).catch(() => setSave("error"));
         }} />}
@@ -469,11 +483,11 @@ export default function BattlePage() {
     <button onClick={cancelSearch} className="min-h-12 rounded-2xl bg-slate-200 font-bold text-slate-700">Cancel search</button>
     <Link href="/solo" onClick={cancelSearch} className="text-center text-sm font-semibold text-indigo-600 underline">Play solo instead</Link>
   </div>;
-  return <GameSetup mode="battle" level={level} onLevel={setLevel} onStart={() => void startSearch()} error={error}
+  return <div className="duel-setup"><GameSetup mode="battle" level={level} onLevel={setLevel} onStart={() => void startSearch()} error={error}
     battleInvite={<ShareInvite profile={profile} onProfileChange={p => {
       setProfile(p);
       if (firebaseConfigured) void savePlayerProfile(p).catch(() => setError("Could not sync your player profile."));
-    }} />} />;
+    }} />} /><DuelHistory /></div>;
 }
 
 function PlayerBadge({ label, denom, loc, cls }: { label: string; denom: string; loc: string; cls: string }) {

@@ -6,7 +6,7 @@ import { gameRequest } from "@/lib/game-client";
 import { LEVEL_INFO, QUESTIONS_PER_GAME, TIME_LIMIT, type Difficulty, type Question } from "@/lib/questions";
 import type { Profile } from "@/lib/profile";
 import { BATTLE_REVEAL_MS } from "@/lib/battle-timing";
-import { roundXp } from "@/lib/player-xp";
+import { roundXp, dailyRoundXp } from "@/lib/player-xp";
 import SectionArt from "./SectionArt";
 
 const SOLO_REVEAL_MS = 2_500;
@@ -207,12 +207,15 @@ export default function QuizRunner({ level, profile, matchId, daily, opponent, o
   const correctSoFar = view.answers.filter(a => a.correct).length;
   const weight = LEVEL_INFO[level].weight;
   const gained = reveal?.correct
-    ? roundXp(weight, correctSoFar + 1, daily) - roundXp(weight, correctSoFar, daily) : 0;
+    ? daily
+      ? dailyRoundXp(correctSoFar + 1, view.score + reveal.points) - dailyRoundXp(correctSoFar, view.score)
+      : roundXp(weight, correctSoFar + 1) - roundXp(weight, correctSoFar)
+    : 0;
   return <div className="quiz-runner flex flex-col gap-6">
     {topSlot?.(reveal && nextView ? nextView.score : view.score)}
     <div className="flex items-center justify-between text-sm font-semibold text-slate-500">
       <span>Question {view.index + 1}/{QUESTIONS_PER_GAME}</span>
-      <Clock deadline={view.deadline} offset={offset} level={level} revealed={Boolean(reveal)} />
+      <Clock deadline={view.deadline} offset={offset} level={daily ? q.difficulty : level} revealed={Boolean(reveal)} />
     </div>
     <AnimatePresence mode="wait" initial={false}>
       <motion.div key={q.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}

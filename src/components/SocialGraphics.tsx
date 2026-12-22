@@ -80,7 +80,7 @@ function drawGraphic(canvas: HTMLCanvasElement, graphic: Graphic, logo?: HTMLIma
   ctx.fillStyle = "#64cbbb"; ctx.fillRect(68, 1645, 944, 3);
   ctx.fillStyle = "#ffffff"; fitted(ctx, "Play. Learn. Represent your church.", 68, 1713, 940, 36, 750);
   ctx.fillStyle = "#c1c9e3"; fitted(ctx, graphic.note, 68, 1768, 940, 25, 550);
-  fitted(ctx, `Updated ${new Date(graphic.updated).toLocaleString("en-GB", { timeZone: "UTC", dateStyle: "medium", timeStyle: "short" })} UTC`, 68, 1810, 940, 25, 550);
+  fitted(ctx, `Updated ${new Date(graphic.updated).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}`, 68, 1810, 940, 25, 550);
 }
 
 export default function SocialGraphics({ refresh }: { refresh: number }) {
@@ -117,7 +117,7 @@ export default function SocialGraphics({ refresh }: { refresh: number }) {
           const today = data.days.at(-1);
           const rows = [{ label: "Completed plays · all time", value: number(data.allTime) }];
           if (!data.partial) {
-            rows.push({ label: "Completed plays · today UTC", value: number((today?.solo ?? 0) + (today?.battle ?? 0)) });
+            rows.push({ label: "Completed plays · today", value: number((today?.solo ?? 0) + (today?.battle ?? 0)) });
             rows.push({ label: "Active players · last 7 days", value: number(data.activePlayers) });
             rows.push({ label: "Battle results · last 7 days", value: number(data.days.reduce((sum, d) => sum + d.battle, 0)) });
           }

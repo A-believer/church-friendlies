@@ -16,8 +16,8 @@ export default function AppMotion({ children }: { children: React.ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!path) return;
-    controls.set({ opacity: 0.96, y: 3 });
-    void controls.start({ opacity: 1, y: 0, transition: { duration: 0.16 } });
+    controls.set({ opacity: 0.96 });
+    void controls.start({ opacity: 1, transition: { duration: 0.16 } });
   }, [path, controls]);
   useEffect(() => {
     const element = root.current;

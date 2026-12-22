@@ -35,6 +35,7 @@ export interface MatchDoc {
   createdAt?: Timestamp;
   startsAt?: Timestamp;
   rematchOf?: string;
+  kind?: "friendly";
 }
 
 

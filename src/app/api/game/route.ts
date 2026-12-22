@@ -1,5 +1,5 @@
 import { verifiedPlayer } from "@/lib/player-auth";
-import { GameError, startRound, answerRound, finishRound, resumeRound, learningProgress, battleConsent, battleRematch } from "@/lib/game-security";
+import { GameError, startRound, answerRound, finishRound, resumeRound, learningProgress, battleConsent, battleRematch, friendlyHistory, friendlyReview } from "@/lib/game-security";
 
 const headers = { "Cache-Control": "no-store" };
 
@@ -40,6 +40,8 @@ export async function POST(request: Request) {
     const uid = await authenticated(request);
     let result;
     if (body.action === "learning-progress") result = await learningProgress(uid);
+    else if (body.action === "friendly-history") result = await friendlyHistory(uid);
+    else if (body.action === "friendly-review") result = await friendlyReview(uid, body.matchId);
     else if (body.action === "battle-consent") result = await battleConsent(uid, body.matchId, body.decision);
     else if (body.action === "battle-rematch") result = await battleRematch(uid, body.matchId, body.decision);
     else if (body.action === "start") result = await startRound(uid, body.level, body.matchId, body.profile, body.daily === true);

@@ -49,7 +49,7 @@ export async function calculateWeek(week: string): Promise<WeeklyReport> {
     for (const doc of docs) {
       const f = doc.fields;
       const version = Number(f.scoringVersion?.integerValue ?? 0);
-      if (f.voided?.booleanValue || ![2, 3, 4, 5, 6].includes(version)) continue;
+      if (f.voided?.booleanValue || f.friendly?.booleanValue || ![2, 3, 4, 5, 6].includes(version)) continue;
       const key = f.denomKey?.stringValue, uid = f.uid?.stringValue;
       if (!key || !uid) continue;
       const weight = version === 3 ? ({ easy: 1, medium: 2, hard: 3, expert: 4 } as Record<string, number>)[f.level?.stringValue ?? ""] ?? 1 : 1;

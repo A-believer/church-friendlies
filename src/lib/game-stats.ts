@@ -6,6 +6,8 @@ export type GameStatRow = {
   points: number;
   scoringVersion: number;
   level?: string;
+  mixedDaily?: boolean;
+  correctCount?: number;
   voided: boolean;
   createdAt: string;
 };
@@ -45,14 +47,14 @@ export function summarizeGames(rows: GameStatRow[], now: Date, allTime: number, 
     bucket[row.mode]++;
     if (row.uid) { bucket.players.add(row.uid); players.add(row.uid); }
     const level = levels.find(l => l.level === row.level);
-    if (level && row.scoringVersion >= 3 && Number.isFinite(row.points)) {
+    if (level && !row.mixedDaily && row.scoringVersion >= 3 && Number.isFinite(row.points)) {
       level.games++; level.points += row.points;
     }
-    if (row.scoringVersion >= 2 && Number.isFinite(row.points)) {
+    if (row.scoringVersion >= 2 && Number.isFinite(row.points) && (!row.mixedDaily || (row.correctCount ?? -1) >= 0)) {
       const weight = row.scoringVersion >= 6 && level ? LEVEL_INFO[level.level as keyof typeof LEVEL_INFO].weight
         : row.scoringVersion >= 4 && level
           ? (({ easy: 1, medium: 2, hard: 3, expert: row.scoringVersion === 4 ? 5 : 4 } as Record<string, number>)[level.level] ?? 1) : 1;
-      const correct = row.points / weight;
+      const correct = row.mixedDaily && typeof row.correctCount === "number" ? row.correctCount : row.points / weight;
       bucket.sum += correct; bucket.scored++; sum += correct; scored++;
     }
   }

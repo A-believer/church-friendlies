@@ -226,7 +226,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
       </div>
     </section>
     {reportError && <p role="alert" className="admin-error">{reportError}</p>}
-    <p className="admin-note">Visitors are browser IDs, not verified people. Sessions are tracked per tab and restart after 30 minutes of inactivity or at UTC midnight. Visitor-to-play links and sessions are counted from this update onward. Completed plays exclude voided results and can include untracked browsers. Battle results count per player.</p>
+    <p className="admin-note">Visitors are browser IDs, not verified people. Sessions are tracked per tab and restart after 30 minutes of inactivity or at the end of the reporting day. Visitor-to-play links and sessions are counted from this update onward. Completed plays exclude voided results and can include untracked browsers. Battle results count per player.</p>
     </>}
     {tab === "stats" && <GameStatsPanel refresh={refresh} />}
     {tab === "activities" && <ActivityTable refresh={refresh} />}
@@ -236,7 +236,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
     {tab === "questions" && <QuestionManager refresh={refresh} />}
     {tab === "visitors" && <section className="admin-panel grid gap-3">
       <h3 className="text-xl font-black">Visitors by day</h3>
-      <label className="admin-filter">Date (UTC)
+      <label className="admin-filter">Date
         <input type="date" className="admin-input" value={day} max={today()} onChange={(e) => changeDay(e.target.value)} />
       </label>
       <div className="admin-stats audience-stats">
@@ -275,7 +275,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
     {tab === "live" && <LiveDetails refresh={refresh} />}
     {selectedVisitor && <Modal title="Visitor details" onClose={() => setSelectedVisitor(null)}>
       <dl className="admin-details"><dt>Browser ID</dt><dd className="break-all">{selectedVisitor.id}</dd>
-        <dt>Day (UTC)</dt><dd>{selectedVisitor.day}</dd><dt>First visit that day</dt><dd>{formatDate(selectedVisitor.firstSeen)}</dd>
+        <dt>Day</dt><dd>{selectedVisitor.day}</dd><dt>First visit that day</dt><dd>{formatDate(selectedVisitor.firstSeen)}</dd>
         <dt>Play status</dt><dd>{selectedVisitor.played ? "Played" : "No tracked play"}</dd></dl>
     </Modal>}
     </div>

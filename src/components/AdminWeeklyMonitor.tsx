@@ -29,7 +29,7 @@ export default function AdminWeeklyMonitor({ refresh }: { refresh: number }) {
   return <section className="admin-panel grid gap-4">
     <div className="admin-heading">
       <div><p className="admin-eyebrow">Weekly competition</p><h3 className="text-xl font-black">Leaderboard monitor</h3></div>
-      <label className="admin-filter">Week starting Sunday (UTC)
+      <label className="admin-filter">Week starting Sunday
         <select className="admin-input" value={week} onChange={e => { setData(null); setWeek(e.target.value); }}>
           {weeks.map((w, i) => <option value={w} key={w}>{w}{i === 0 ? " · Current" : ""}</option>)}
         </select>
@@ -38,7 +38,7 @@ export default function AdminWeeklyMonitor({ refresh }: { refresh: number }) {
     {error && <p className="admin-error" role="alert">{error}</p>}
     {!report && !error && <p role="status">Loading weekly results…</p>}
     {report && <>
-      <p className="admin-note">{report.finalized ? "Finalized weekly results" : "Live standings · refreshes every minute"} · Sunday 00:00 UTC reset</p>
+      <p className="admin-note">{report.finalized ? "Finalized weekly results" : "Live standings · refreshes every minute"} · Resets at the end of Saturday</p>
       <div className="admin-stats audience-stats">
         {[
           ["Games", report.metrics.games], ["Battle entries", report.metrics.battles],

@@ -9,6 +9,7 @@ import type { Profile } from "@/lib/profile";
 import ControlIcon from "./ControlIcon";
 import { DIFFICULTY_UNLOCK } from "@/lib/game-unlocks";
 import { usePlayerLevel } from "@/lib/use-player-level";
+import DuelCard from "./DuelCard";
 
 export default function ShareInvite({ profile, onProfileChange }: {
   profile: Profile; onProfileChange: (profile: Profile) => void;
@@ -63,7 +64,7 @@ export default function ShareInvite({ profile, onProfileChange }: {
         <button type="button" onClick={() => dialog.current?.close()} aria-label="Close invite" className="close-invite">×</button>
       </div>
       {!id ? <form className="mt-4 grid gap-3" onSubmit={e => { e.preventDefault(); void create(); }}>
-        <p className="text-sm">Invite a friend to play the same five questions.</p>
+        <p className="text-sm">Invite a friend to the same five questions. Friends from any church can join. The first three friendly duels each day can earn XP. Church rankings stay unchanged.</p>
         <label className="admin-filter">Your player name
           <input className="admin-input" value={name} maxLength={40} required placeholder="Name your friend will see" onChange={e => setName(e.target.value)} />
         </label>
@@ -81,7 +82,7 @@ export default function ShareInvite({ profile, onProfileChange }: {
             </option>)}
           </select>
         </label>
-        <p className="text-xs text-slate-500">Your name and church will appear on the challenge link. The first eligible friend to accept joins.</p>
+        <p className="text-xs text-slate-500">Your name and church appear on the challenge link. The first friend to accept joins. Links expire after 24 hours.</p>
         {!firebaseConfigured && <p role="alert">Online challenges require Firebase.</p>}
         <button className="invite-action" disabled={busy || !firebaseConfigured || !name.trim()}>{busy ? "Creating…" : "Create challenge link"}</button>
       </form> : <div className="mt-4 grid gap-3">
@@ -93,6 +94,7 @@ export default function ShareInvite({ profile, onProfileChange }: {
           <button className="invite-trigger" onClick={() => void copy()}>Copy message</button>
         </div>
         <Link className="invite-action" href={`/challenge/${id}`}>Open waiting room</Link>
+        <DuelCard kind="invite" title={`${name.trim()}’s Bible challenge`} detail={`${LEVEL_INFO[level].name} · 5 questions`} link={url} />
         <button className="text-sm underline" onClick={() => { setId(""); setUrl(""); setStatus(""); }}>Create another challenge</button>
       </div>}
       <p role="status" className="mt-3 text-sm">{status}</p>

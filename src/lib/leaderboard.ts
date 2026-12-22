@@ -2,6 +2,7 @@ import { ensureSignedIn } from "./firebase";
 import { gameRequest } from "./game-client";
 import { linkCompletedGame } from "./visit-tracking";
 import { trackEvent } from "./analytics";
+import { recordShareMilestone } from "./progress-sharing";
 
 export async function finishGame(roundId: string) {
   const { activityId, xp, awarded } = await gameRequest<{ activityId: string; xp: number; awarded: boolean }>({ action: "finish", roundId });
@@ -14,6 +15,7 @@ export async function finishGame(roundId: string) {
     }
   } catch {}
   const user = await ensureSignedIn();
+  if (awarded) recordShareMilestone(user.uid, activityId, xp);
   void user.getIdToken().then(token => linkCompletedGame(activityId, token)).catch(() => {});
   try { return (await denominationRank())?.rank ?? null; } catch { return null; }
 }

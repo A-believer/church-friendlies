@@ -22,3 +22,9 @@ export function roundXp(weight: number, correct: number, daily = false) {
   if (correct <= 0) return 0;
   return 20 + correct * (10 + 5 * (weight - 1)) + (correct === 5 ? 25 : 0) + (daily ? 15 : 0);
 }
+
+// Daily points are the sum of the individual question weights.
+export function dailyRoundXp(correct: number, points: number) {
+  if (correct <= 0) return 0;
+  return 20 + correct * 10 + 5 * (points - correct) + (correct === 5 ? 25 : 0) + 15;
+}

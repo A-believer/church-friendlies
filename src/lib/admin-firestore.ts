@@ -10,6 +10,7 @@ type FireDocument = { name: string; fields: Record<string, Value>; updateTime: s
 export type Activity = {
   id: string; uid: string; denomKey: string; denomName: string; denomAbbr: string;
   country: string; mode: "solo" | "battle"; points: number; won: boolean; voided: boolean; createdAt: string; scoringVersion: number; level?: string;
+  mixedDaily?: boolean; correctCount?: number;
 };
 
 let cached: { token: string; expires: number } | undefined;
@@ -87,6 +88,8 @@ function decode(doc: FireDocument): Activity {
     denomName: str("denomName"), denomAbbr: str("denomAbbr"), country: str("country"),
     mode: str("mode") as Activity["mode"], points: Number(f.points?.integerValue ?? 0),
     level: str("level") || undefined,
+    mixedDaily: f.mixedDaily?.booleanValue ?? false,
+    correctCount: f.correctCount?.integerValue !== undefined ? Number(f.correctCount.integerValue) : undefined,
     scoringVersion: Number(f.scoringVersion?.integerValue ?? 1),
     won: f.won?.booleanValue ?? false, voided: f.voided?.booleanValue ?? false,
     createdAt: f.createdAt?.timestampValue ?? "",
@@ -428,7 +431,7 @@ export async function editActivity(id: string, changes: Pick<Activity, "country"
   if (!/^[a-zA-Z0-9]{20}$/.test(id)) throw new Error("Invalid activity ID.");
   const doc = await firestore(`/activities/${id}`) as FireDocument;
   const old = decode(doc);
-  if (changes.points > (old.scoringVersion >= 5 ? 5 * (old.scoringVersion >= 6 ? (LEVEL_INFO[old.level as Difficulty]?.weight ?? 1) : (({ easy: 1, medium: 2, hard: 3, expert: 4 } as Record<string, number>)[old.level ?? "easy"] ?? 1)) : old.scoringVersion === 4 ? 25 : old.scoringVersion === 3 || old.scoringVersion === 2 ? 5 : old.mode === "solo" ? 950 : 1050) || (old.mode === "solo" && changes.won)) {
+  if (changes.points > (old.mixedDaily ? 15 : old.scoringVersion >= 5 ? 5 * (old.scoringVersion >= 6 ? (LEVEL_INFO[old.level as Difficulty]?.weight ?? 1) : (({ easy: 1, medium: 2, hard: 3, expert: 4 } as Record<string, number>)[old.level ?? "easy"] ?? 1)) : old.scoringVersion === 4 ? 25 : old.scoringVersion === 3 || old.scoringVersion === 2 ? 5 : old.mode === "solo" ? 950 : 1050) || (old.mode === "solo" && changes.won)) {
     throw new Error("Invalid score or win for this mode.");
   }
   if (!/^[a-zA-Z0-9_-]{1,60}$/.test(old.denomKey)) throw new Error("Invalid denomination.");
@@ -443,6 +446,7 @@ export async function editActivity(id: string, changes: Pick<Activity, "country"
   const fields = {
     country: { stringValue: changes.country }, points: integer(changes.points),
     won: { booleanValue: changes.won }, voided: { booleanValue: changes.voided },
+    ...(old.mixedDaily && changes.points !== old.points ? { correctCount: integer(-1) } : {}),
   };
   await firestore(":commit", { method: "POST", body: JSON.stringify({ writes: [
     { update: { name: doc.name, fields }, updateMask: { fieldPaths: Object.keys(fields) }, currentDocument: { updateTime: doc.updateTime } },

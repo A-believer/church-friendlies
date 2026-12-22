@@ -11,9 +11,12 @@ import { savePlayerProfile } from "@/lib/player-profile";
 import TopBar from "./TopBar";
 import FeatureBanner from "./FeatureBanner";
 import { LEVEL_INFO } from "@/lib/questions";
+import { DIFFICULTY_UNLOCK } from "@/lib/game-unlocks";
+import { usePlayerLevel } from "@/lib/use-player-level";
 
 export default function ChallengeScreen({ id }: { id: string }) {
   const router = useRouter();
+  const player = usePlayerLevel();
   const { profile, setProfile, loaded } = useProfile();
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [uid, setUid] = useState("");
@@ -69,8 +72,9 @@ export default function ChallengeScreen({ id }: { id: string }) {
   }
 
   const expired = challenge?.createdAt && now >= challenge.createdAt.toMillis() + 86_400_000;
+  const locked = challenge && player.level < DIFFICULTY_UNLOCK[challenge.level];
   return <div className="grid gap-4">
-    <TopBar title="Friend challenge" />
+    <TopBar title="Friendly duel" />
     {!valid && <p role="alert">This challenge link is invalid.</p>}
     {!firebaseConfigured && <p role="alert">Online challenges are unavailable until Firebase is configured.</p>}
     {valid && loaded && !profile && <section className="admin-panel grid gap-3">
@@ -80,11 +84,12 @@ export default function ChallengeScreen({ id }: { id: string }) {
     </section>}
     {error && <p className="admin-error" role="alert">{error}</p>}
     {profile && valid && firebaseConfigured && !challenge && !error && <p role="status">Loading challenge…</p>}
-    {challenge && <FeatureBanner kind="rivals"><p className="feature-eyebrow">Private battle</p>
+    {challenge && <FeatureBanner kind="rivals"><p className="feature-eyebrow">Friendly duel</p>
       <h2 className="text-2xl font-black">{uid === challenge.hostUid ? "Your friend challenge" : `${challenge.host.displayName} challenged you`}</h2>
     </FeatureBanner>}
     {challenge && <section className="admin-panel grid gap-4">
       <p>{challenge.host.denomName} · {LEVEL_INFO[challenge.level]?.name} · 5 questions</p>
+      {challenge.kind === "friendly" && <p className="admin-note">Both players confirm before the quiz starts. Friendly duels do not change church rankings.</p>}
       {challenge.status === "cancelled" || expired ? <p>This challenge is no longer available.</p>
         : challenge.status === "active" ? <p>This challenge has already started.</p>
         : uid === challenge.hostUid ? <>
@@ -96,7 +101,8 @@ export default function ChallengeScreen({ id }: { id: string }) {
                 onChange={e => setName(e.target.value)} />
             </label>
             <p className="admin-note">Playing for {profile?.denomName}. Your name and church will be shown to your opponent.</p>
-            <button className="admin-primary" disabled={busy}>Accept challenge</button>
+            {locked && <p className="admin-note">Reach player level {DIFFICULTY_UNLOCK[challenge.level]} to play this difficulty.</p>}
+            <button className="admin-primary" disabled={busy || !player.ready || Boolean(locked)}>Accept challenge</button>
           </form>}
     </section>}
   </div>;

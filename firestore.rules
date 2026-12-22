@@ -50,13 +50,23 @@ service cloud.firestore {
         && p.denomAbbr is string && p.denomAbbr.size() > 0 && p.denomAbbr.size() <= 60
         && p.location is string && p.location.size() > 0 && p.location.size() <= 80;
     }
+    function canPlayLevel(uid, level) {
+      let path = /databases/$(database)/documents/playerXp/$(uid);
+      let xp = exists(path) ? get(path).data.get('xp', 0) : 0;
+      return level in ['easy', 'medium']
+        || (level == 'apologist' && xp >= 100)
+        || (level == 'hard' && xp >= 210)
+        || (level == 'expert' && xp >= 460);
+    }
     match /challenges/{id} {
       allow get: if signedIn();
       allow list, delete: if false;
       allow create: if signedIn() && id.matches('^[a-zA-Z0-9]{20}$')
-        && request.resource.data.keys().hasOnly(['hostUid', 'host', 'level', 'status', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['hostUid', 'host', 'level', 'kind', 'status', 'createdAt'])
+        && request.resource.data.get('kind', 'friendly') == 'friendly'
         && request.resource.data.hostUid == request.auth.uid
         && namedPlayerOk(request.resource.data.host)
+        && canPlayLevel(request.auth.uid, request.resource.data.level)
         && request.resource.data.level in ['easy', 'medium', 'apologist', 'hard', 'expert']
         && request.resource.data.status == 'waiting'
         && request.resource.data.createdAt == request.time;
@@ -65,12 +75,14 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
           && request.resource.data.status == 'cancelled')
         || (request.auth.uid != resource.data.hostUid
+          && canPlayLevel(request.auth.uid, resource.data.level)
           && request.time < resource.data.createdAt + duration.value(24, 'h')
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'guestUid'])
           && request.resource.data.status == 'active' && request.resource.data.guestUid == request.auth.uid
           && getAfter(matchPath(id)).data.players == [resource.data.hostUid, request.auth.uid]
           && getAfter(matchPath(id)).data.info[resource.data.hostUid] == resource.data.host
           && namedPlayerOk(getAfter(matchPath(id)).data.info[request.auth.uid])
+          && getAfter(matchPath(id)).data.get('kind', '') == resource.data.get('kind', '')
           && getAfter(matchPath(id)).data.level == resource.data.level)
       );
     }
@@ -132,7 +144,7 @@ service cloud.firestore {
       allow read: if signedIn() && request.auth.uid in resource.data.players;
 
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['players', 'info', 'questionIds', 'level', 'seed', 'createdAt', 'expireAt'])
+        && request.resource.data.keys().hasOnly(['players', 'info', 'questionIds', 'level', 'seed', 'createdAt', 'expireAt', 'kind'])
         && request.resource.data.players is list && request.resource.data.players.size() == 2
         && request.resource.data.players[0] != request.resource.data.players[1]
         && request.auth.uid in request.resource.data.players
@@ -144,6 +156,7 @@ service cloud.firestore {
             && getAfter(challengePath(matchId)).data.status == 'active'
             && getAfter(challengePath(matchId)).data.guestUid == request.auth.uid)
           || (!exists(challengePath(matchId))
+            && !request.resource.data.keys().hasAny(['kind'])
             && getAfter(queuePath(request.resource.data.players[0])).data.matchId == matchId
             && getAfter(queuePath(request.resource.data.players[1])).data.matchId == matchId
             && queuePairAllowed(request.resource.data.players[0], request.resource.data.players[1])

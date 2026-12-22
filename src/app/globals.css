@@ -995,6 +995,15 @@ body { background: #f5f5fc; color: var(--ink); }
 .learning-badges span[data-earned="true"] { background: var(--surface); color: var(--ink); }
 .learning-description { font-size: .9rem; line-height: 1.45; }
 .learning-quest-list { display: grid; gap: 12px; }
+.learning-quest-dropdown > summary { cursor: pointer; list-style: none; }
+.learning-quest-dropdown > summary::-webkit-details-marker { display: none; }
+.learning-quest-dropdown > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 10px; }
+.learning-quest-title { display: block; font-family: Georgia, "Times New Roman", serif; font-size: clamp(1.4rem, 4vw, 1.8rem); font-weight: 700; }
+.learning-dropdown-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .9rem; font-weight: 800; }
+.learning-chevron { display: inline-grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--goal-edge); border-radius: 50%; background: var(--surface); transition: transform .2s; }
+.learning-quest-dropdown[open] .learning-chevron { transform: rotate(180deg); }
+.learning-quest-dropdown[open] > .learning-description { margin: 12px 0; }
+.home-games { scroll-margin-top: 90px; }
 .learning-quest { display: grid; gap: 5px; font-size: .9rem; font-weight: 700; }
 .learning-quest progress { width: 100%; height: 9px; border: 0; border-radius: 10px; overflow: hidden; background: var(--surface); accent-color: #8160c4; }
 .learning-quest progress::-webkit-progress-bar { background: var(--surface); border-radius: 10px; }
@@ -1065,13 +1074,69 @@ body { background: #f5f5fc; color: var(--ink); }
 .battle-consent-art { width: 110px; height: auto; }
 .battle-consent-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
 
+.duel-setup { display: grid; gap: 20px; }
+.duel-history, .duel-result-card {
+  display: grid; gap: 12px; padding: clamp(15px, 3.5vw, 24px);
+  border: 1px solid var(--violet-edge); border-bottom-width: 4px;
+  border-radius: 24px; background: var(--surface); color: var(--ink);
+  box-shadow: 0 12px 24px -15px var(--shadow-color);
+}
+.duel-history { width: min(100%, 640px); margin-inline: auto; }
+.duel-history-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.duel-history-heading > .section-art { width: 76px; }
+.duel-history h2, .duel-result-card h2 {
+  font-family: Georgia, "Times New Roman", serif; font-size: 1.5rem; font-weight: 700;
+}
+.duel-history-summary { color: var(--muted); font-size: .9rem; }
+.duel-badges, .duel-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.duel-badges span {
+  border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px;
+  background: var(--soft); color: var(--muted); font-size: .78rem; font-weight: 800;
+}
+.duel-badges span[data-earned="true"] {
+  background: var(--gold-tint); color: var(--gold-ink); border-color: var(--gold-edge);
+}
+.duel-history details summary { cursor: pointer; font-weight: 800; color: var(--accent); }
+.duel-history-list { display: grid; gap: 8px; margin-top: 10px; }
+.duel-history-list li {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 10px; border: 1px solid var(--line); border-radius: 12px; font-size: .85rem;
+}
+.duel-history-list small { display: block; color: var(--muted); }
+.duel-result-card { background: var(--gold-tint); color: var(--gold-ink); border-color: var(--gold-edge); }
+.duel-card-status { font-size: .8rem; }
+.duel-review { gap: 10px; }
+.duel-review-item { display: grid; gap: 5px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; font-size: .9rem; }
+.duel-review-item h3 { font-weight: 900; }
+@media (max-width: 480px) {
+  .duel-history, .duel-result-card { border-radius: 19px; }
+}
+
 /* Keep navigation visible while the page scrolls. */
-.app-topbar, .home-header, .admin-topbar {
+header {
   position: sticky;
   top: 0;
   z-index: 30;
   background: var(--surface);
 }
+html { scroll-padding-top: 110px; }
+.streak-card {
+  background: linear-gradient(135deg, var(--coral-tint), var(--surface));
+  border-bottom-color: var(--coral-edge);
+}
+.streak-count { font-size: clamp(2rem, 6vw, 3rem); font-weight: 900; line-height: 1.1; }
+.streak-count span { font-size: 1rem; font-weight: 750; }
+.streak-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .35rem; }
+.streak-day { display: grid; justify-items: center; gap: .3rem; }
+.streak-day span {
+  display: grid; place-items: center; width: min(100%, 38px); aspect-ratio: 1;
+  border: 1px solid var(--coral-edge); border-radius: 50%; background: var(--surface); font-weight: 900;
+}
+.streak-day span[data-complete="true"] { background: #a84c2c; color: white; }
+.streak-day small { font-size: .72rem; font-weight: 750; }
+.progress-share-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.progress-share-actions p { flex-basis: 100%; }
+.progress-dialog { margin: auto; width: min(92vw, 420px); padding: 1.5rem; }
 .app-topbar { padding-top: 8px; }
 .admin-topbar {
   height: 64px;
