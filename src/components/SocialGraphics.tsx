@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { COUNTRIES } from "@/lib/locations";
+import { useTableInsight } from "@/components/AdminInsights";
 import type { BoardEntry, StandingKey } from "@/lib/admin-firestore";
 import type { GameReport } from "@/lib/game-stats";
 
@@ -12,7 +12,6 @@ const boards: Record<StandingKey, string> = {
 type Kind = "leaderboard" | "games" | "community";
 type Row = { label: string; value: string; rank?: number };
 type Graphic = { title: string; subtitle: string; rows: Row[]; updated: string; note: string };
-type Audience = { total: number; played: number; sessions: number; plays: number };
 const number = (n: number) => n.toLocaleString("en-US");
 
 async function load<T>(url: string, signal: AbortSignal): Promise<T> {
@@ -41,7 +40,7 @@ function fitted(ctx: CanvasRenderingContext2D, text: string, x: number, y: numbe
   ctx.fillText(text, x, y);
 }
 
-function drawGraphic(canvas: HTMLCanvasElement, graphic: Graphic) {
+function drawGraphic(canvas: HTMLCanvasElement, graphic: Graphic, logo?: HTMLImageElement) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   ctx.fillStyle = "#141425"; ctx.fillRect(0, 0, 1080, 1920);
@@ -52,8 +51,7 @@ function drawGraphic(canvas: HTMLCanvasElement, graphic: Graphic) {
   }
   ctx.restore();
   ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
-  ctx.fillStyle = "#ffd16b"; rounded(ctx, 68, 84, 58, 58, 16);
-  ctx.fillStyle = "#362451"; ctx.fillRect(93, 95, 8, 36); ctx.fillRect(82, 105, 30, 8);
+  if (logo) ctx.drawImage(logo, 68, 84, 58, 58);
   ctx.fillStyle = "#ffffff"; fitted(ctx, "CHURCH FRIENDLIES", 146, 124, 800, 34, 800);
   ctx.fillStyle = "#ffd16b"; fitted(ctx, graphic.subtitle.toUpperCase(), 68, 220, 940, 29, 750);
   ctx.fillStyle = "#ffffff"; fitted(ctx, graphic.title, 68, 303, 944, 62, 850);
@@ -86,6 +84,7 @@ function drawGraphic(canvas: HTMLCanvasElement, graphic: Graphic) {
 }
 
 export default function SocialGraphics({ refresh }: { refresh: number }) {
+  const insight = useTableInsight("activities", {}, refresh);
   const [kind, setKind] = useState<Kind>("leaderboard");
   const [board, setBoard] = useState<StandingKey>("all");
   const [limit, setLimit] = useState<5 | 10>(5);
@@ -125,14 +124,13 @@ export default function SocialGraphics({ refresh }: { refresh: number }) {
           next = { title: "Game activity", subtitle: "Community stats", rows, updated: data.updatedAt,
             note: "Completed player results · Battle results count per player" };
         } else {
-          const data = await load<Audience>("/api/admin/audience", signal);
-          next = { title: "Community reach", subtitle: "All-time audience", updated: new Date().toISOString(),
+          const data = await load<{ updatedAt: string; periods: { key: string; players: number; results: number }[] }>("/api/admin/insights?kind=periods", signal);
+          const all = data.periods.find(p => p.key === "all")!;
+          next = { title: "Thank you for playing", subtitle: "All-time participation", updated: data.updatedAt,
             rows: [
-              { label: "Unique visitors · browsers", value: number(data.total) },
-              { label: "Visitors who played · tracked browsers", value: number(data.played) },
-              { label: "Visit sessions · since tracking update", value: number(data.sessions) },
-              { label: "Completed plays · player results", value: number(data.plays) },
-            ], note: "Visitor-to-play links tracked since the latest update" };
+              { label: "Unique players with completed games", value: number(all.players) },
+              { label: "Completed player results", value: number(all.results) },
+            ], note: "Players count distinct accounts; battle results count per player" };
         }
         if (!signal.aborted) { setGraphic(next); setError(""); setPausedForQuota(false); }
       } catch (err) {
@@ -156,7 +154,15 @@ export default function SocialGraphics({ refresh }: { refresh: number }) {
     return () => { controller.abort(); if (timer) clearTimeout(timer); };
   }, [kind, board, limit, country, auto, reload, refresh]);
 
-  useEffect(() => { if (canvas.current && graphic) drawGraphic(canvas.current, graphic); }, [graphic]);
+  useEffect(() => {
+    const target = canvas.current;
+    if (!target || !graphic) return;
+    const logo = new Image();
+    logo.onload = () => drawGraphic(target, graphic, logo);
+    logo.src = "/brand/mark.svg";
+    drawGraphic(target, graphic);
+    return () => { logo.onload = null; };
+  }, [graphic]);
 
   function makeBlob(): Promise<Blob> {
     return new Promise((resolve, reject) => {
@@ -199,8 +205,8 @@ export default function SocialGraphics({ refresh }: { refresh: number }) {
           </label>
           <label className="admin-filter">Location
             <select className="admin-input" value={country} onChange={e => setCountry(e.target.value)}>
-              <option value="">Worldwide</option><option value="Unknown">Unknown</option>
-              {COUNTRIES.map(c => <option key={c}>{c}</option>)}
+              <option value="">Worldwide</option>
+              {insight.data?.countries.map(c => <option key={c}>{c}</option>)}
             </select>
           </label>
           <label className="admin-filter">Number of denominations

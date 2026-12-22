@@ -19,7 +19,7 @@ export async function GET(request: Request) {
     if (!ACTIVITY_SORTS.includes(sort as ActivitySort) || !["asc", "desc"].includes(direction)
       || !["", "solo", "battle"].includes(filter) || !["", "active", "voided"].includes(status)
       || !["", "easy", "medium", "hard", "expert", "legacy"].includes(level)
-      || (country && country !== "Unknown" && !COUNTRIES.includes(country))) {
+      || country.length > 80) {
       return NextResponse.json({ error: "Invalid table options." }, { status: 400, headers });
     }
     return NextResponse.json(await listActivities(params.get("pageToken") ?? "", sort as ActivitySort, direction as "asc" | "desc", filter, country, status, level, search), { headers });

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 type Row = { uid: string; gamerId: string; referrerUid?: string; referralState?: string; suspended?: boolean; linkedAt?: string; rewardedAt?: string; rewardXp?: number };
 type Audit = { id: string; action: string; target: string; reason: string; details: string; createdAt: string };
 type Settings = { enabled: boolean; xp: number };
-type Report = { settings: Settings; rows: Row[]; nextPageToken: string; audit: Audit[]; auditNextPageToken: string };
+type Report = { settings: Settings; rows: Row[]; identityTotal: number; auditTotal: number; nextPageToken: string; audit: Audit[]; auditNextPageToken: string };
 type Action = { action: string; target: string; settings?: Settings };
 const date = (value?: string) => value ? new Date(value).toLocaleString() : "—";
 
@@ -98,7 +98,7 @@ export default function AdminReferrals({ refresh }: { refresh: number }) {
           <button className="admin-button">Search</button>
         </form>
         <label><input type="checkbox" checked={linkedOnly} onChange={e => setLinkedOnly(e.target.checked)} /> Show linked referrals only</label>
-        <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Player / gamer ID</th><th>Inviter UID</th><th>Status</th><th>Actions</th></tr></thead>
+        <div className="admin-table-wrap"><table className="admin-table"><caption className="admin-table-total">{rows.length} loaded matching entries · {data.identityTotal.toLocaleString()} identities total</caption><thead><tr><th>Player / gamer ID</th><th>Inviter UID</th><th>Status</th><th>Actions</th></tr></thead>
           <tbody>{rows.map(r => <tr key={r.uid}><td><strong>{r.gamerId}</strong><br /><small>{r.uid}</small></td>
             <td>{r.referrerUid || "—"}<br /><small>{date(r.linkedAt)}</small></td><td>{r.referralState || "Unlinked"}{r.suspended ? " · ID suspended" : ""}
               {Boolean(r.rewardXp) && <><br /><small>{r.rewardXp} XP · {date(r.rewardedAt)}</small></>}</td>
@@ -113,7 +113,7 @@ export default function AdminReferrals({ refresh }: { refresh: number }) {
         <p className="admin-note">Suspend ID blocks new claims and holds rewards for that inviter. Search an exact gamer ID to find its owner and linked invitees. Search may require loading more pages.</p>
       </div>
       <div className="grid gap-3"><h4 className="font-black">Admin audit log</h4>
-        <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Date</th><th>Action</th><th>Target</th><th>Reason</th><th>Details</th></tr></thead>
+        <div className="admin-table-wrap"><table className="admin-table"><caption className="admin-table-total">{data.audit.length} loaded entries · {data.auditTotal.toLocaleString()} audit entries total</caption><thead><tr><th>Date</th><th>Action</th><th>Target</th><th>Reason</th><th>Details</th></tr></thead>
           <tbody>{data.audit.map(a => <tr key={a.id}><td>{date(a.createdAt)}</td><td>{a.action}</td><td>{a.target}</td><td>{a.reason}</td><td>{a.details}</td></tr>)}</tbody></table></div>
         {!data.audit.length && <p className="admin-note">No admin changes recorded yet.</p>}
         {data.auditNextPageToken && <button className="admin-button" disabled={busy} onClick={() => void more(true)}>Load older changes</button>}

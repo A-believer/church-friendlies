@@ -616,6 +616,34 @@ main:has(.admin-shell) { max-width: 78rem; }
   .admin-content .game-stat-cards .admin-stat { display: grid; }
 }
 
+/* The administration workspace uses the full viewport. */
+main:has(.admin-shell) { max-width: none; padding: 0; min-height: 100dvh; }
+main:has(.admin-shell) > div > footer, main:has(.admin-shell) > footer { display: none; }
+.admin-shell { display: block; min-height: 100dvh; }
+.admin-topbar { padding: 14px 24px; }
+.admin-page-heading { padding: 22px 26px; }
+.admin-workspace { grid-template-columns: 16rem minmax(0, 1fr); gap: 0; align-items: start; }
+.admin-navigation { position: sticky; top: 0; height: 100dvh; overflow-y: auto; align-content: start;
+  border-radius: 0; border-width: 1px 1px 0 0; padding: 12px; }
+.admin-collapse { margin-bottom: 8px; text-align: left; }
+.admin-content { padding: clamp(14px, 2.5vw, 32px); align-content: start; }
+.admin-workspace.nav-collapsed { grid-template-columns: 4.5rem minmax(0, 1fr); }
+.nav-collapsed .admin-nav-item > span:last-child { display: none; }
+.nav-collapsed .admin-nav-item { justify-content: center; padding: 7px 2px; }
+.admin-table-total { color: var(--muted); text-align: left; font-size: .85rem; padding: 8px 0; }
+.admin-table-total strong { color: var(--ink); }
+.admin-table-wrap .admin-table-total { padding: 10px 12px; }
+@media (max-width: 850px) {
+  .admin-workspace, .admin-workspace.nav-collapsed { grid-template-columns: minmax(0, 1fr); }
+  .admin-navigation { position: static; height: auto; display: flex; overflow-x: auto; overflow-y: hidden;
+    border-width: 1px 0; padding: 8px; }
+  .admin-collapse { display: none; }
+  .nav-collapsed .admin-nav-item > span:last-child { display: block; }
+  .admin-page-heading { padding: 14px; }
+  .admin-topbar { padding: 12px 14px; }
+  .admin-content { padding: 12px; }
+}
+
 /* Player dashboard */
 .dashboard-brand, .player-card, .player-heading, .daily-heading, .daily-link, .church-actions {
   display: flex; align-items: center; gap: 12px;

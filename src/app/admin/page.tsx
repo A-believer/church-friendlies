@@ -9,6 +9,7 @@ import QuestionManager from "@/components/QuestionManager";
 import AdminProgression from "@/components/AdminProgression";
 import AdminReferrals from "@/components/AdminReferrals";
 import SectionArt from "@/components/SectionArt";
+import { ActivityLog, CommunityInsights, LiveDetails, TableTotal, useTableInsight } from "@/components/AdminInsights";
 import { COUNTRIES } from "@/lib/locations";
 import { ADMIN_PAGE_SIZE } from "@/lib/admin-pagination";
 import type { Activity, ActivitySort, BoardEntry, Standings, StandingKey } from "@/lib/admin-firestore";
@@ -16,7 +17,7 @@ import type { Activity, ActivitySort, BoardEntry, Standings, StandingKey } from 
 type Visitor = { id: string; firstSeen: string; day: string; played: boolean };
 type Report = { total: number; todayCount: number; dayCount: number; played: number; dayPlayed: number; sessions: number; daySessions: number; plays: number; dayPlays: number; day: string; visitors: Visitor[]; nextPageToken: string };
 type Player = { uid: string; name: string; church: string; country: string; updatedAt: string; xp: number; level: number; referrals: number };
-type Live = { waiting: string[]; battles: { uid: string; points: number; done: boolean }[][] };
+
 const today = () => new Date().toISOString().slice(0, 10);
 const columns: { key: ActivitySort; label: string }[] = [
   { key: "createdAt", label: "Date" }, { key: "denomName", label: "Church" },
@@ -105,6 +106,7 @@ const sections = [
   { key: "overview", label: "Overview", description: "Key dashboard metrics", icon: "chart" },
   { key: "stats", label: "Game stats", description: "Performance and trends", icon: "chart" },
   { key: "live", label: "Live activity", description: "Current battles and queue", icon: "pulse" },
+  { key: "logs", label: "Activity log", description: "Recent platform events", icon: "list" },
   { key: "activities", label: "Activities", description: "Review game records", icon: "list" },
   { key: "leaderboard", label: "Leaderboard", description: "Church standings", icon: "trophy" },
   { key: "questions", label: "Question bank", description: "Manage quiz questions", icon: "list" },
@@ -132,6 +134,21 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [day, setDay] = useState(today);
   const [tab, setTab] = useState<Section>("overview");
   const [compactNav, setCompactNav] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  useEffect(() => {
+    const sync = () => {
+      const section = new URL(window.location.href).searchParams.get("section");
+      setTab(sections.find(s => s.key === section)?.key ?? "overview");
+    };
+    sync(); window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, []);
+  function navigate(section: Section) {
+    setTab(section);
+    const url = new URL(window.location.href);
+    if (section === "overview") url.searchParams.delete("section"); else url.searchParams.set("section", section);
+    window.history.pushState(null, "", url);
+  }
   useEffect(() => {
     const media = window.matchMedia("(max-width: 850px)");
     const update = () => setCompactNav(media.matches);
@@ -173,9 +190,9 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
         <button className="admin-button" onClick={onLogout}>Sign out</button>
       </div>
     </div>
-    <div className="admin-workspace">
+    <div className={`admin-workspace ${collapsed ? "nav-collapsed" : ""}`}>
     <div className="admin-navigation" role="tablist" aria-label="Dashboard sections" aria-orientation={compactNav ? "horizontal" : "vertical"}>
-      <p className="admin-eyebrow" aria-hidden>Workspace</p>
+      <button className="admin-collapse admin-button" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}>{collapsed ? "»" : "« Workspace"}</button>
       {sections.map((section, index) => <button key={section.key} type="button" role="tab" data-section={section.key} id={`admin-tab-${section.key}`}
         aria-selected={tab === section.key} aria-controls="admin-tab-panel" tabIndex={tab === section.key ? 0 : -1}
         onKeyDown={e => {
@@ -185,16 +202,17 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           e.preventDefault();
           const target = e.key === "Home" ? 0 : e.key === "End" ? sections.length - 1
             : (index + (e.key === next ? 1 : -1) + sections.length) % sections.length;
-          setTab(sections[target].key);
+          navigate(sections[target].key);
           document.getElementById(`admin-tab-${sections[target].key}`)?.focus();
         }}
-        onClick={() => setTab(section.key)} className="admin-nav-item">
+        onClick={() => navigate(section.key)} className="admin-nav-item" title={section.label} aria-label={section.label}>
         <span className="admin-nav-icon"><SectionIcon name={section.icon} /></span>
         <span><strong>{section.label}</strong><small>{section.description}</small></span>
       </button>)}
     </div>
     <div className="admin-content" id="admin-tab-panel" role="tabpanel" aria-labelledby={`admin-tab-${tab}`} tabIndex={0}>
-    {tab === "overview" && <OverviewPanel refresh={refresh} onNavigate={setTab} />}
+    {tab === "overview" && <CommunityInsights refresh={refresh} onLive={() => navigate("live")} onLog={() => navigate("logs")} />}
+    {tab === "logs" && <ActivityLog refresh={refresh} />}
     {tab === "visitors" && <>
     <section aria-label="All-time visitor statistics" className="admin-panel grid gap-3">
       <h3 className="text-xl font-black">All-time audience</h3>
@@ -233,6 +251,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
         </label>
       </div>
       <div className="admin-table-wrap"><table className="admin-table">
+        <caption className="admin-table-total">All visitors on selected day · {report?.dayCount.toLocaleString() ?? "—"}</caption>
         <thead><tr><th>Browser ID</th><th>First visit that day</th><th>Play status</th></tr></thead>
         <tbody>{loadedVisitKey === visitKey && report?.visitors.map((v) => <tr key={v.id} onClick={() => setSelectedVisitor(v)}>
           <td><button className="table-link" onClick={() => setSelectedVisitor(v)}>{v.id.slice(0, 12)}…</button></td>
@@ -250,7 +269,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
     {tab === "players" && <PlayerTable refresh={refresh} />}
     {tab === "progression" && <AdminProgression refresh={refresh} />}
     {tab === "referrals" && <AdminReferrals refresh={refresh} />}
-    {tab === "live" && <LivePanel refresh={refresh} />}
+    {tab === "live" && <LiveDetails refresh={refresh} />}
     {selectedVisitor && <Modal title="Visitor details" onClose={() => setSelectedVisitor(null)}>
       <dl className="admin-details"><dt>Browser ID</dt><dd className="break-all">{selectedVisitor.id}</dd>
         <dt>Day (UTC)</dt><dd>{selectedVisitor.day}</dd><dt>First visit that day</dt><dd>{formatDate(selectedVisitor.firstSeen)}</dd>
@@ -263,62 +282,6 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
 
 function Stat({ label, value }: { label: string; value?: number }) {
   return <div className="admin-stat"><p>{label}</p><strong>{value === undefined ? "—" : value.toLocaleString()}</strong></div>;
-}
-
-function OverviewPanel({ refresh, onNavigate }: { refresh: number; onNavigate: (tab: Section) => void }) {
-  const [audience, setAudience] = useState<{ total: number; played: number; sessions: number; plays: number; todayCount: number } | null>(null);
-  const [leader, setLeader] = useState<BoardEntry | null>(null);
-  const [live, setLive] = useState<Live | null>(null);
-  const [recent, setRecent] = useState<Activity[]>([]);
-  const [error, setError] = useState("");
-  const [updated, setUpdated] = useState("");
-  useEffect(() => {
-    let active = true;
-    async function load() {
-      const results = await Promise.allSettled([
-        getJson<{ total: number; played: number; sessions: number; plays: number; todayCount: number }>("/api/admin/audience").then(v => { if (active) setAudience(v); }),
-        getJson<{ entries: BoardEntry[] }>("/api/admin/graphic-leaderboard?board=all").then(v => { if (active) setLeader(v.entries[0] ?? null); }),
-        getJson<Live>("/api/admin/live").then(v => { if (active) setLive(v); }),
-        getJson<{ activities: Activity[] }>("/api/admin/activities").then(v => { if (active) setRecent(v.activities.slice(0, 5)); }),
-      ] as const);
-      if (!active) return;
-      const failed = results.find(r => r.status === "rejected");
-      setError(failed?.status === "rejected" ? `Some overview data could not be loaded. ${failed.reason instanceof Error ? failed.reason.message : "Refresh to retry."}` : "");
-      setUpdated(new Date().toISOString());
-    }
-    void load();
-    return () => { active = false; };
-  }, [refresh]);
-  return <section className="admin-panel grid gap-4">
-    <div><p className="admin-eyebrow">At a glance</p><h3 className="text-xl font-black">Community overview</h3></div>
-    {error && <p role="alert" className="admin-error">{error}</p>}
-    <div className="admin-stats audience-stats">
-      <Stat label="Unique visitors · all time" value={audience?.total} />
-      <Stat label="Visitors who played · tracked" value={audience?.played} />
-      <Stat label="Visit sessions · tracked" value={audience?.sessions} />
-      <Stat label="Completed plays · all time" value={audience?.plays} />
-      <Stat label="Visitors today · UTC" value={audience?.todayCount} />
-      <Stat label="Active battles" value={live?.battles.length} />
-    </div>
-    <div className="overview-leader">
-      <div><p className="admin-eyebrow">Worldwide leader</p><strong>{leader?.name ?? "No leader loaded"}</strong>
-        {leader && <p className="admin-note">{leader.points.toLocaleString()} points</p>}</div>
-      <button className="admin-button" onClick={() => onNavigate("leaderboard")}>Standings</button>
-    </div>
-    <div className="admin-heading"><h4 className="font-black">Recent plays</h4>
-      <button className="admin-button" onClick={() => onNavigate("activities")}>View activities</button></div>
-    <div className="overview-list">
-      {recent.map(r => <div key={r.id}><span><strong>{r.denomName}</strong><small>{r.mode} · {formatDate(r.createdAt)}</small></span>
-        <b>{r.points} pts</b></div>)}
-      {updated && !recent.length && <p className="admin-note">No recent plays loaded.</p>}
-    </div>
-    <div className="flex flex-wrap gap-2">
-      <button className="admin-button" onClick={() => onNavigate("visitors")}>Visitor details</button>
-      <button className="admin-button" onClick={() => onNavigate("live")}>Live activity · {live?.waiting.length ?? "—"} waiting</button>
-      <button className="admin-button" onClick={() => onNavigate("stats")}>Game stats</button>
-    </div>
-    <p className="admin-note">{updated ? `Updated ${formatDate(updated)}` : "Loading overview…"} · Refresh from the dashboard header.</p>
-  </section>;
 }
 
 function Pager({ page, hasNext, onPrev, onNext }: { page: number; hasNext: boolean; onPrev: () => void; onNext: () => void }) {
@@ -338,6 +301,7 @@ function ActivityTable({ refresh }: { refresh: number }) {
   const [search, setSearch] = useState("");
   const query = useDebouncedSearch(search);
   const [country, setCountry] = useState("");
+  const insight = useTableInsight("activities", { search: query, country, filter, status, level }, refresh);
   const [tokens, setTokens] = useState([""]);
   const [page, setPage] = useState(0);
   const [rows, setRows] = useState<Activity[]>([]);
@@ -374,31 +338,32 @@ function ActivityTable({ refresh }: { refresh: number }) {
       <TableSearch value={search} placeholder="Church, country or player ID" onChange={v => { setSearch(v); setTokens([""]); setPage(0); }} />
       <label className="admin-filter">Game
         <select className="admin-input" value={filter} onChange={(e) => { setFilter(e.target.value); reset(); }}>
-          <option value="">All games</option><option value="solo">Solo</option><option value="battle">Battle</option>
+          <option value="">All games</option>{insight.data?.modes.map(v => <option key={v} value={v}>{v}</option>)}
         </select>
       </label>
       <label className="admin-filter">Status
         <select className="admin-input" value={status} onChange={e => { setStatus(e.target.value); reset(); }}>
-          <option value="">All statuses</option><option value="active">Active</option><option value="voided">Voided</option>
+          <option value="">All statuses</option>{insight.data?.statuses.map(v => <option key={v} value={v}>{v === "active" ? "Valid result" : "Voided"}</option>)}
         </select>
       </label>
       <label className="admin-filter">Level
         <select className="admin-input" value={level} onChange={e => { setLevel(e.target.value); reset(); }}>
-          <option value="">All levels</option><option value="easy">Beginner</option><option value="medium">Enthusiast</option>
-          <option value="hard">Theologian</option><option value="expert">Elder</option><option value="legacy">Legacy</option>
+          <option value="">All levels</option>{insight.data?.levels.map(v => <option key={v} value={v}>{{ easy: "Beginner", medium: "Enthusiast", hard: "Theologian", expert: "Elder", legacy: "Legacy" }[v] ?? v}</option>)}
         </select>
       </label>
-      <CountryFilter value={country} onChange={(value) => { setCountry(value); reset(); }} />
+      <CountryFilter value={country} countries={insight.data?.countries ?? []} onChange={(value) => { setCountry(value); reset(); }} />
       </div>
     {error && <p role="alert" className="admin-error">{error}</p>}
+    {insight.error && <p role="alert" className="admin-error">{insight.error}</p>}
     {(loading || loadedKey !== requestKey) && <p role="status">Loading activities…</p>}
+    <TableTotal total={insight.data?.total} matching={insight.data?.matching} />
     <div className="admin-table-wrap"><table className="admin-table">
       <thead><tr>{columns.map((c) => <th key={c.key} aria-sort={sort === c.key ? direction === "asc" ? "ascending" : "descending" : "none"}>
         <button onClick={() => changeSort(c.key)}>{c.label} {sort === c.key ? direction === "asc" ? "↑" : "↓" : "↕"}</button>
       </th>)}<th>Level</th><th>Status</th></tr></thead>
       <tbody>{!loading && loadedKey === requestKey && rows.map((r) => <tr key={r.id} onClick={() => setSelected(r)}>
         <td><button className="table-link" onClick={() => setSelected(r)}>{formatDate(r.createdAt)}</button></td>
-        <td>{r.denomName}</td><td>{r.country}</td><td>{r.mode}</td><td>{r.points}</td><td>{r.level ?? "Legacy"}</td><td>{r.voided ? "Voided" : "Active"}</td>
+        <td>{r.denomName}</td><td>{r.country || "Unknown"}</td><td>{r.mode}</td><td>{r.points}</td><td>{r.level ?? "Legacy"}</td><td>{r.voided ? "Voided" : "Valid"}</td>
       </tr>)}</tbody>
     </table></div>
     {!loading && !error && rows.length === 0 && <p className="admin-note">No matching activities on this page.</p>}
@@ -419,11 +384,11 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
   </dialog>;
 }
 
-function CountryFilter({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+function CountryFilter({ value, onChange, countries }: { value: string; onChange: (value: string) => void; countries: string[] }) {
   return <label className="admin-filter">Location
     <select className="admin-input" value={value} onChange={(e) => onChange(e.target.value)}>
-      <option value="">All countries</option><option value="Unknown">Unknown</option>
-      {COUNTRIES.map((country) => <option key={country} value={country}>{country}</option>)}
+      <option value="">All countries</option>
+      {countries.map((country) => <option key={country} value={country}>{country}</option>)}
     </select>
   </label>;
 }
@@ -436,6 +401,7 @@ const boardKeys = Object.keys(boardLabels) as StandingKey[];
 
 function LeaderboardTable({ refresh }: { refresh: number }) {
   const [country, setCountry] = useState("");
+  const insight = useTableInsight("activities", {}, refresh);
   const [boardEntries, setBoardEntries] = useState<BoardEntry[] | null>(null);
   const [comparison, setComparison] = useState<{ key: string; data: Standings } | null>(null);
   const comparisonKey = JSON.stringify([country, refresh]);
@@ -464,12 +430,13 @@ function LeaderboardTable({ refresh }: { refresh: number }) {
   const overallLeaders = Array.from(leadCounts.values()).filter(v => v.count === most);
   return <section className="admin-panel grid gap-4">
     <div className="admin-heading"><h3 className="text-xl font-black">Denomination standings</h3>
-      <CountryFilter value={country} onChange={v => { setCountry(v); setBoardEntries(null); setPage(0); }} />
+      <CountryFilter value={country} countries={insight.data?.countries ?? []} onChange={v => { setCountry(v); setBoardEntries(null); setPage(0); }} />
     </div>
     <p className="admin-note">Leaders include ties. Mode and level standings use completed, non-voided games with recorded scoring data.</p>
     <label className="admin-filter">Leaderboard
       <select className="admin-input" value={selectedBoard} onChange={e => { setSelectedBoard(e.target.value as StandingKey); setBoardEntries(null); setError(""); setPage(0); }}>
-        {boardKeys.map(key => <option key={key} value={key}>{boardLabels[key]}</option>)}
+        {boardKeys.filter(key => key === "all" || (key === "solo" || key === "battle"
+          ? insight.data?.modes.includes(key) : insight.data?.levels.includes(key))).map(key => <option key={key} value={key}>{boardLabels[key]}</option>)}
       </select>
     </label>
     {error && <p role="alert" className="admin-error">{error}</p>}
@@ -492,6 +459,7 @@ function LeaderboardTable({ refresh }: { refresh: number }) {
       <div className="admin-table-filters">
       <TableSearch value={search} placeholder="Denomination name" onChange={v => { setSearch(v); setPage(0); }} />
       </div>
+      <TableTotal total={boardEntries.length} matching={entries.length} />
       <div className="admin-table-wrap"><table className="admin-table">
         <thead><tr><th>Rank</th><th>Denomination</th><th>Points</th></tr></thead>
         <tbody>{entries.slice(page * ADMIN_PAGE_SIZE, (page + 1) * ADMIN_PAGE_SIZE).map(e => <tr key={e.key}>
@@ -557,6 +525,7 @@ function PlayerTable({ refresh }: { refresh: number }) {
   const [search, setSearch] = useState("");
   const [country, setCountry] = useState("");
   const query = useDebouncedSearch(search);
+  const insight = useTableInsight("players", { search: query, country }, refresh);
   const [selected, setSelected] = useState<Player | null>(null);
   const token = tokens[page];
   const requestKey = JSON.stringify([token, query, country, refresh]);
@@ -574,9 +543,11 @@ function PlayerTable({ refresh }: { refresh: number }) {
       <p className="admin-note">Recently updated profiles. Select a church to view player details.</p>
     <div className="admin-table-filters">
       <TableSearch value={search} placeholder="Name, church, country or ID" onChange={v => { setSearch(v); reset(); }} />
-      <CountryFilter value={country} onChange={v => { setCountry(v); reset(); }} />
+      <CountryFilter value={country} countries={insight.data?.countries ?? []} onChange={v => { setCountry(v); reset(); }} />
     </div>
     {error && <p role="alert" className="admin-error">{error}</p>}
+    {insight.error && <p role="alert" className="admin-error">{insight.error}</p>}
+      <TableTotal total={insight.data?.total} matching={insight.data?.matching} />
       <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Player</th><th>Church</th><th>Country</th><th>Level</th><th>XP</th><th>Referrals</th></tr></thead>
       <tbody>{loadedKey === requestKey && rows.map((p) => <tr key={p.uid} onClick={() => setSelected(p)}>
         <td>{p.name || "Anonymous"}</td>
@@ -595,42 +566,4 @@ function PlayerTable({ refresh }: { refresh: number }) {
     </dl></Modal>}
   </section>;
 }
-
-function LivePanel({ refresh }: { refresh: number }) {
-  const [enabled, setEnabled] = useState(true);
-  const [live, setLive] = useState<Live | null>(null);
-  const [error, setError] = useState("");
-  const load = useCallback(async () => {
-    try { setLive(await getJson<Live>("/api/admin/live")); setError(""); }
-    catch (e) {
-      const message = e instanceof Error ? e.message : "Live activity unavailable.";
-      setError(message);
-      if (/rate.limit|quota/i.test(message)) setEnabled(false);
-    }
-  }, []);
-  useEffect(() => {
-    if (!enabled) return;
-    void Promise.resolve().then(load);
-    const timer = setInterval(() => void load(), 15_000);
-    return () => clearInterval(timer);
-  }, [enabled, load, refresh]);
-  return <section className="admin-panel grid gap-2">
-    <div className="admin-heading"><h3 className="font-black">Live activity</h3>
-      <button className="admin-button" onClick={() => setEnabled(!enabled)}>{enabled ? "Pause updates" : "Resume updates"}</button></div>
-    {error && <p role="alert" className="admin-error">{error}</p>}
-    <p className="admin-note">{enabled ? "Updates every 15 seconds." : "Updates paused."}</p>
-    {live && <><div className="admin-stats audience-stats">
-      <Stat label="Waiting players" value={live.waiting.length} /><Stat label="Active battles" value={live.battles.length} />
-      </div>
-      <h4 className="font-black">Waiting queue</h4>
-      {live.waiting.map((uid) => <p key={uid} className="admin-note break-all">Waiting · {uid}</p>)}
-      {!live.waiting.length && <p className="admin-note">No players waiting.</p>}
-      <h4 className="font-black">Active battles</h4>
-      {!live.battles.length && <p className="admin-note">No active battles.</p>}
-      {live.battles.map((battle, i) => <div key={i} className="admin-note">
-        {battle.map((p) => <p key={p.uid} className="break-all">{p.uid} · {p.points} points {p.done ? "· Finished" : ""}</p>)}
-      </div>)}</>}
-  </section>;
-}
-
 

@@ -118,12 +118,12 @@ export default function QuestionManager({ refresh }: { refresh: number }) {
         </label>
         <label className="admin-filter">Difficulty
           <select className="admin-input" value={level} onChange={e => { setLevel(e.target.value as typeof level); setPage(0); }}>
-            <option value="all">All levels</option>{LEVELS.map(l => <option key={l} value={l}>{LEVEL_INFO[l].name}</option>)}
+            <option value="all">All levels</option>{LEVELS.filter(l => rows.some(q => q.difficulty === l && q.deleted === showDeleted)).map(l => <option key={l} value={l}>{LEVEL_INFO[l].name}</option>)}
           </select>
         </label>
         <label className="admin-filter">Status
           <select className="admin-input" value={showDeleted ? "deleted" : "active"}
-            onChange={e => { setShowDeleted(e.target.value === "deleted"); setPage(0); }}>
+            onChange={e => { setShowDeleted(e.target.value === "deleted"); setLevel("all"); setPage(0); }}>
             <option value="active">Active</option><option value="deleted">Deleted</option>
           </select>
         </label>

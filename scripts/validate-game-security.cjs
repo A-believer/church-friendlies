@@ -19,6 +19,11 @@ const realNow = Date.now;
 Date.now = () => now;
 const pathOf = name => name.split("/documents/")[1];
 async function firestore(path, init = {}) {
+  if (path === ":runAggregationQuery") {
+    const collection = JSON.parse(init.body).structuredAggregationQuery.structuredQuery.from[0].collectionId;
+    const total = [...docs.keys()].filter(key => key.startsWith(collection + "/")).length;
+    return [{ result: { aggregateFields: { total: { integerValue: String(total) } } } }];
+  }
   if (/^\/(playerIdentity|referralAdminAudit)\?/.test(path)) {
     const [collection, query] = path.slice(1).split("?");
     const params = new URLSearchParams(query);
@@ -165,6 +170,8 @@ async function main() {
   assert.ok(report.rows.some(r => r.uid === "legacy"));
   assert.ok(report.rows.some(r => r.uid === "legacy-friend"));
   assert.equal(report.settings.xp, 250);
+  assert.equal(report.identityTotal, [...docs.keys()].filter(k => k.startsWith("playerIdentity/")).length);
+  assert.ok([...docs.keys()].some(k => k.startsWith("adminGameEvents/") && k.endsWith("-started")));
   now += 4000;
   const matchId = "abcdefghijklmnopqrst";
   docs.set("matches/" + matchId, { fields: { info: { mapValue: { fields: Object.fromEntries(["bob", "carol"].map(uid =>

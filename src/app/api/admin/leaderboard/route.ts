@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/admin-auth";
 import { adminStandings, isStandingKey, adminBoard } from "@/lib/admin-firestore";
-import { COUNTRIES } from "@/lib/locations";
 
 export async function GET(request: Request) {
   const headers = { "Cache-Control": "no-store" };
@@ -12,7 +11,7 @@ export async function GET(request: Request) {
   if (board !== null && !isStandingKey(board)) {
     return NextResponse.json({ error: "Invalid leaderboard." }, { status: 400, headers });
   }
-  if (country && country !== "Unknown" && !COUNTRIES.includes(country)) {
+  if (country.length > 80) {
     return NextResponse.json({ error: "Invalid country." }, { status: 400, headers });
   }
   try {

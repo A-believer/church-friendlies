@@ -31,7 +31,23 @@ async function commit(writes: object[]) {
   await firestore(":commit", { method: "POST", body: JSON.stringify({ writes }) });
 }
 function stateWrite(path: string, value: unknown, precondition: object) {
-  return { update: { name: name(path), fields: { state: str(JSON.stringify(value)) } }, currentDocument: precondition };
+  const fields: Record<string, object> = { state: str(JSON.stringify(value)) };
+  if (path.startsWith("gameRounds/")) {
+    const round = value as Round;
+    const now = Date.now();
+    fields.adminUpdatedAt = { timestampValue: new Date(now).toISOString() };
+    fields.adminActiveUntil = { timestampValue: new Date(round.finished ? 0 : round.awaitingNext ? now + 120_000 : round.deadline + 5000).toISOString() };
+    fields.adminSummary = str(JSON.stringify({ uid: round.uid, denomination: round.profile.denomName,
+      mode: round.mode, level: round.level, finished: round.finished, score: round.score, questionsAnswered: round.index }));
+  }
+  return { update: { name: name(path), fields }, currentDocument: precondition };
+}
+function adminEventWrite(id: string, kind: "started" | "completed", round: Round) {
+  return { update: { name: name(`adminGameEvents/${id}-${kind}`), fields: {
+    uid: str(round.uid), denomination: str(round.profile.denomName), mode: str(round.mode),
+    level: str(round.level), kind: str(kind), score: int(round.score),
+  } }, updateTransforms: [{ fieldPath: "createdAt", setToServerValue: "REQUEST_TIME" }],
+    currentDocument: { exists: false } };
 }
 function shuffled<T>(items: T[]): T[] {
   const out = [...items];
@@ -175,10 +191,17 @@ export async function adminReferralReport(pageToken = "", auditToken = "", searc
   }
   const auditParams = new URLSearchParams({ pageSize: "20", orderBy: "createdAt desc" });
   if (auditToken) auditParams.set("pageToken", auditToken);
-  const [settings, identities, audit] = await Promise.all([
+  async function count(collectionId: string) {
+    const result = await firestore(":runAggregationQuery", { method: "POST", body: JSON.stringify({
+      structuredAggregationQuery: { structuredQuery: { from: [{ collectionId }] }, aggregations: [{ alias: "total", count: {} }] },
+    }) }) as { result?: { aggregateFields?: { total?: { integerValue?: string } } } }[];
+    return Number(result[0]?.result?.aggregateFields?.total?.integerValue ?? 0);
+  }
+  const [settings, identities, audit, totals] = await Promise.all([
     referralSettings(),
     list(),
     firestore(`/referralAdminAudit?${auditParams}`) as Promise<{ documents?: ListedDoc[]; nextPageToken?: string }>,
+    Promise.all([count("playerIdentity"), count("referralAdminAudit")]),
   ]);
   const rows = await Promise.all((identities.documents ?? []).map(async d => {
     const i = identity(d);
@@ -187,7 +210,7 @@ export async function adminReferralReport(pageToken = "", auditToken = "", searc
     return { uid, ...i, rewardXp: i.rewardXp ?? Number(reward?.fields.xp?.integerValue ?? 0),
       rewardedAt: i.rewardedAt ?? reward?.fields.createdAt?.timestampValue };
   }));
-  return { settings, nextPageToken: identities.nextPageToken ?? "", auditNextPageToken: audit.nextPageToken ?? "", rows,
+  return { settings, identityTotal: totals[0], auditTotal: totals[1], nextPageToken: identities.nextPageToken ?? "", auditNextPageToken: audit.nextPageToken ?? "", rows,
     audit: (audit.documents ?? []).map(d => ({ id: d.name.split("/").at(-1)!, action: d.fields.action?.stringValue ?? "",
     target: d.fields.target?.stringValue ?? "", reason: d.fields.reason?.stringValue ?? "", details: d.fields.details?.stringValue ?? "", createdAt: d.fields.createdAt?.timestampValue ?? "" })) };
 }
@@ -341,6 +364,7 @@ export async function startRound(uid: string, level: unknown, matchId?: unknown,
   try {
     await commit([
       stateWrite(roundPath(id), r, { exists: false }),
+      adminEventWrite(id, "started", r),
       { update: { name: name(throttlePath), fields: { at: int(now) } },
         currentDocument: throttle ? { updateTime: throttle.updateTime } : { exists: false } },
     ]);
@@ -506,6 +530,7 @@ export async function finishRound(uid: string, id: unknown, attempt = 0): Promis
   try {
     await commit([
       stateWrite(roundPath(id), r, { updateTime: doc.updateTime }),
+      adminEventWrite(id, "completed", r),
       { update: { name: name(`activities/${id}`), fields: activity },
         updateTransforms: [{ fieldPath: "createdAt", setToServerValue: "REQUEST_TIME" }], currentDocument: { exists: false } },
       { update: { name: name(`playerXp/${uid}`), fields: {} }, updateMask: { fieldPaths: [] },
