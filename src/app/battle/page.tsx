@@ -8,6 +8,7 @@ import { SaveStatus } from "@/components/AnswerReview";
 import ResultExtras from "@/components/ResultExtras";
 import GameSetup from "@/components/GameSetup";
 import ShareInvite from "@/components/ShareInvite";
+import SectionArt from "@/components/SectionArt";
 import { savePlayerProfile } from "@/lib/player-profile";
 import TopBar from "@/components/TopBar";
 import RoundActions from "@/components/RoundActions";
@@ -287,6 +288,7 @@ export default function BattlePage() {
       <div className="flex flex-col gap-4">
         <TopBar title="Church Friendlies Battle — Results" />
         <div className="animate-pop rounded-3xl bg-indigo-600 p-5 text-center text-white shadow-lg shadow-indigo-200">
+          <SectionArt kind="standing" className="result-art" />
           <p className="text-3xl font-black">{title}</p>
           <div className="mt-4 grid grid-cols-2 gap-3">
             <div className="rounded-2xl bg-white/15 p-3">

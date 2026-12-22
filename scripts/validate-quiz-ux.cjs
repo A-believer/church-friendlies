@@ -23,6 +23,8 @@ function load(file, deps = {}) {
 const questions = load("src/lib/questions.ts");
 const timing = load("src/lib/battle-timing.ts");
 const xp = load("src/lib/player-xp.ts");
+const gameArt = load("src/components/GameModeArt.tsx");
+const sectionArt = load("src/components/SectionArt.tsx", { "./GameModeArt": gameArt });
 let now = 1_800_000_000_000, timers = new Map(), timerId = 0;
 const originalNow = Date.now, originalTimeout = global.setTimeout, originalClear = global.clearTimeout;
 Date.now = () => now;
@@ -94,6 +96,7 @@ const Quiz = load("src/components/QuizRunner.tsx", {
   },
   "@/lib/game-client": { gameRequest }, "@/lib/questions": questions, "@/lib/battle-timing": timing,
   "@/lib/player-xp": xp,
+  "./SectionArt": sectionArt,
 }).default;
 const click = async button => { assert.ok(button); await act(async () => button.click()); };
 const button = (container, text) => [...container.querySelectorAll("button")].find(b => b.textContent.includes(text));

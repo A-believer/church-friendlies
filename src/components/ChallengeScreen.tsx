@@ -9,6 +9,7 @@ import { ensureSignedIn, firebaseConfigured, getFirebase } from "@/lib/firebase"
 import { useProfile } from "@/lib/profile";
 import { savePlayerProfile } from "@/lib/player-profile";
 import TopBar from "./TopBar";
+import FeatureBanner from "./FeatureBanner";
 import { LEVEL_INFO } from "@/lib/questions";
 
 export default function ChallengeScreen({ id }: { id: string }) {
@@ -79,9 +80,10 @@ export default function ChallengeScreen({ id }: { id: string }) {
     </section>}
     {error && <p className="admin-error" role="alert">{error}</p>}
     {profile && valid && firebaseConfigured && !challenge && !error && <p role="status">Loading challenge…</p>}
-    {challenge && <section className="admin-panel grid gap-4">
-      <p className="admin-eyebrow">Private battle</p>
+    {challenge && <FeatureBanner kind="rivals"><p className="feature-eyebrow">Private battle</p>
       <h2 className="text-2xl font-black">{uid === challenge.hostUid ? "Your friend challenge" : `${challenge.host.displayName} challenged you`}</h2>
+    </FeatureBanner>}
+    {challenge && <section className="admin-panel grid gap-4">
       <p>{challenge.host.denomName} · {LEVEL_INFO[challenge.level]?.name} · 5 questions</p>
       {challenge.status === "cancelled" || expired ? <p>This challenge is no longer available.</p>
         : challenge.status === "active" ? <p>This challenge has already started.</p>

@@ -854,3 +854,90 @@ body { background: #f5f5fc; color: var(--ink); }
   .tile-rivals .game-mode-art { width: clamp(64px, 22vw, 90px); }
   .tile-rivals .mode-arrow { top: 50%; }
 }
+
+/* Shared colors for game pages, account screens and administration */
+:root {
+  --coral-tint: #ffe2c4; --coral-edge: #eab48c; --coral-ink: #52302e;
+  --mint-tint: #c7f1e5; --mint-edge: #83c9b8; --mint-ink: #16443f;
+  --violet-tint: #e4d7ff; --violet-edge: #b9a1e9; --violet-ink: #362451;
+  --gold-tint: #ffedbd; --gold-edge: #e8c471; --gold-ink: #573a12;
+}
+:root[data-theme="dark"] {
+  --coral-tint: #492a38; --coral-edge: #98566a; --coral-ink: #fff0e6;
+  --mint-tint: #173f42; --mint-edge: #387c7a; --mint-ink: #d5fff1;
+  --violet-tint: #382956; --violet-edge: #73569e; --violet-ink: #f2e6ff;
+  --gold-tint: #453525; --gold-edge: #896a3d; --gold-ink: #ffe8b5;
+}
+.section-art { display: block; flex-shrink: 0; width: 100%; height: auto; }
+.section-art .game-mode-art { width: 100%; margin: 0; }
+.feature-banner {
+  --feature-tint: var(--violet-tint); --feature-edge: var(--violet-edge); --feature-ink: var(--violet-ink);
+  display: flex; align-items: center; justify-content: space-between; gap: clamp(8px, 3vw, 22px);
+  padding: clamp(15px, 3.5vw, 26px); border: 1px solid var(--feature-edge); border-bottom-width: 4px;
+  border-radius: 24px; background: var(--feature-tint); color: var(--feature-ink);
+  box-shadow: 0 12px 24px -15px var(--shadow-color);
+}
+.feature-daily { --feature-tint: var(--coral-tint); --feature-edge: var(--coral-edge); --feature-ink: var(--coral-ink); }
+.feature-book, .feature-privacy, .feature-profile { --feature-tint: var(--mint-tint); --feature-edge: var(--mint-edge); --feature-ink: var(--mint-ink); }
+.feature-standing { --feature-tint: var(--gold-tint); --feature-edge: var(--gold-edge); --feature-ink: var(--gold-ink); }
+.feature-banner-copy { min-width: 0; flex: 1; }
+.feature-banner > .section-art { width: clamp(82px, 24vw, 156px); }
+.feature-eyebrow { font-size: .72rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 5px; }
+.feature-chip { display: inline-block; padding: 5px 10px; border: 1px solid var(--feature-edge); border-radius: 999px; }
+.section-title, .admin-heading-copy { display: flex; align-items: center; gap: 10px; }
+.section-title > .section-art { width: 44px; }
+.section-title > .section-art, .admin-heading-copy > .section-art { border-radius: 12px; background: var(--soft); }
+.quiz-question .section-title { color: var(--accent); }
+.app-topbar { border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+.app-topbar h1 { color: var(--ink); }
+.app-topbar .compact-button { background: var(--soft); border-color: var(--line); color: var(--accent); }
+
+/* The home standing is a single, readable summary */
+.standing-summary {
+  display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+  background: var(--gold-tint); color: var(--gold-ink); border: 1px solid var(--gold-edge);
+  border-radius: 18px; box-shadow: 0 8px 18px -13px var(--shadow-color);
+}
+.standing-summary > .section-art { width: clamp(54px, 15vw, 76px); }
+.standing-copy { flex: 1; min-width: 0; line-height: 1.3; overflow-wrap: anywhere; }
+.standing-copy .standing-label { color: var(--muted); font-size: .7rem; font-weight: 800; letter-spacing: .035em; }
+.standing-copy strong { display: block; font-size: .98rem; font-weight: 900; }
+.standing-copy p:last-child { color: var(--muted); font-size: .78rem; }
+.standing-copy .standing-label, .standing-copy p:last-child { color: inherit; }
+.result-art { width: 90px; margin: 0 auto 4px; }
+.quiz-question, .profile-setup { border-top: 4px solid var(--violet-edge); }
+.profile-setup { box-shadow: 0 12px 24px -16px var(--shadow-color); }
+.feature-banner .info-button { background: var(--surface); color: var(--ink); }
+.standing-rank { background: var(--gold-tint); color: var(--gold-ink); border: 1px solid var(--gold-edge);
+  border-radius: 12px; padding: 6px 10px; font-size: 1rem; font-weight: 900; white-space: nowrap; }
+
+/* Dashboard colors identify sections and keep dense data readable */
+.admin-heading-copy > .section-art { width: clamp(62px, 12vw, 94px); }
+.admin-signin-art { width: 100px; margin-inline: auto; }
+.admin-navigation, .admin-topbar, .admin-panel, .admin-modal { box-shadow: 0 10px 24px -15px var(--shadow-color); }
+.admin-nav-icon { background: var(--nav-tint, var(--violet-tint)); color: var(--nav-ink, var(--violet-ink)); }
+.admin-nav-item[aria-selected="true"] .admin-nav-icon { background: var(--nav-tint, var(--violet-tint)); }
+.admin-nav-item:is([data-section="stats"], [data-section="live"], [data-section="visitors"]) {
+  --nav-tint: var(--mint-tint); --nav-ink: var(--mint-ink);
+}
+.admin-nav-item:is([data-section="activities"], [data-section="questions"], [data-section="graphics"]) {
+  --nav-tint: var(--coral-tint); --nav-ink: var(--coral-ink);
+}
+.admin-nav-item[data-section="leaderboard"] { --nav-tint: var(--gold-tint); --nav-ink: var(--gold-ink); }
+.admin-nav-item[aria-selected="true"] { box-shadow: inset 3px 0 0 var(--accent); }
+.admin-stat { border-color: var(--violet-edge); background: var(--violet-tint); color: var(--violet-ink); }
+.admin-stat:nth-child(4n + 2) { background: var(--mint-tint); border-color: var(--mint-edge); color: var(--mint-ink); }
+.admin-stat:nth-child(4n + 3) { background: var(--coral-tint); border-color: var(--coral-edge); color: var(--coral-ink); }
+.admin-stat:nth-child(4n + 4) { background: var(--gold-tint); border-color: var(--gold-edge); color: var(--gold-ink); }
+.admin-stat p { color: inherit; }
+.admin-table th { background: var(--soft); color: var(--ink); }
+.admin-button:hover:not(:disabled), .admin-input:focus { border-color: var(--accent); }
+.legend-solo, .chart-solo { background: #319f91; }
+.legend-battle, .chart-battle { background: #d87455; }
+@media (max-width: 480px) {
+  .feature-banner { border-radius: 19px; }
+  .section-title > .section-art { width: 38px; }
+  .standing-summary { gap: 7px; padding: 8px 10px; }
+  .standing-rank { padding: 5px 8px; }
+  .admin-heading-copy { gap: 8px; }
+}

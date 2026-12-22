@@ -7,6 +7,7 @@ import { LEVEL_INFO, QUESTIONS_PER_GAME, TIME_LIMIT, type Difficulty, type Quest
 import type { Profile } from "@/lib/profile";
 import { BATTLE_REVEAL_MS } from "@/lib/battle-timing";
 import { roundXp } from "@/lib/player-xp";
+import SectionArt from "./SectionArt";
 
 const SOLO_REVEAL_MS = 2_500;
 
@@ -217,7 +218,8 @@ export default function QuizRunner({ level, profile, matchId, daily, opponent, o
       <motion.div key={q.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0 }} transition={{ duration: 0.16 }} className="flex flex-col gap-5">
         <div className="quiz-question rounded-3xl p-6 shadow-sm md:p-8">
-          <span className="text-xs font-bold">{LEVEL_INFO[q.difficulty].name} · {LEVEL_INFO[q.difficulty].weight} pts</span>
+          <div className="section-title"><SectionArt kind="quiz" />
+            <span className="text-xs font-bold">{LEVEL_INFO[q.difficulty].name} · {LEVEL_INFO[q.difficulty].weight} pts</span></div>
           <h2 ref={questionHeading} tabIndex={-1} className="mt-5 text-xl font-extrabold leading-relaxed focus:outline-none md:text-2xl">{q.question}</h2>
         </div>
         <div className="grid gap-4">

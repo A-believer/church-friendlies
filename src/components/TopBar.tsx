@@ -4,7 +4,7 @@ import ControlIcon from "./ControlIcon";
 
 export default function TopBar({ title, backHref = "/" }: { title: string; backHref?: string }) {
   return (
-    <header className="mb-4 flex items-center gap-3">
+    <header className="app-topbar mb-4 flex items-center gap-3">
       <Link
         href={backHref}
         aria-label="Back"

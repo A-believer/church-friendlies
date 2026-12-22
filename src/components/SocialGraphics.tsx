@@ -44,44 +44,44 @@ function fitted(ctx: CanvasRenderingContext2D, text: string, x: number, y: numbe
 function drawGraphic(canvas: HTMLCanvasElement, graphic: Graphic) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  const bg = ctx.createLinearGradient(0, 0, 1080, 1920);
-  bg.addColorStop(0, "#24123d"); bg.addColorStop(.55, "#38205a"); bg.addColorStop(1, "#160e2b");
-  ctx.fillStyle = bg; ctx.fillRect(0, 0, 1080, 1920);
+  ctx.fillStyle = "#141425"; ctx.fillRect(0, 0, 1080, 1920);
   ctx.save();
-  ctx.globalAlpha = .12; ctx.strokeStyle = "#d5b2ff"; ctx.lineWidth = 2;
+  ctx.globalAlpha = .16; ctx.strokeStyle = "#a88ce6"; ctx.lineWidth = 2;
   for (let i = 0; i < 14; i++) {
     ctx.beginPath(); ctx.arc(1060, 120, 100 + i * 42, 0, Math.PI * 2); ctx.stroke();
   }
   ctx.restore();
   ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
-  ctx.fillStyle = "#efca78"; rounded(ctx, 68, 84, 58, 58, 16);
-  ctx.fillStyle = "#2b1842"; ctx.fillRect(93, 95, 8, 36); ctx.fillRect(82, 105, 30, 8);
+  ctx.fillStyle = "#ffd16b"; rounded(ctx, 68, 84, 58, 58, 16);
+  ctx.fillStyle = "#362451"; ctx.fillRect(93, 95, 8, 36); ctx.fillRect(82, 105, 30, 8);
   ctx.fillStyle = "#ffffff"; fitted(ctx, "CHURCH FRIENDLIES", 146, 124, 800, 34, 800);
-  ctx.fillStyle = "#efca78"; fitted(ctx, graphic.subtitle.toUpperCase(), 68, 220, 940, 29, 750);
+  ctx.fillStyle = "#ffd16b"; fitted(ctx, graphic.subtitle.toUpperCase(), 68, 220, 940, 29, 750);
   ctx.fillStyle = "#ffffff"; fitted(ctx, graphic.title, 68, 303, 944, 62, 850);
   const n = graphic.rows.length;
   const rowHeight = n > 5 ? 123 : n <= 4 ? 310 : 245;
   const start = 355;
   graphic.rows.forEach((row, i) => {
     const y = start + i * rowHeight;
-    ctx.fillStyle = i === 0 ? "#553777" : "#3d285c";
+    ctx.fillStyle = i === 0 ? "#382956" : "#22243b";
     rounded(ctx, 68, y, 944, rowHeight - 12, 23);
+    ctx.fillStyle = ["#b9a1e9", "#64cbbb", "#ffac91", "#ffd16b"][i % 4];
+    rounded(ctx, 68, y + 18, 7, rowHeight - 48, 3);
     if (row.rank !== undefined) {
-      ctx.fillStyle = i === 0 ? "#efca78" : "#bda4e4";
+      ctx.fillStyle = i === 0 ? "#ffd16b" : "#c1a9ff";
       fitted(ctx, `#${row.rank}`, 94, y + (rowHeight - 12) / 2 + 12, 110, 34, 800);
       ctx.fillStyle = "#ffffff";
       fitted(ctx, row.label, 216, y + (rowHeight - 12) / 2 + 12, 520, 35, 750);
-      ctx.fillStyle = "#f5d789"; ctx.textAlign = "right";
+      ctx.fillStyle = "#ffd16b"; ctx.textAlign = "right";
       fitted(ctx, row.value, 982, y + (rowHeight - 12) / 2 + 12, 228, 34, 800);
       ctx.textAlign = "left";
     } else {
-      ctx.fillStyle = "#d9c8f2"; fitted(ctx, row.label, 102, y + rowHeight / 2 - 20, 860, 32, 650);
+      ctx.fillStyle = "#c1c9e3"; fitted(ctx, row.label, 102, y + rowHeight / 2 - 20, 860, 32, 650);
       ctx.fillStyle = "#ffffff"; fitted(ctx, row.value, 102, y + rowHeight / 2 + 55, 860, 58, 850);
     }
   });
-  ctx.fillStyle = "#efca78"; ctx.fillRect(68, 1645, 944, 3);
+  ctx.fillStyle = "#64cbbb"; ctx.fillRect(68, 1645, 944, 3);
   ctx.fillStyle = "#ffffff"; fitted(ctx, "Play. Learn. Represent your church.", 68, 1713, 940, 36, 750);
-  ctx.fillStyle = "#d9c8f2"; fitted(ctx, graphic.note, 68, 1768, 940, 25, 550);
+  ctx.fillStyle = "#c1c9e3"; fitted(ctx, graphic.note, 68, 1768, 940, 25, 550);
   fitted(ctx, `Updated ${new Date(graphic.updated).toLocaleString("en-GB", { timeZone: "UTC", dateStyle: "medium", timeStyle: "short" })} UTC`, 68, 1810, 940, 25, 550);
 }
 

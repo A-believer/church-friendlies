@@ -6,6 +6,7 @@ import QuizRunner, { type AnswerResult } from "@/components/QuizRunner";
 import { SaveStatus } from "@/components/AnswerReview";
 import ResultExtras from "@/components/ResultExtras";
 import GameSetup from "@/components/GameSetup";
+import SectionArt from "@/components/SectionArt";
 import TopBar from "@/components/TopBar";
 import RoundActions from "@/components/RoundActions";
 import { QUESTIONS_PER_GAME, type Difficulty } from "@/lib/questions";
@@ -83,6 +84,7 @@ export default function SoloPage() {
       <div className="flex flex-col gap-4">
         <TopBar title="Solo Walk — Results" />
         <div className="animate-pop rounded-3xl bg-indigo-600 p-6 text-center text-white shadow-lg shadow-indigo-200">
+          <SectionArt kind="standing" className="result-art" />
           <p className="text-sm font-semibold text-indigo-200">You scored</p>
           <p className="text-6xl font-black">{score}</p>
           <p className="mt-1 font-bold">{correct}/{QUESTIONS_PER_GAME} correct</p>

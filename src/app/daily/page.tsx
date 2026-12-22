@@ -7,6 +7,7 @@ import AnswerReview from "@/components/AnswerReview";
 import { SaveStatus } from "@/components/AnswerReview";
 import TopBar from "@/components/TopBar";
 import InfoButton from "@/components/InfoButton";
+import FeatureBanner from "@/components/FeatureBanner";
 import { useProfile } from "@/lib/profile";
 import { finishGame } from "@/lib/leaderboard";
 
@@ -32,11 +33,11 @@ export default function DailyPage() {
     <Link href="/" className="invite-action">Set up profile</Link></>;
   if (results) return <div className="flex flex-col gap-4">
     <TopBar title="Daily challenge results" />
-    <section className="share-panel text-center">
-      <div className="w-full"><p className="panel-label">Today’s score</p>
+    <FeatureBanner kind="standing">
+      <div><p className="feature-eyebrow">Today’s score</p>
         <p className="text-5xl font-black">{score}/{results.length}</p>
         <p>Come back after 00:00 UTC for a new challenge.</p></div>
-    </section>
+    </FeatureBanner>
     <SaveStatus state={save} rank={rank} church={profile.denomName} onRetry={() => void saveRound(roundId)} />
     <h2 className="text-xl font-black">Review your answers</h2>
     <AnswerReview results={results} />
@@ -45,12 +46,12 @@ export default function DailyPage() {
   if (playing) return <QuizRunner level="easy" profile={profile} daily onFinish={finish} />;
   return <div className="flex flex-col gap-4">
     <TopBar title="Daily Faith Challenge" />
-    <section className="share-panel"><div>
-      <p className="panel-label">Church Friendlies · Daily</p>
+    <FeatureBanner kind="daily">
+      <p className="feature-eyebrow">Church Friendlies · Daily</p>
       <h2 className="text-3xl font-black">Five questions. One daily challenge.</h2>
       <p className="mt-2">Explore Bible stories, earn a point per correct answer and review the Scripture references afterward.</p>
       <InfoButton title="Daily scoring">One scored attempt per UTC day. Correct answers earn church points, and completing the challenge earns bonus XP.</InfoButton>
-    </div></section>
+    </FeatureBanner>
     <button className="invite-action" onClick={() => setPlaying(true)}>Start or resume today’s challenge</button>
   </div>;
 }

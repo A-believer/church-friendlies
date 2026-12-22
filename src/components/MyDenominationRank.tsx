@@ -4,6 +4,7 @@ import { denominationRank } from "@/lib/leaderboard";
 import { savePlayerProfile } from "@/lib/player-profile";
 import { firebaseConfigured } from "@/lib/firebase";
 import type { Profile } from "@/lib/profile";
+import SectionArt from "./SectionArt";
 
 export default function MyDenominationRank({ profile }: { profile: Profile }) {
   const [standing, setStanding] = useState<{ rank: number; points: number } | null>(null);
@@ -23,12 +24,13 @@ export default function MyDenominationRank({ profile }: { profile: Profile }) {
     window.addEventListener("focus", load);
     return () => { active = false; clearInterval(timer); window.removeEventListener("focus", load); };
   }, [profile]);
-  return <details className="standing-summary">
-    <summary><span>All-time church standing</span><strong>{standing ? "#" + standing.rank.toLocaleString() : "—"}</strong>
-      <span className="standing-chevron" aria-hidden>⌄</span></summary>
-    <div className="standing-detail"><strong>{profile.denomName}</strong>
+  return <section className="standing-summary" aria-label="All-time church standing">
+    <SectionArt kind="standing" />
+    <div className="standing-copy"><p className="standing-label">All-time church standing</p>
+      <strong>{profile.denomName}</strong>
       <p>{!firebaseConfigured ? "Online rankings unavailable" : status === "loading" ? "Loading rank…" :
-        status === "error" ? "Rank temporarily unavailable" : standing ? standing.points.toLocaleString() + " points · All time" : "Play a round to earn a rank"}</p>
+        status === "error" ? "Rank temporarily unavailable" : standing ? standing.points.toLocaleString() + " points" : "Play a round to earn a rank"}</p>
     </div>
-  </details>;
+    {standing && status === "ready" && <span className="standing-rank">#{standing.rank.toLocaleString()}</span>}
+  </section>;
 }

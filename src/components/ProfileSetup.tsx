@@ -11,6 +11,7 @@ import { detectCountry } from "@/lib/detect-country";
 import type { Profile } from "@/lib/profile";
 import { openAccount } from "./AccountCenter";
 import { firebaseConfigured } from "@/lib/firebase";
+import SectionArt from "./SectionArt";
 
 interface Props {
   initial?: Profile | null;
@@ -66,7 +67,8 @@ export default function ProfileSetup({ initial, onSave, onCancel }: Props) {
 
   return (
     <form onSubmit={e => { e.preventDefault(); if (canSave) void save(); }} className="profile-setup animate-fade-in rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-100">
-      <h2 className="text-xl font-extrabold text-slate-800">Which church do you play for?</h2>
+      <div className="section-title"><SectionArt kind="profile" />
+        <h2 className="text-xl font-extrabold text-slate-800">Which church do you play for?</h2></div>
       {firebaseConfigured && <button type="button" className="account-button mt-3" onClick={openAccount}>Continue with Google</button>}
       <p className="mt-1 text-sm text-slate-500">
         Choose a listed denomination or enter your own church. If you allow location access, a location service will find your country. You can decline and still play.

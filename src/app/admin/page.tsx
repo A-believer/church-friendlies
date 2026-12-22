@@ -8,6 +8,7 @@ import SocialGraphics from "@/components/SocialGraphics";
 import QuestionManager from "@/components/QuestionManager";
 import AdminProgression from "@/components/AdminProgression";
 import AdminReferrals from "@/components/AdminReferrals";
+import SectionArt from "@/components/SectionArt";
 import { COUNTRIES } from "@/lib/locations";
 import { ADMIN_PAGE_SIZE } from "@/lib/admin-pagination";
 import type { Activity, ActivitySort, BoardEntry, Standings, StandingKey } from "@/lib/admin-firestore";
@@ -87,6 +88,7 @@ export default function AdminPage() {
     {error && <p role="alert" className="admin-error">{error}</p>}
     {auth === "checking" && <p role="status">Checking session…</p>}
     {auth === "signedOut" && <form onSubmit={login} className="admin-panel admin-signin grid gap-3">
+      <SectionArt kind="admin" className="admin-signin-art" />
       <p className="admin-eyebrow">Administration</p>
       <h2 className="text-xl font-black">Admin sign in</h2>
       <p className="admin-note">Enter your administrator password to access the dashboard.</p>
@@ -165,7 +167,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
   const [selectedVisitor, setSelectedVisitor] = useState<Visitor | null>(null);
   return <>
     <div className="admin-heading admin-page-heading">
-      <div><p className="admin-eyebrow">Control center</p><h2>Dashboard</h2><p className="admin-note">Monitor games, manage records and explore community activity.</p></div>
+      <div className="admin-heading-copy"><SectionArt kind="admin" /><div><p className="admin-eyebrow">Control center</p><h2>Dashboard</h2><p className="admin-note">Monitor games, manage records and explore community activity.</p></div></div>
       <div className="flex flex-wrap gap-2">
         <button className="admin-button" onClick={() => setRefresh((v) => v + 1)}>Refresh</button>
         <button className="admin-button" onClick={onLogout}>Sign out</button>
@@ -174,7 +176,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
     <div className="admin-workspace">
     <div className="admin-navigation" role="tablist" aria-label="Dashboard sections" aria-orientation={compactNav ? "horizontal" : "vertical"}>
       <p className="admin-eyebrow" aria-hidden>Workspace</p>
-      {sections.map((section, index) => <button key={section.key} type="button" role="tab" id={`admin-tab-${section.key}`}
+      {sections.map((section, index) => <button key={section.key} type="button" role="tab" data-section={section.key} id={`admin-tab-${section.key}`}
         aria-selected={tab === section.key} aria-controls="admin-tab-panel" tabIndex={tab === section.key ? 0 : -1}
         onKeyDown={e => {
           const previous = compactNav ? "ArrowLeft" : "ArrowUp";
