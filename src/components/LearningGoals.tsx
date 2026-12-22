@@ -51,11 +51,15 @@ export default function LearningGoals() {
   });
   return <section aria-label="Learning goals" className="learning-goals">
     <article className="learning-card learning-streak streak-card">
-      <div className="learning-card-heading">
-        <div><p className="learning-eyebrow">Daily habit</p><h2>Learning streak</h2>
-          <p className="streak-count">{data.streak} <span>day{data.streak === 1 ? "" : "s"}</span></p></div>
+      <details className="streak-dropdown">
+      <summary>
+        <span className="streak-summary-copy"><span className="learning-eyebrow">Daily habit</span>
+          <span className="streak-title">Learning streak</span>
+          <span className="streak-summary-count">{data.streak} day{data.streak === 1 ? "" : "s"}</span>
+        </span>
         <RetentionArt kind="streak" />
-      </div>
+      </summary>
+      <div className="streak-details">
       <div className="streak-days" aria-label="This week’s learning days">
         {days.map(day => <div key={day.id} className="streak-day">
           <span data-complete={data.days.includes(day.id)} aria-label={day.label + (data.days.includes(day.id) ? " completed" : " not completed")}>
@@ -69,6 +73,8 @@ export default function LearningGoals() {
         <span key={n} data-earned={data.best >= n}>{data.best >= n ? "✓" : "○"} {n} days</span>)}</div>
       {data.streak > 0 && <ShareProgressButton stats={{ kind: "streak", streak: data.streak, best: data.best }} />}
       <ShareMyProgress />
+      </div>
+      </details>
     </article>
     <article className="learning-card learning-quests">
       <details className="learning-quest-dropdown">
@@ -77,7 +83,7 @@ export default function LearningGoals() {
           <span><span className="learning-eyebrow">This week</span><span className="learning-quest-title">Weekly challenges</span></span>
           <RetentionArt kind="quest" />
         </span>
-        <span className="learning-dropdown-status"><span>{plan.name} · {completed}/10 completed</span><span className="learning-chevron" aria-hidden>⌄</span></span>
+        <span className="learning-dropdown-status"><span>{plan.name} · {completed}/10 completed</span></span>
       </summary>
       <p className="learning-description">Progress resets at the start of Monday. Score at least one correct answer for a round to count.</p>
       <div className="learning-quest-list">

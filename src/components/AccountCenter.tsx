@@ -59,7 +59,7 @@ export function PlayerCard({ profile, onEdit }: { profile: Profile; onEdit: () =
       </button>
       </div>
       <details ref={menu} className="player-menu">
-        <summary aria-label={"Level " + p.level + " and player menu"}>Level {p.level} <span aria-hidden>⌄</span></summary>
+        <summary aria-label={"Level " + p.level + " and player menu"}>Level {p.level}</summary>
         <div className="player-menu-items">
           <button onClick={() => select(openAccount)}>Player profile</button>
           <button onClick={() => select(onEdit)}>Change denomination</button>

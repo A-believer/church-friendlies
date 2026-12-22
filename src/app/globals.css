@@ -1121,9 +1121,53 @@ header {
 }
 html { scroll-padding-top: 110px; }
 .streak-card {
-  background: linear-gradient(135deg, var(--coral-tint), var(--surface));
+  background: var(--goal-tint);
   border-bottom-color: var(--coral-edge);
 }
+.streak-dropdown > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.streak-summary-copy { display: grid; gap: 2px; }
+.streak-title { font-family: Georgia, "Times New Roman", serif; font-size: 1.3rem; font-weight: 700; }
+.streak-summary-count { font-size: .85rem; font-weight: 800; }
+.streak-dropdown .learning-art { width: 48px; }
+.streak-details { display: grid; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--goal-edge); }
+
+/* Consistent controls for native selects and expandable sections. */
+:root select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 7 5 5 5-5' fill='none' stroke='%237045a0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 20px;
+  padding-right: 38px;
+  cursor: pointer;
+}
+:root[data-theme="dark"] select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 7 5 5 5-5' fill='none' stroke='%23d6b9ff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+:is(details, .standing-summary) > summary {
+  position: relative;
+  cursor: pointer;
+  list-style: none;
+  padding-right: 38px;
+}
+details > summary::-webkit-details-marker { display: none; }
+details > summary::after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  border-right: 2.5px solid var(--accent);
+  border-bottom: 2.5px solid var(--accent);
+  transform: translateY(-70%) rotate(45deg);
+}
+details[open] > summary::after { transform: translateY(-30%) rotate(225deg); }
+details > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+.player-menu > summary { padding-right: 32px; }
+.learning-quest-dropdown > summary { padding-right: 34px; }
 .streak-count { font-size: clamp(2rem, 6vw, 3rem); font-weight: 900; line-height: 1.1; }
 .streak-count span { font-size: 1rem; font-weight: 750; }
 .streak-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .35rem; }
