@@ -1,18 +1,19 @@
 import { randomUUID } from "node:crypto";
 import { firestore } from "./admin-firestore";
 import { validQuestion, type ManagedQuestion } from "./question-bank";
-import { QUESTIONS } from "./question-data";
+import { QUESTIONS, RETIRED_QUESTIONS } from "./question-data";
 import { LEVELS, QUESTIONS_PER_GAME, type Question } from "./questions";
 
 function mergeQuestionBank(overrides: ManagedQuestion[]): ManagedQuestion[] {
   const bank = new Map<string, ManagedQuestion>(QUESTIONS.map(q => [q.id, { ...q, deleted: false, revision: "", source: "built-in" }]));
+  for (const q of RETIRED_QUESTIONS) bank.set(q.id, { ...q, deleted: true, revision: "", source: "built-in" });
   for (const q of overrides) bank.set(q.id, q);
   return [...bank.values()];
 }
 
 type Field = { stringValue?: string; booleanValue?: boolean; arrayValue?: { values?: Field[] } };
 type Doc = { name: string; fields: Record<string, Field>; updateTime: string };
-const builtInIds = new Set(QUESTIONS.map(q => q.id));
+const builtInIds = new Set([...QUESTIONS, ...RETIRED_QUESTIONS].map(q => q.id));
 
 export async function managedQuestions(): Promise<ManagedQuestion[]> {
   const overrides: ManagedQuestion[] = [];

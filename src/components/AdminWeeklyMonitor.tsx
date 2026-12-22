@@ -51,6 +51,21 @@ export default function AdminWeeklyMonitor({ refresh }: { refresh: number }) {
           <strong>{report.churches.filter(c => c.points === report.churches[0]?.points).map(c => c.name).join(", ") || "No scores yet"}</strong>
         </div>
       </div>
+      <section className="grid gap-3" aria-label="Game mode leaders">
+        <h4 className="text-lg font-black">Best players by game mode</h4>
+        <div className="weekly-mode-grid">
+          {([
+            ["daily", "Daily challenge"], ["solo", "Solo Walk"], ["battle", "Church Battle"],
+          ] as const).map(([mode, label]) => {
+            const best = report.modes[mode];
+            return <div className="weekly-metric" key={mode}>
+              <span>{label}</span>
+              <strong>{best ? data?.names[best.uid] ?? best.uid : "No player yet"}</strong>
+              {best && <p className="admin-note">{player(best)}</p>}
+            </div>;
+          })}
+        </div>
+      </section>
       <div className="overview-leader">
         <div><p className="admin-eyebrow">Best player overall</p>
           <strong>{report.overall ? data?.names[report.overall.uid] ?? report.overall.uid : "No player yet"}</strong>

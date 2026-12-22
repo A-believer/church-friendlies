@@ -3,9 +3,13 @@ import { randomBytes } from "node:crypto";
 import { comparePlayers, validWeek, weekId, weekStart, WEEK_MS, type SeasonPlayer } from "./weekly-season";
 
 type Field = { stringValue?: string; integerValue?: string; timestampValue?: string; booleanValue?: boolean };
-type Document = { name: string; fields: Record<string, Field> };
+type Document = { name: string; fields: Record<string, Field>; updateTime?: string };
 export type ChurchStanding = { key: string; name: string; points: number; games: number; wins: number; xp: number; best: SeasonPlayer | null };
+export const GAME_MODES = ["daily", "solo", "battle"] as const;
+export type GameMode = typeof GAME_MODES[number];
+export type ModeLeaders = Record<GameMode, SeasonPlayer | null>;
 export type WeeklyReport = { week: string; finalized: boolean; churches: ChurchStanding[]; overall: SeasonPlayer | null;
+  modes: ModeLeaders;
   metrics: { games: number; battles: number; players: number; penalizedGames: number; deductions: number } };
 const root = () => `projects/${process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID}/databases/(default)/documents`;
 const str = (stringValue: string) => ({ stringValue });
@@ -25,6 +29,7 @@ export async function calculateWeek(week: string): Promise<WeeklyReport> {
   const churches = new Map<string, ChurchStanding>();
   const players = new Map<string, SeasonPlayer>();
   const byChurch = new Map<string, Map<string, SeasonPlayer>>();
+  const byMode = new Map<GameMode, Map<string, SeasonPlayer>>(GAME_MODES.map(mode => [mode, new Map()]));
   const metrics = { games: 0, battles: 0, players: 0, penalizedGames: 0, deductions: 0 };
   let cursor: { time: string; name: string } | null = null;
   do {
@@ -48,7 +53,8 @@ export async function calculateWeek(week: string): Promise<WeeklyReport> {
       const key = f.denomKey?.stringValue, uid = f.uid?.stringValue;
       if (!key || !uid) continue;
       const weight = version === 3 ? ({ easy: 1, medium: 2, hard: 3, expert: 4 } as Record<string, number>)[f.level?.stringValue ?? ""] ?? 1 : 1;
-      const points = Number(f.points?.integerValue ?? 0) * weight + Number(f.rankingAdjustment?.integerValue ?? 0);
+      const earned = Number(f.points?.integerValue ?? 0) * weight;
+      const points = earned + Number(f.rankingAdjustment?.integerValue ?? 0);
       const adjustment = Number(f.rankingAdjustment?.integerValue ?? 0);
       metrics.games++;
       if (f.mode?.stringValue === "battle") metrics.battles++;
@@ -59,20 +65,24 @@ export async function calculateWeek(week: string): Promise<WeeklyReport> {
       churches.set(key, church);
       const add = (map: Map<string, SeasonPlayer>) => {
         const p = map.get(uid) ?? { uid, denomKey: key, points: 0, games: 0, wins: 0, xp: 0 };
-        p.points += points; p.games++; p.wins += wins; p.xp += xp;
+        p.points += earned; p.games++; p.wins += wins; p.xp += xp;
         map.set(uid, p);
       };
       add(players);
       const group = byChurch.get(key) ?? new Map<string, SeasonPlayer>();
       add(group); byChurch.set(key, group);
+      const mode = f.mode?.stringValue === "battle" ? "battle" : f.mode?.stringValue === "solo"
+        ? (f.daily?.booleanValue ? "daily" : "solo") : null;
+      if (mode) add(byMode.get(mode)!);
     }
     const last = docs.at(-1);
     cursor = docs.length === 300 && last?.fields.createdAt.timestampValue ? { time: last.fields.createdAt.timestampValue, name: last.name } : null;
   } while (cursor);
   for (const [key, church] of churches) church.best = [...(byChurch.get(key)?.values() ?? [])].sort(comparePlayers)[0] ?? null;
   const sorted = [...players.values()].sort(comparePlayers);
+  const modes = Object.fromEntries(GAME_MODES.map(mode => [mode, [...byMode.get(mode)!.values()].sort(comparePlayers)[0] ?? null])) as ModeLeaders;
   metrics.players = players.size;
-  return { week, finalized: false, metrics, churches: [...churches.values()].sort((a, b) => b.points - a.points || a.name.localeCompare(b.name) || a.key.localeCompare(b.key)),
+  return { week, finalized: false, metrics, modes, churches: [...churches.values()].sort((a, b) => b.points - a.points || a.name.localeCompare(b.name) || a.key.localeCompare(b.key)),
     overall: sorted[0] ?? null };
 }
 
@@ -91,7 +101,17 @@ export async function archivedWeek(week: string): Promise<WeeklyReport | null> {
     token = page.nextPageToken ?? "";
   } while (token);
   churches.sort((a, b) => b.points - a.points || a.name.localeCompare(b.name) || a.key.localeCompare(b.key));
-  return { week: summary.week, overall: summary.overall, metrics: summary.metrics, churches, finalized: true };
+  let modes = summary.modes;
+  if (!modes) {
+    modes = (await calculateWeek(week)).modes;
+    // Older snapshots predate mode awards. Preserve the first backfill.
+    if (doc.updateTime) {
+      try {
+        await commit([{ ...jsonDoc(`weeklyResults/${week}`, { ...summary, modes }), currentDocument: { updateTime: doc.updateTime } }]);
+      } catch { /* Another finalizer may have updated the snapshot. */ }
+    }
+  }
+  return { week: summary.week, overall: summary.overall, modes, metrics: summary.metrics, churches, finalized: true };
 }
 
 export async function finalizeWeek(week: string): Promise<WeeklyReport> {
@@ -104,7 +124,7 @@ export async function finalizeWeek(week: string): Promise<WeeklyReport> {
   const run = randomBytes(12).toString("hex");
   const writes = report.churches.map(c => jsonDoc(`${path}/runs/${run}/churches/${c.key}`, c));
   for (let i = 0; i < writes.length; i += 400) await commit(writes.slice(i, i + 400));
-  const summary = { week: report.week, finalized: true, overall: report.overall, metrics: report.metrics, run };
+  const summary = { week: report.week, finalized: true, overall: report.overall, modes: report.modes, metrics: report.metrics, run };
   try { await commit([{ ...jsonDoc(path, { ...summary, finalized: true }), currentDocument: { exists: false } }]); }
   catch (e) { const saved = await archivedWeek(week); if (saved) return saved; throw e; }
   return { ...report, finalized: true };
@@ -126,7 +146,8 @@ export async function weeklyReport(week = weekId()) {
 const reports = new Map<string, { work: Promise<WeeklyReport>; expires: number }>();
 
 export async function playerNames(report: WeeklyReport) {
-  const ids = [...new Set([...report.churches.flatMap(c => c.best ? [c.best.uid] : []), ...(report.overall ? [report.overall.uid] : [])])];
+  const ids = [...new Set([...report.churches.flatMap(c => c.best ? [c.best.uid] : []),
+    ...Object.values(report.modes).flatMap(p => p ? [p.uid] : []), ...(report.overall ? [report.overall.uid] : [])])];
   const names: Record<string, string> = {};
   for (let i = 0; i < ids.length; i += 100) {
     const batch = ids.slice(i, i + 100);

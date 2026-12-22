@@ -5,6 +5,7 @@ import { STORY_QUESTIONS } from "./story-questions";
 import { FAITH_QUESTIONS } from "./faith-questions";
 
 import type { Question } from "./questions";
+import { COMPLEX_QUESTIONS } from "./complex-questions";
 import { EXPANSION_QUESTIONS } from "./question-expansion";
 
 const BASE_QUESTIONS: Question[] = [
@@ -106,16 +107,11 @@ const originalQuestions: Question[] = [
 ];
 
 
-// Keep existing IDs so saved rounds and references remain resolvable.
-let formerExpertIndex = 0;
+// Retired questions remain available in the admin bank for restoration.
+// Completed rounds retain their own question snapshots.
+export const RETIRED_QUESTIONS = originalQuestions.filter(q => q.difficulty === "hard" || q.difficulty === "expert");
 export const QUESTIONS: Question[] = [
-  ...originalQuestions.map(q => {
-    if (q.difficulty === "hard") return { ...q, difficulty: "apologist" as const };
-    if (q.difficulty === "expert") {
-      formerExpertIndex++;
-      return { ...q, difficulty: formerExpertIndex <= 76 ? "apologist" as const : "hard" as const };
-    }
-    return q;
-  }),
+  ...originalQuestions.filter(q => q.difficulty === "easy" || q.difficulty === "medium"),
+  ...COMPLEX_QUESTIONS,
   ...EXPANSION_QUESTIONS,
 ];

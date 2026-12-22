@@ -65,9 +65,9 @@ assert.equal(seasons.weekId(Date.parse("2026-12-22T12:00:00Z")), "2026-12-20");
 assert.equal(seasons.weekId(Date.parse("2026-12-26T23:59:59Z")), "2026-12-20");
 assert.equal(seasons.weekId(Date.parse("2026-12-27T00:00:00Z")), "2026-12-27");
 assert.equal(seasons.validWeek("2026-12-22"), false);
-assert.equal(seasons.battleAdjustment(true, 1, 0, 1), -2);
-assert.equal(seasons.battleAdjustment(true, 2, 0, 1), 0);
-assert.equal(seasons.battleAdjustment(false, 1, 0, 1), 0);
+assert.equal(seasons.sharedMissAdjustment(true, [{ correct: false }, { correct: true }, { correct: false }],
+  [{ correct: false }, { correct: false }, { correct: true }], 2), -2);
+assert.equal(seasons.sharedMissAdjustment(false, [{ correct: false }], [{ correct: false }], 2), 0);
 const monday = Date.parse("2026-12-21T12:00:00Z");
 let goals = retention.emptyRetention();
 for (let i = 0; i < 7; i++) goals = retention.recordLearning(goals, monday + i * 86400000, 5);
@@ -296,6 +296,12 @@ async function main() {
       level: { stringValue: "easy" }, createdAt: { timestampValue: new Date(now).toISOString() },
     }, updateTime: "match",
   });
+  await assert.rejects(() => game.startRound("shared-a", "easy", sharedId, sharedProfile), /confirm/);
+  assert.equal((await game.battleConsent("shared-a", sharedId, "accept")).startsAt, null);
+  await assert.rejects(() => game.startRound("shared-a", "easy", sharedId, sharedProfile), /confirm/);
+  const consent = await game.battleConsent("shared-b", sharedId, "accept");
+  assert.ok(consent.startsAt > now);
+  now = consent.startsAt;
   const a = await game.startRound("shared-a", "easy", sharedId, sharedProfile);
   const b = await game.startRound("shared-b", "easy", sharedId, sharedProfile);
   for (let i = 0; i < 5; i++) {
@@ -307,9 +313,13 @@ async function main() {
   }
   await game.finishRound("shared-a", a.roundId);
   await game.finishRound("shared-b", b.roundId);
-  assert.equal(docs.get("activities/" + a.roundId).fields.rankingAdjustment.integerValue, "-2");
-  assert.equal(docs.get("activities/" + b.roundId).fields.rankingAdjustment.integerValue, "-2");
+  assert.equal(docs.get("activities/" + a.roundId).fields.rankingAdjustment.integerValue, "-4");
+  assert.equal(docs.get("activities/" + b.roundId).fields.rankingAdjustment.integerValue, "0");
   assert.equal(docs.get("denominations/shared").fields.rankingPoints.integerValue, "-3");
+  const declinedId = crypto.randomBytes(10).toString("hex");
+  docs.set("matches/" + declinedId, docs.get("matches/" + sharedId));
+  assert.equal((await game.battleConsent("shared-a", declinedId, "decline")).declined, true);
+  assert.equal((await game.battleConsent("shared-b", declinedId, "accept")).declined, true);
   console.log("Game security checks passed.");
 }
 main().catch(e => { console.error(e); process.exitCode = 1; }).finally(() => { Date.now = realNow; });

@@ -24,11 +24,13 @@ import {
 } from "@/lib/matchmaking";
 import { BATTLE_REVEAL_MS, BATTLE_START_DELAY_MS } from "@/lib/battle-timing";
 import { finishGame } from "@/lib/leaderboard";
+import { gameRequest } from "@/lib/game-client";
 import { QUESTIONS_PER_GAME, LEVEL_INFO, TIME_LIMIT, type Difficulty } from "@/lib/questions";
 
 import { LevelFeedback, readProgress, saveLevelResult } from "@/components/LevelExperience";
 
-type Phase = "setup" | "searching" | "vs" | "playing" | "waiting" | "done";
+type Phase = "setup" | "searching" | "consent" | "vs" | "playing" | "waiting" | "done";
+type Consent = { accepted: string[]; declined: boolean; startsAt: number | null };
 
 export default function BattlePage() {
   const router = useRouter();
@@ -53,10 +55,14 @@ export default function BattlePage() {
   const searchGeneration = useRef(0);
   const recorded = useRef(false);
   const [roundId, setRoundId] = useState("");
+  const [consent, setConsent] = useState<Consent | null>(null);
+  const [consentStart, setConsentStart] = useState<number | null>(null);
+  const [consentBusy, setConsentBusy] = useState(false);
+  const [consentError, setConsentError] = useState("");
 
   const oppUid = match?.players.find((p) => p !== uid) ?? "";
   const oppInfo = match && oppUid ? match.info[oppUid] : null;
-  const startsAt = match?.createdAt ? match.createdAt.toMillis() + BATTLE_START_DELAY_MS : undefined;
+  const startsAt = consentStart ?? (match?.createdAt ? match.createdAt.toMillis() + BATTLE_START_DELAY_MS : undefined);
 
   useEffect(() => {
     if (!loaded || !profile || !firebaseConfigured) return;
@@ -70,7 +76,7 @@ export default function BattlePage() {
   }, [loaded, profile]);
 
   // ── matchmaking ──
-  const startSearch = async () => {
+  const startSearch = async (differentDenomOnly = false, searchLevel = level) => {
     if (!profile) return;
     const generation = ++searchGeneration.current;
     setError(null);
@@ -93,7 +99,8 @@ export default function BattlePage() {
           setError("Connection problem. Please try again.");
           setPhase("setup");
         },
-        level
+        searchLevel,
+        differentDenomOnly
       );
       if (generation !== searchGeneration.current) cancel();
       else cancelRef.current = cancel;
@@ -143,8 +150,47 @@ export default function BattlePage() {
     if (!match || !uid || !startsAt || phase !== "searching") return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setVsCount(Math.max(0, Math.ceil((startsAt - Date.now()) / 1000)));
-    setPhase("vs");
-  }, [match, uid, phase, matchId, startsAt]);
+    setPhase(match.info[uid]?.denomKey === oppInfo?.denomKey ? "consent" : "vs");
+  }, [match, uid, phase, matchId, startsAt, oppInfo?.denomKey]);
+
+  useEffect(() => {
+    if (phase !== "consent" || !matchId) return;
+    let active = true;
+    let pending = false;
+    const poll = async () => {
+      if (pending) return;
+      pending = true;
+      try {
+        const result = await gameRequest<Consent>({ action: "battle-consent", matchId, decision: "status" });
+        if (!active) return;
+        setConsent(result); setConsentError("");
+        if (result.startsAt && !result.declined) { setConsentStart(result.startsAt); setPhase("vs"); }
+      } catch (e) { if (active) setConsentError(e instanceof Error ? e.message : "Could not check the match."); }
+      finally { pending = false; }
+    };
+    void poll();
+    const timer = setInterval(poll, 1500);
+    return () => { active = false; clearInterval(timer); };
+  }, [phase, matchId]);
+
+  const respondToBattle = async (decision: "accept" | "decline") => {
+    if (consentBusy) return;
+    setConsentBusy(true); setConsentError("");
+    try {
+      const result = await gameRequest<Consent>({ action: "battle-consent", matchId, decision });
+      setConsent(result);
+      if (result.startsAt && !result.declined) { setConsentStart(result.startsAt); setPhase("vs"); }
+      if (decision === "decline" && result.declined) rematch();
+    } catch (e) { setConsentError(e instanceof Error ? e.message : "Could not update the match."); }
+    finally { setConsentBusy(false); }
+  };
+  const rematch = () => {
+    const searchLevel = match?.level ?? level;
+    cancelSearch();
+    setConsent(null); setConsentStart(null); setConsentError("");
+    setLevel(searchLevel);
+    void startSearch(true, searchLevel);
+  };
 
   useEffect(() => {
     if (phase !== "vs") return;
@@ -211,6 +257,7 @@ export default function BattlePage() {
     setRoundId("");
     setMatchId("");
     setMatch(null);
+    setConsent(null); setConsentStart(null); setConsentError("");
     setOpp(null);
     setOppGone(false);
     setMyResults([]);
@@ -254,6 +301,26 @@ export default function BattlePage() {
   ) : undefined;
 
   // ── playing ──
+  if (phase === "consent") return <div className="mx-auto grid w-full max-w-xl gap-4">
+    <TopBar title="Church Battle" />
+    <section className="battle-consent-card">
+      <SectionArt kind="rivals" className="battle-consent-art" />
+      <p className="feature-eyebrow">Match found</p>
+      <h2>Same denomination</h2>
+      <p>You and your opponent play for <strong>{profile.denomName}</strong>. For each question you both miss, your denomination loses {LEVEL_INFO[match?.level ?? level].weight} point{LEVEL_INFO[match?.level ?? level].weight === 1 ? "" : "s"}.</p>
+      {consent?.declined ? <p role="status">Your opponent chose to find another match.</p>
+        : consent?.accepted.includes(uid) ? <p role="status">Waiting for your opponent to confirm…</p> : null}
+      {consentError && <p role="alert" className="admin-error">{consentError}</p>}
+      <div className="battle-consent-actions">
+        {!consent?.declined && !consent?.accepted.includes(uid) &&
+          <button className="compact-button compact-primary" disabled={consentBusy || !consent} onClick={() => void respondToBattle("accept")}>Continue battle</button>}
+        {consent?.declined || consentError
+          ? <button className="compact-button" disabled={consentBusy} onClick={rematch}>Find another opponent</button>
+          : <button className="compact-button" disabled={consentBusy || !consent} onClick={() => void respondToBattle("decline")}>Rematch</button>}
+      </div>
+    </section>
+  </div>;
+
   if ((phase === "vs" || phase === "playing") && match) {
     return (
       <QuizRunner
@@ -320,7 +387,7 @@ export default function BattlePage() {
     <section className="rounded-3xl bg-white p-6 text-center shadow-sm ring-1 ring-slate-200">
       <div className="search-orbit mx-auto" aria-hidden><span className="search-globe">🌍</span></div>
       <h2 className="mt-4 text-2xl font-black text-slate-800">Finding your opponent</h2>
-      <p role="status" className="mt-2 text-sm text-slate-600">Looking for a {LEVEL_INFO[level].name} player from another denomination.</p>
+      <p role="status" className="mt-2 text-sm text-slate-600">Looking for a {LEVEL_INFO[level].name} player.</p>
       <p className="mt-3 text-sm font-bold text-indigo-600">{searchSecs}s elapsed</p>
       {searchSecs > 45 && <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">Matching can take longer when fewer players are online. You can cancel and try Solo Walk.</p>}
     </section>

@@ -118,9 +118,9 @@ To create a review list, run `node scripts/audit-nkjv.cjs <authorized-nkjv-json>
 
 Weekly standings start at Sunday 00:00 UTC. Completed, non-voided games contribute to the current week. The previous week’s leading denomination is announced on the leaderboard, including tied denominations.
 
-Players can battle within their own denomination. When both players score at most one correct answer, each completed entry deducts twice the difficulty weight from the church’s points. Individual XP and match results remain based on the answers.
+Players matched within their denomination see a warning and can continue or rematch with a different denomination. Both players must confirm before the battle starts. Each question both players miss deducts its difficulty weight from the church once per battle. Individual XP and match results remain based on the answers.
 
-The weekly monitor in the admin dashboard shows live and finalized standings, deductions, and the best player for each denomination and overall. Player ranking uses points, wins, games played and game XP in that order, with player ID breaking exact ties. Finalized results are stored as snapshots.
+The weekly monitor in the admin dashboard shows live and finalized standings, deductions, and the best player for each denomination, overall, and in Daily Challenge, Solo Walk and Church Battle. Player ranking uses earned points, wins, games played and game XP in that order, with player ID breaking exact ties. Finalized results are stored as snapshots.
 
 For scheduled finalization on Vercel, set a strong server-only `CRON_SECRET` and deploy the included `vercel.json`. The cron runs at 00:05 UTC on Sundays. The leaderboard also finalizes the preceding week on demand if the scheduled run has not completed. Deploy the updated `firestore.rules` alongside the app to allow same-denomination matches.
 

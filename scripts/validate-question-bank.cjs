@@ -16,6 +16,7 @@ function load(file, dependencies = {}) {
   return exports;
 }
 const questions = load("src/lib/question-data.ts", {
+  "./complex-questions": require("./load-project-module.cjs").loadProjectModule("src/lib/complex-questions.ts"),
   "./question-expansion": require("./load-project-module.cjs").loadProjectModule("src/lib/question-expansion.ts"),
   "./additional-questions": load("src/lib/additional-questions.ts"),
   "./advanced-questions": load("src/lib/advanced-questions.ts"),
@@ -43,7 +44,7 @@ const store = load("src/lib/question-store.ts", {
 });
 
 async function main() {
-  assert.equal((await store.managedQuestions()).length, questions.QUESTIONS.length);
+  assert.equal((await store.managedQuestions()).filter(q => !q.deleted).length, questions.QUESTIONS.length);
   const before = bankReads;
   await Promise.all(Array.from({ length: 10 }, () => store.gameQuestions()));
   await store.gameQuestions();

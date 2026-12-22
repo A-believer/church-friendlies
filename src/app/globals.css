@@ -1045,3 +1045,22 @@ body { background: #f5f5fc; color: var(--ink); }
 }
 .weekly-metric span { font-size: .8rem; font-weight: 650; }
 .weekly-metric strong { font-size: 1.4rem; }
+.weekly-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: .75rem;
+}
+.weekly-mode-grid .weekly-metric strong { font-size: 1.1rem; overflow-wrap: anywhere; }
+.battle-consent-card {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid var(--line);
+  border-bottom: 4px solid var(--accent);
+  border-radius: 24px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.battle-consent-card h2 { font-family: Georgia, "Times New Roman", serif; font-size: 1.8rem; font-weight: 700; }
+.battle-consent-art { width: 110px; height: auto; }
+.battle-consent-actions { display: flex; flex-wrap: wrap; gap: .75rem; }

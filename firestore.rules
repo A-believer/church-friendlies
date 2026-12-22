@@ -57,7 +57,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['hostUid', 'host', 'level', 'status', 'createdAt'])
         && request.resource.data.hostUid == request.auth.uid
         && namedPlayerOk(request.resource.data.host)
-        && request.resource.data.level in ['easy', 'medium', 'hard', 'expert']
+        && request.resource.data.level in ['easy', 'medium', 'apologist', 'hard', 'expert']
         && request.resource.data.status == 'waiting'
         && request.resource.data.createdAt == request.time;
       allow update: if signedIn() && resource.data.status == 'waiting' && (

@@ -24,6 +24,8 @@ const activities = Array.from({ length: 301 }, (_, i) => ({
     rankingAdjustment: int(i === 0 ? -2 : 0) },
 }));
 activities.push({ name: root + "activities/9999", fields: { ...activities[0].fields, voided: { booleanValue: true } } });
+activities[1].fields = { ...activities[1].fields, uid: str("daily-player"), mode: str("solo"), daily: { booleanValue: true } };
+activities[2].fields = { ...activities[2].fields, uid: str("solo-player"), mode: str("solo") };
 async function firestore(path, init) {
   if (path === ":runQuery") {
     const query = JSON.parse(init.body).structuredQuery;
@@ -54,6 +56,9 @@ async function main() {
   assert.equal(live.churches[0].points, 600);
   assert.equal(live.churches[1].points, 2);
   assert.equal(live.overall.uid, "a");
+  assert.equal(live.modes.daily.uid, "daily-player");
+  assert.equal(live.modes.solo.uid, "solo-player");
+  assert.equal(live.modes.battle.uid, "a");
   assert.equal(live.churches[1].best.uid, "b");
   const final = await weekly.finalizeWeek(week);
   assert.equal(final.finalized, true);
