@@ -13,7 +13,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import type { Profile } from "@/lib/profile";
 import BrandMark from "./BrandMark";
 import { openReferrals } from "./ReferralCenter";
-import { initializeProfileId, resumeWithProfileId, rotateRecoveryKey } from "@/lib/profile-id";
+import { acknowledgeSimplifiedId, initializeProfileId, resumeWithProfileId, rotateRecoveryKey } from "@/lib/profile-id";
 import { normalizeGamerId, validGamerId } from "@/lib/gamer-id";
 
 export function openAccount() { window.dispatchEvent(new Event("open-player-account")); }
@@ -110,7 +110,9 @@ export default function AccountCenter() {
         if (!active || current !== generation) return;
         setProfileId(result.id); setRecoveryKey(result.key ?? "");
         const marker = "churchfriendlies.profileIdNotified." + user.uid;
-        if ((result.assigned || result.key) && !localStorage.getItem(marker)) {
+        if (result.simplified) {
+          setNotice("Your profile ID is now easier to remember. Your previous ID still works.");
+        } else if ((result.assigned || result.key) && !localStorage.getItem(marker)) {
           localStorage.setItem(marker, "shown");
           setNotice("Your profile ID is ready. Open your player profile to save your private recovery key for other devices.");
         }
@@ -214,11 +216,15 @@ export default function AccountCenter() {
       setStatus("Profile ID and recovery key copied. Keep them private.");
     } catch { setShowKey(true); setStatus("Select and copy the displayed recovery key."); }
   }
+  function dismissNotice() {
+    if (notice.startsWith("Your profile ID is now easier")) void acknowledgeSimplifiedId().catch(() => {});
+    setNotice("");
+  }
   return <>
   {notice && <div className="referral-banner" role="status">
     <span>{notice}</span>
-    <button className="account-button" onClick={() => { setNotice(""); openAccount(); }}>Player profile</button>
-    <button className="account-button" onClick={() => setNotice("")} aria-label="Dismiss profile notice">×</button>
+    <button className="account-button" onClick={() => { dismissNotice(); openAccount(); }}>Player profile</button>
+    <button className="account-button" onClick={dismissNotice} aria-label="Dismiss profile notice">×</button>
   </div>}
   <dialog ref={dialog} className="account-dialog" onClose={() => { setEnteredKey(""); setShowKey(false); }}
     onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }}>
@@ -228,7 +234,7 @@ export default function AccountCenter() {
       {firebaseConfigured && resume ? <form className="grid gap-2" onSubmit={e => { e.preventDefault(); void resumeAccount(); }}>
         <p>Enter your profile ID and private recovery key to open your saved progress on this device. Your current profile will be left behind.</p>
         <label htmlFor="resume-id">Profile ID</label>
-        <input id="resume-id" className="admin-input" value={enteredId} maxLength={12}
+        <input id="resume-id" className="admin-input" value={enteredId} maxLength={15} placeholder="e.g. MINT-DOVE-482"
           onChange={e => setEnteredId(normalizeGamerId(e.target.value))} autoComplete="username" required />
         <label htmlFor="resume-key">Private recovery key</label>
         <input id="resume-key" className="admin-input" type="password" value={enteredKey} maxLength={43}

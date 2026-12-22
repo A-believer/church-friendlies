@@ -6,7 +6,7 @@ import { LEVELS, TIME_LIMIT, LEVEL_INFO, QUESTIONS_PER_GAME, type Difficulty, ty
 import { BATTLE_REVEAL_MS, BATTLE_START_DELAY_MS } from "./battle-timing";
 import { roundXp, dailyRoundXp } from "./player-xp";
 import { canPlayDifficulty, DIFFICULTY_UNLOCK } from "./game-unlocks";
-import { gamerIdPrefix, normalizeGamerId, validGamerId } from "./gamer-id";
+import { ID_FIRST_WORDS, ID_WORDS, simpleGamerId, normalizeGamerId, validGamerId } from "./gamer-id";
 import { currentRetention, emptyRetention, recordLearning, type Retention } from "./learning-retention";
 import { sharedMissAdjustment } from "./weekly-season";
 import { emptyDuelHistory, recordDuel, type DuelHistory, type DuelReview } from "./duel-history";
@@ -106,7 +106,7 @@ export const validId = (id: unknown): id is string => typeof id === "string" && 
 const roundPath = (id: string) => `gameRounds/${id}`;
 const battleId = (matchId: string, uid: string) => digest(`battle:${matchId}:${uid}`).slice(0, 20);
 type Identity = { gamerId: string; referrerUid?: string; referralState?: "pending" | "rewarded" | "rejected" | "reversed";
-  suspended?: boolean; linkedAt?: string; rewardedAt?: string; rewardXp?: number; namedId?: boolean };
+  suspended?: boolean; linkedAt?: string; rewardedAt?: string; rewardXp?: number; namedId?: boolean; idNoticePending?: boolean };
 export const REFERRAL_XP = 100;
 const identityPath = (uid: string) => `playerIdentity/${uid}`;
 function identity(doc: Doc): Identity { return JSON.parse(doc.fields.state.stringValue!) as Identity; }
@@ -126,20 +126,15 @@ function settingsGuard(snapshot: Awaited<ReturnType<typeof settingsSnapshot>>) {
 }
 const timestamp = () => new Date().toISOString();
 
-export async function getPlayerIdentity(uid: string): Promise<{ gamerId: string; assigned: boolean; referralState?: string; referrals: number; referralEnabled: boolean; referralXp: number; suspended: boolean }> {
+export async function getPlayerIdentity(uid: string): Promise<{ gamerId: string; assigned: boolean; simplified: boolean; referralState?: string; referrals: number; referralEnabled: boolean; referralXp: number; suspended: boolean }> {
   let doc = await read(identityPath(uid));
   const hadId = Boolean(doc && identity(doc).gamerId);
-  const player = await read(`players/${uid}`);
-  const displayName = player?.fields.displayName?.stringValue ?? "";
-  const denomination = player?.fields.denomAbbr?.stringValue ?? player?.fields.denomName?.stringValue ?? "";
-  for (let attempt = 0; (!doc || !identity(doc).gamerId) && attempt < 32; attempt++) {
-    const gamerId = displayName && attempt < 8
-      ? `${gamerIdPrefix(displayName, denomination)}-${String(randomInt(10000)).padStart(4, "0")}`
-      : randomBytes(6).toString("hex").toUpperCase();
+  for (let attempt = 0; (!doc || !simpleGamerId(identity(doc).gamerId)) && attempt < 32; attempt++) {
+    const gamerId = `${ID_FIRST_WORDS[randomInt(ID_FIRST_WORDS.length)]}-${ID_WORDS[randomInt(ID_WORDS.length)]}-${String(randomInt(1000)).padStart(3, "0")}`;
     const old = doc ? identity(doc) : null;
     try {
       await commit([
-        stateWrite(identityPath(uid), { ...old, gamerId, namedId: Boolean(displayName) }, doc ? { updateTime: doc.updateTime } : { exists: false }),
+        stateWrite(identityPath(uid), { ...old, gamerId, ...(old?.gamerId ? { idNoticePending: true } : {}) }, doc ? { updateTime: doc.updateTime } : { exists: false }),
         stateWrite(`gamerIds/${gamerId}`, { uid }, { exists: false }),
       ]);
     } catch (e) {
@@ -149,11 +144,18 @@ export async function getPlayerIdentity(uid: string): Promise<{ gamerId: string;
     }
     doc = await read(identityPath(uid));
   }
-  if (!doc) throw new GameError(503, "Gamer ID unavailable.");
+  if (!doc || !simpleGamerId(identity(doc).gamerId)) throw new GameError(503, "Profile ID unavailable.");
   const data = identity(doc);
   const [xp, settings] = await Promise.all([read(`playerXp/${uid}`), referralSettings()]);
-  return { gamerId: data.gamerId, assigned: !hadId, referralState: data.referralState, referrals: Number(xp?.fields.referrals?.integerValue ?? 0),
+  return { gamerId: data.gamerId, assigned: !hadId, simplified: Boolean(data.idNoticePending), referralState: data.referralState, referrals: Number(xp?.fields.referrals?.integerValue ?? 0),
     referralEnabled: settings.enabled, referralXp: settings.xp, suspended: Boolean(data.suspended) };
+}
+
+export async function acknowledgeProfileId(uid: string) {
+  const doc = await read(identityPath(uid));
+  if (!doc) throw new GameError(404, "Profile not found.");
+  const data = identity(doc);
+  if (data.idNoticePending) await commit([stateWrite(identityPath(uid), { ...data, idNoticePending: false }, { updateTime: doc.updateTime })]);
 }
 
 // Recovery credentials live outside the public referral identity and are never returned by lookup.

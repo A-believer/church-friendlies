@@ -1,5 +1,5 @@
 import { verifiedPlayer } from "@/lib/player-auth";
-import { createRecoveryKey, GameError, getPlayerIdentity, resumeProfile } from "@/lib/game-security";
+import { acknowledgeProfileId, createRecoveryKey, GameError, getPlayerIdentity, resumeProfile } from "@/lib/game-security";
 
 export async function POST(request: Request) {
   const headers = { "Cache-Control": "no-store" };
@@ -17,7 +17,11 @@ export async function POST(request: Request) {
     if (body.action === "initialize") {
       const identity = await getPlayerIdentity(uid);
       const recovery = await createRecoveryKey(uid);
-      return Response.json({ id: identity.gamerId, assigned: identity.assigned, key: recovery.key }, { headers });
+      return Response.json({ id: identity.gamerId, assigned: identity.assigned, simplified: identity.simplified, key: recovery.key }, { headers });
+    }
+    if (body.action === "acknowledge") {
+      await acknowledgeProfileId(uid);
+      return Response.json({ ok: true }, { headers });
     }
     if (body.action === "rotate") {
       const identity = await getPlayerIdentity(uid);

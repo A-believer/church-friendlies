@@ -183,7 +183,7 @@ async function main() {
   assert.equal(docs.get("playerXp/inviter").fields.xp.integerValue, "100");
   assert.equal(docs.get("playerXp/inviter").fields.referrals.integerValue, "1");
   assert.equal((await game.getPlayerIdentity("new-player")).referralState, "rewarded");
-  assert.match(inviter.gamerId, /^(?:[A-Z]{1,4}-[A-Z]{2,3}-\d{4}|[A-F0-9]{12})$/);
+  assert.match(inviter.gamerId, /^[A-Z]{3,5}-[A-Z]{3,5}-\d{3}$/);
   await game.adminReferralAction("reverse", "new-player", "Duplicate account");
   assert.equal(docs.get("playerXp/inviter").fields.xp.integerValue, "0");
   assert.equal((await game.getPlayerIdentity("new-player")).referralState, "reversed");
@@ -207,8 +207,11 @@ async function main() {
   seed("gamerIds/ABCDEF123456", { state: { stringValue: JSON.stringify({ uid: "legacy" }) } });
   seed("players/legacy", { displayName: { stringValue: "Ada" }, denomAbbr: { stringValue: "Methodist" } });
   const migrated = await game.getPlayerIdentity("legacy");
-  assert.equal(migrated.gamerId, "ABCDEF123456");
+  assert.match(migrated.gamerId, /^[A-Z]{3,5}-[A-Z]{3,5}-\d{3}$/);
+  assert.equal(migrated.simplified, true);
   assert.equal((await game.getPlayerIdentity("legacy")).gamerId, migrated.gamerId);
+  await game.acknowledgeProfileId("legacy");
+  assert.equal((await game.getPlayerIdentity("legacy")).simplified, false);
   const recovery = await game.createRecoveryKey("legacy");
   assert.match(recovery.key, /^[A-Za-z0-9_-]{43}$/);
   assert.equal((await game.createRecoveryKey("legacy")).key, null);
@@ -220,6 +223,7 @@ async function main() {
     private_key: keys.privateKey.export({ type: "pkcs8", format: "pem" }),
   });
   const resumed = await game.resumeProfile(migrated.gamerId, recovery.key);
+  assert.ok((await game.resumeProfile("ABCDEF123456", recovery.key)).token);
   const [header, payload, signature] = resumed.token.split(".");
   assert.equal(JSON.parse(Buffer.from(payload, "base64url")).uid, "legacy");
   assert.ok(crypto.verify("RSA-SHA256", Buffer.from(header + "." + payload), keys.publicKey, Buffer.from(signature, "base64url")));

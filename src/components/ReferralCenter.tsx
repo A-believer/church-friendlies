@@ -92,8 +92,8 @@ export default function ReferralCenter() {
           <button className="account-button" onClick={() => void copy()}>Copy link</button></>}
         {!referralState && <form className="grid gap-2" onSubmit={e => { e.preventDefault(); void claim(); }}>
           <label htmlFor="referral-code" className="font-bold">Have a friend’s gamer ID?</label>
-          <input id="referral-code" className="admin-input" value={code} maxLength={12}
-            onChange={e => setCode(normalizeGamerId(e.target.value))} placeholder="e.g. ADA-ME-4821" />
+          <input id="referral-code" className="admin-input" value={code} maxLength={15}
+            onChange={e => setCode(normalizeGamerId(e.target.value))} placeholder="e.g. MINT-DOVE-482" />
           <button className="account-button" disabled={busy || !enabled || !validGamerId(code)}>Apply referral</button>
         </form>}
         {status && <p role="status">{status}</p>}

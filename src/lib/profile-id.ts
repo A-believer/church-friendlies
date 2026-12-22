@@ -1,7 +1,7 @@
 import { signInWithCustomToken } from "firebase/auth";
 import { ensureSignedIn, getFirebase } from "./firebase";
 
-type ProfileIdResult = { id: string; key: string | null; assigned?: boolean };
+type ProfileIdResult = { id: string; key: string | null; assigned?: boolean; simplified?: boolean };
 const storageKey = (uid: string) => "churchfriendlies.recovery." + uid;
 
 export function savedRecovery(uid: string) {
@@ -39,6 +39,10 @@ export async function rotateRecoveryKey() {
   const result = await request("rotate", {}, await user.getIdToken()) as ProfileIdResult;
   localStorage.setItem(storageKey(user.uid), JSON.stringify(result));
   return result;
+}
+export async function acknowledgeSimplifiedId() {
+  const user = await ensureSignedIn();
+  await request("acknowledge", {}, await user.getIdToken());
 }
 export async function resumeWithProfileId(id: string, key: string) {
   const result = await request("resume", { id, key });

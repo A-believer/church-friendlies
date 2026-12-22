@@ -96,7 +96,7 @@ Deploy the updated Firestore rules before using private challenges or saving pla
 
 ## Referral management
 
-Profile and referral IDs stay fixed after issuance. Existing IDs such as `ADA-ME-4821` and older hexadecimal IDs remain valid. New accounts may receive a short hexadecimal ID before setting up a player name.
+New profile and referral IDs use two short words and three digits, such as `MINT-DOVE-482`. Existing IDs are simplified on the next sign-in. Previous IDs remain valid for referrals and profile recovery.
 
 Open **Admin → Referral controls** to pause the program, change XP per successful referral, inspect linked accounts and search by gamer ID, UID or status. The player list and audit log are paginated. Switch off **Show linked referrals only** to manage unlinked IDs. Search scans pages and may require loading more results.
 
