@@ -54,7 +54,7 @@ async function firestore(path, init = {}) {
 }
 const shared = load("src/lib/questions.ts");
 const bank = shared.LEVELS.flatMap(difficulty =>
-  Array.from({ length: 8 }, (_, i) => ({
+  Array.from({ length: 12 }, (_, i) => ({
     id: difficulty + i, difficulty, question: "Question " + i, options: ["right", "a", "b", "c"], reference: "Ref " + i,
   })));
 const selector = load("src/lib/question-bank.ts", { "./questions": shared });
@@ -202,6 +202,9 @@ async function main() {
     level: { stringValue: "easy" }, createdAt: { timestampValue: new Date(now).toISOString() } }, updateTime: "match" });
   const bob = await game.startRound("bob", "easy", matchId, profile);
   const carol = await game.startRound("carol", "easy", matchId, { ...profile, denomKey: "other" });
+  await assert.rejects(() => game.battleRematch("mallory", matchId, "status"), /unavailable/);
+  assert.equal((await game.battleRematch("bob", matchId, "status")).available, false);
+  await assert.rejects(() => game.battleRematch("bob", matchId, "accept"), /no longer available/);
   assert.equal(bob.question, null);
   await assert.rejects(() => game.startRound("mallory", "easy", matchId, profile), /unavailable/);
   await assert.rejects(() => game.answerRound("bob", bob.roundId, 0, "right"), /not started/);
@@ -225,6 +228,32 @@ async function main() {
   assert.equal(cv.score, 0);
   await game.finishRound("bob", bob.roundId);
   assert.equal(docs.get("activities/" + bob.roundId).fields.won.booleanValue, true);
+  await game.finishRound("carol", carol.roundId);
+  assert.equal((await game.battleRematch("bob", matchId, "status")).available, true);
+  assert.equal((await game.battleRematch("bob", matchId, "accept")).matchId, null);
+  assert.equal((await game.battleRematch("bob", matchId, "accept")).accepted.length, 1);
+  const rematch = await game.battleRematch("carol", matchId, "accept");
+  assert.ok(rematch.matchId && rematch.matchId !== matchId);
+  assert.equal((await game.battleRematch("bob", matchId, "status")).matchId, rematch.matchId);
+  const nextBob = await game.startRound("bob", "easy", rematch.matchId, profile);
+  const nextCarol = await game.startRound("carol", "easy", rematch.matchId, { ...profile, denomKey: "other" });
+  assert.equal(nextBob.starts, nextCarol.starts);
+  assert.ok(nextBob.starts > now);
+  const originalSet = JSON.parse(docs.get("battleQuestionSets/" + matchId).fields.state.stringValue);
+  const nextSet = JSON.parse(docs.get("battleQuestionSets/" + rematch.matchId).fields.state.stringValue);
+  assert.ok(nextSet.every(q => !originalSet.some(old => old.id === q.id)));
+  now = nextBob.starts + 1;
+  let nextView = nextBob;
+  for (let i = 0; i < 5; i++) {
+    nextView = await game.answerRound("bob", nextBob.roundId, i, "right");
+    await game.answerRound("carol", nextCarol.roundId, i, "a");
+    if (i < 4) now = nextView.starts + 1;
+  }
+  assert.equal((await game.battleRematch("bob", rematch.matchId, "accept")).matchId, null);
+  assert.equal((await game.battleRematch("carol", rematch.matchId, "decline")).declined, true);
+  assert.equal((await game.battleRematch("bob", rematch.matchId, "accept")).matchId, null);
+  now += 600_001;
+  assert.equal((await game.battleRematch("bob", rematch.matchId, "status")).available, false);
   // Exercise complete rounds at every difficulty in both modes, including timeouts.
   for (const level of shared.LEVELS) {
     for (const mode of ["solo", "battle", "challenge"]) {
@@ -313,6 +342,10 @@ async function main() {
   }
   await game.finishRound("shared-a", a.roundId);
   await game.finishRound("shared-b", b.roundId);
+  assert.equal((await game.battleRematch("shared-a", sharedId, "accept")).matchId, null);
+  const sharedRematch = await game.battleRematch("shared-b", sharedId, "accept");
+  const sharedNext = await game.startRound("shared-a", "easy", sharedRematch.matchId, sharedProfile);
+  assert.ok(sharedNext.starts > now, "Both accepted the same-denomination rematch.");
   assert.equal(docs.get("activities/" + a.roundId).fields.rankingAdjustment.integerValue, "-4");
   assert.equal(docs.get("activities/" + b.roundId).fields.rankingAdjustment.integerValue, "0");
   assert.equal(docs.get("denominations/shared").fields.rankingPoints.integerValue, "-3");

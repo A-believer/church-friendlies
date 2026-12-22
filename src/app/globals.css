@@ -1064,3 +1064,23 @@ body { background: #f5f5fc; color: var(--ink); }
 .battle-consent-card h2 { font-family: Georgia, "Times New Roman", serif; font-size: 1.8rem; font-weight: 700; }
 .battle-consent-art { width: 110px; height: auto; }
 .battle-consent-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+
+/* Keep navigation visible while the page scrolls. */
+.app-topbar, .home-header, .admin-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--surface);
+}
+.app-topbar { padding-top: 8px; }
+.admin-topbar {
+  height: 64px;
+  padding: 0 clamp(14px, 2vw, 24px);
+}
+.admin-navigation {
+  top: 64px;
+  height: calc(100dvh - 64px);
+}
+@media (max-width: 850px) {
+  .admin-navigation { position: static; height: auto; }
+}

@@ -21,7 +21,7 @@ export default function RoundActions({ level, onLevel, onReplay, battle = false,
     </fieldset>
     <div className="compact-actions">
       <button className="compact-button compact-primary" disabled={busy} onClick={onReplay}>
-        <ControlIcon name="repeat" size={18} /> {battle ? "Battle again" : "Play again"}
+        <ControlIcon name="repeat" size={18} /> {battle ? "New battle" : "Play again"}
       </button>
       <Link href="/" className="compact-button icon-button" aria-label="Home" title="Home"><ControlIcon name="home" /></Link>
     </div>

@@ -63,9 +63,11 @@ function shuffled<T>(items: T[]): T[] {
   for (let i = out.length - 1; i > 0; i--) { const j = randomInt(i + 1); [out[i], out[j]] = [out[j], out[i]]; }
   return out;
 }
-async function select(level: Difficulty) {
+async function select(level: Difficulty, previousIds = new Set<string>()) {
   const bank = await gameQuestions();
-  const chosen = selectQuestions(bank.filter(q => !("deleted" in q && q.deleted)), level);
+  const active = bank.filter(q => !("deleted" in q && q.deleted));
+  const unused = active.filter(q => q.difficulty === level && !previousIds.has(q.id));
+  const chosen = selectQuestions(unused.length >= QUESTIONS_PER_GAME ? unused : active, level);
   if (chosen.length !== QUESTIONS_PER_GAME) throw new GameError(503, "Questions unavailable.");
   return chosen.map(q => ({ ...q, options: [q.options[0], ...shuffled(q.options.slice(1))] as Question["options"] }));
 }
@@ -303,6 +305,54 @@ function validateProfile(profile: unknown): GameProfile {
 }
 
 type Consent = { accepted: string[]; declined: boolean; startsAt: number | null };
+type Rematch = { available: boolean; accepted: string[]; declined: boolean; matchId: string | null };
+
+// Only the two players in a completed battle can request its next match.
+export async function battleRematch(uid: string, matchId: unknown, decision: unknown, attempt = 0): Promise<Rematch> {
+  if (!validId(matchId) || !["status", "accept", "decline"].includes(String(decision))) {
+    throw new GameError(400, "Invalid rematch request.");
+  }
+  const match = await read(`matches/${matchId}`);
+  const players = match?.fields.players?.arrayValue?.values?.map(v => v.stringValue) ?? [];
+  if (!match || players.length !== 2 || !players[0] || !players[1] || players[0] === players[1] || !players.includes(uid)) {
+    throw new GameError(403, "Match unavailable.");
+  }
+  const level = match.fields.level?.stringValue as Difficulty;
+  if (!LEVELS.includes(level)) throw new GameError(400, "Invalid match level.");
+  const rounds = await Promise.all(players.map(p => read(roundPath(battleId(matchId, p!)))));
+  const completed = rounds.map(doc => doc ? state(doc) : null);
+  const lastAnswer = Math.max(...completed.map(r => r?.answers.at(-1)?.answeredAt ?? 0));
+  const available = completed.every(r => r?.finished && r.matchId === matchId) && lastAnswer > 0 && Date.now() - lastAnswer < 600_000;
+  const path = `battleRematches/${matchId}`;
+  const doc = await read(path);
+  const rematch: Rematch = doc ? JSON.parse(doc.fields.state.stringValue!) : { available, accepted: [], declined: false, matchId: null };
+  rematch.available = available || Boolean(rematch.matchId);
+  if (decision === "status" || rematch.matchId || rematch.declined) return rematch;
+  if (!available) throw new GameError(409, "This battle is no longer available for a rematch.");
+  if (decision === "accept" && rematch.accepted.includes(uid)) return rematch;
+  if (decision === "decline") rematch.declined = true;
+  else rematch.accepted.push(uid);
+
+  const writes: object[] = [];
+  if (players.every(p => p && rematch.accepted.includes(p))) {
+    const nextId = digest(`rematch:${matchId}`).slice(0, 20);
+    const startsAt = Date.now() + 20_000;
+    rematch.matchId = nextId;
+    writes.push({ update: { name: name(`matches/${nextId}`), fields: {
+      players: match.fields.players, info: match.fields.info, questionIds: { arrayValue: { values: [] } },
+      level: str(level), seed: str(nextId), rematchOf: str(matchId), startsAt: { timestampValue: new Date(startsAt).toISOString() },
+      expireAt: { timestampValue: new Date(startsAt + 86_400_000).toISOString() },
+    } }, updateTransforms: [{ fieldPath: "createdAt", setToServerValue: "REQUEST_TIME" }], currentDocument: { exists: false } });
+  }
+  writes.push(stateWrite(path, rematch, doc ? { updateTime: doc.updateTime } : { exists: false }));
+  try { await commit(writes); }
+  catch (e) {
+    if (attempt < 5 && e instanceof Error && /Activity changed/.test(e.message)) return battleRematch(uid, matchId, decision, attempt + 1);
+    throw e;
+  }
+  return rematch;
+}
+
 export async function battleConsent(uid: string, matchId: unknown, decision: unknown, attempt = 0): Promise<Consent> {
   if (!validId(matchId) || !["status", "accept", "decline"].includes(String(decision))) throw new GameError(400, "Invalid battle request.");
   const match = await read(`matches/${matchId}`);
@@ -370,8 +420,9 @@ export async function startRound(uid: string, level: unknown, matchId?: unknown,
     id = battleId(matchId, uid);
     const existing = await read(roundPath(id));
     if (existing) return view(id, state(existing));
-    let created = Date.parse(match.fields.createdAt?.timestampValue ?? "");
-    if (otherChurch === gameProfile.denomKey) {
+    const rematchStart = match.fields.rematchOf?.stringValue ? Date.parse(match.fields.startsAt?.timestampValue ?? "") : NaN;
+    let created = Number.isFinite(rematchStart) ? rematchStart - BATTLE_START_DELAY_MS : Date.parse(match.fields.createdAt?.timestampValue ?? "");
+    if (otherChurch === gameProfile.denomKey && !Number.isFinite(rematchStart)) {
       const consent = await battleConsent(uid, matchId, "status");
       if (consent.declined || !consent.startsAt) throw new GameError(409, "Both players must confirm this battle.");
       created = consent.startsAt - BATTLE_START_DELAY_MS;
@@ -381,7 +432,10 @@ export async function startRound(uid: string, level: unknown, matchId?: unknown,
     const setPath = `battleQuestionSets/${matchId}`;
     let set = await read(setPath);
     if (!set) {
-      const selected = await select(difficulty);
+      const previousId = match.fields.rematchOf?.stringValue;
+      const previous = previousId && validId(previousId) ? await read(`battleQuestionSets/${previousId}`) : null;
+      const previousQuestions = previous ? JSON.parse(previous.fields.state.stringValue!) as Question[] : [];
+      const selected = await select(difficulty, new Set(previousQuestions.map(q => q.id)));
       try { await commit([stateWrite(setPath, selected, { exists: false })]); }
       catch (e) { if (!(await read(setPath))) throw e; }
       set = await read(setPath);

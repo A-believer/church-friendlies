@@ -31,6 +31,7 @@ import { LevelFeedback, readProgress, saveLevelResult } from "@/components/Level
 
 type Phase = "setup" | "searching" | "consent" | "vs" | "playing" | "waiting" | "done";
 type Consent = { accepted: string[]; declined: boolean; startsAt: number | null };
+type Rematch = { available: boolean; accepted: string[]; declined: boolean; matchId: string | null };
 
 export default function BattlePage() {
   const router = useRouter();
@@ -59,10 +60,14 @@ export default function BattlePage() {
   const [consentStart, setConsentStart] = useState<number | null>(null);
   const [consentBusy, setConsentBusy] = useState(false);
   const [consentError, setConsentError] = useState("");
+  const [rematchInfo, setRematchInfo] = useState<Rematch | null>(null);
+  const [rematchBusy, setRematchBusy] = useState(false);
+  const [rematchError, setRematchError] = useState("");
+  const rematchRevision = useRef(0);
 
   const oppUid = match?.players.find((p) => p !== uid) ?? "";
   const oppInfo = match && oppUid ? match.info[oppUid] : null;
-  const startsAt = consentStart ?? (match?.createdAt ? match.createdAt.toMillis() + BATTLE_START_DELAY_MS : undefined);
+  const startsAt = consentStart ?? match?.startsAt?.toMillis() ?? (match?.createdAt ? match.createdAt.toMillis() + BATTLE_START_DELAY_MS : undefined);
 
   useEffect(() => {
     if (!loaded || !profile || !firebaseConfigured) return;
@@ -150,7 +155,7 @@ export default function BattlePage() {
     if (!match || !uid || !startsAt || phase !== "searching") return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setVsCount(Math.max(0, Math.ceil((startsAt - Date.now()) / 1000)));
-    setPhase(match.info[uid]?.denomKey === oppInfo?.denomKey ? "consent" : "vs");
+    setPhase(!match.startsAt && match.info[uid]?.denomKey === oppInfo?.denomKey ? "consent" : "vs");
   }, [match, uid, phase, matchId, startsAt, oppInfo?.denomKey]);
 
   useEffect(() => {
@@ -191,6 +196,54 @@ export default function BattlePage() {
     setLevel(searchLevel);
     void startSearch(true, searchLevel);
   };
+
+  useEffect(() => {
+    if (phase !== "done" || !matchId || !opp?.done) return;
+    let active = true;
+    let pending = false;
+    const poll = async () => {
+      if (pending) return;
+      pending = true;
+      const revision = rematchRevision.current;
+      try {
+        const result = await gameRequest<Rematch>({ action: "battle-rematch", matchId, decision: "status" });
+        if (active && revision === rematchRevision.current) {
+          setRematchInfo(result); setRematchError("");
+          if (result.declined || result.matchId || !result.available) clearInterval(timer);
+        }
+      } catch (e) {
+        if (active && revision === rematchRevision.current) setRematchError(e instanceof Error ? e.message : "Could not check the rematch.");
+      } finally { pending = false; }
+    };
+    const timer = setInterval(poll, 4000);
+    void poll();
+    return () => { active = false; clearInterval(timer); };
+  }, [phase, matchId, opp?.done]);
+
+  const respondToRematch = async (decision: "accept" | "decline") => {
+    if (rematchBusy) return;
+    rematchRevision.current++;
+    setRematchBusy(true); setRematchError("");
+    try {
+      setRematchInfo(await gameRequest<Rematch>({ action: "battle-rematch", matchId, decision }));
+    } catch (e) { setRematchError(e instanceof Error ? e.message : "Could not update the rematch."); }
+    finally { setRematchBusy(false); }
+  };
+
+  useEffect(() => {
+    if (phase !== "done" || !rematchInfo?.matchId || save !== "saved") return;
+    const nextId = rematchInfo.matchId;
+    const timer = setTimeout(() => {
+      recorded.current = false;
+      setRoundId(""); setMatch(null); setOpp(null); setOppGone(false);
+      setMyResults([]); setMyScore(0); setSave("idle"); setRank(null);
+      setConsent(null); setConsentStart(null); setConsentError("");
+      setRematchInfo(null); setRematchError(""); setNextLevel(null);
+      setMatchId(nextId); setPhase("searching");
+      router.replace(`/battle?match=${nextId}`);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [phase, rematchInfo?.matchId, save, router]);
 
   useEffect(() => {
     if (phase !== "vs") return;
@@ -264,6 +317,7 @@ export default function BattlePage() {
     setMyScore(0);
     setSave("idle");
     setRank(null);
+    setRematchInfo(null); setRematchError(""); rematchRevision.current++;
     setPhase("setup");
   };
 
@@ -369,6 +423,27 @@ export default function BattlePage() {
           </div>
           {oppGone && !opp?.done && <p className="mt-3 text-xs text-indigo-100">Opponent left the battle.</p>}
         </div>
+        {!incomplete && opp?.done && <section className="round-actions" aria-label="Rematch with this opponent">
+          <h2 className="round-actions-title">Rematch with this opponent</h2>
+          <p className="text-sm text-slate-600">Play another five-question round at {LEVEL_INFO[match?.level ?? level].name}. Both players must agree.</p>
+          {rematchError && <p role="alert" className="admin-error">{rematchError}</p>}
+          {rematchInfo?.declined ? <p role="status">The rematch was declined.</p>
+            : rematchInfo?.matchId ? <p role="status">Rematch accepted. Preparing your battle…</p>
+            : rematchInfo?.available === false ? <p role="status">This rematch is no longer available.</p>
+            : rematchInfo?.accepted.includes(uid) ? <>
+              <p role="status">Waiting for your opponent to accept…</p>
+              <button className="compact-button" disabled={rematchBusy} onClick={() => void respondToRematch("decline")}>Cancel request</button>
+            </>
+            : rematchInfo?.available && <>
+              {rematchInfo.accepted.length > 0 && <p role="status">Your opponent requested a rematch.</p>}
+              <div className="compact-actions">
+                <button className="compact-button compact-primary" disabled={rematchBusy || save !== "saved"} onClick={() => void respondToRematch("accept")}>
+                  {rematchInfo.accepted.length ? "Accept rematch" : "Request rematch"}
+                </button>
+                {rematchInfo.accepted.length > 0 && <button className="compact-button" disabled={rematchBusy} onClick={() => void respondToRematch("decline")}>Decline</button>}
+              </div>
+            </>}
+        </section>}
         <RoundActions level={nextLevel ?? match?.level ?? level} onLevel={setNextLevel} onReplay={resetAll} busy={save === "saving"} battle />
         <LevelFeedback level={match?.level ?? level} correct={myResults.filter(r => r.correct).length} progress={progress} />
         {incomplete ? <p role="status" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">

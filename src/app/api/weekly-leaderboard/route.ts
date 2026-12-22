@@ -9,7 +9,7 @@ export async function GET() {
     const top = previous.churches[0]?.points;
     return Response.json({
       week: current.week, endsAt: new Date(weekStart() + WEEK_MS).toISOString(),
-      churches: publicChurches(current),
+      churches: publicChurches(current).slice(0, 10),
       previous: { week: previous.week, leaders: publicChurches(previous).filter(c => c.points === top) },
     }, { headers });
   } catch {

@@ -33,6 +33,8 @@ export interface MatchDoc {
   seed: string;
   level?: Difficulty;
   createdAt?: Timestamp;
+  startsAt?: Timestamp;
+  rematchOf?: string;
 }
 
 

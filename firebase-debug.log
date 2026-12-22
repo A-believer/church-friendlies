@@ -1,0 +1,42 @@
+[debug] [2026-12-22T16:56:04.873Z] ----------------------------------------------------------------------
+[debug] [2026-12-22T16:56:04.878Z] Command:       C:\Program Files\nodejs\node.exe C:\Users\User\AppData\Roaming\npm\node_modules\firebase-tools\lib\bin\firebase.js deploy --only firestore:rules --project church-friendlies
+[debug] [2026-12-22T16:56:04.879Z] CLI Version:   16.0.1
+[debug] [2026-12-22T16:56:04.879Z] Platform:      win32
+[debug] [2026-12-22T16:56:04.880Z] Node Version:  v26.13.0
+[debug] [2026-12-22T16:56:04.881Z] Detected Agent: unknown
+[debug] [2026-12-22T16:56:04.881Z] Time:          Tue Dec 22 2026 17:56:04 GMT+0100 (West Africa Time)
+[debug] [2026-12-22T16:56:04.881Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-12-22T16:56:09.156Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-12-22T16:56:09.157Z] > authorizing via signed-in user (davidabolade29@gmail.com)
+[debug] [2026-12-22T16:56:09.157Z] [iam] checking project church-friendlies for permissions ["datastore.indexes.create","datastore.indexes.delete","datastore.indexes.list","datastore.indexes.update","firebase.projects.get"]
+[debug] [2026-12-22T16:56:09.173Z] Checked if tokens are valid: false, expires at: 1797950956218
+[debug] [2026-12-22T16:56:09.174Z] Checked if tokens are valid: false, expires at: 1797950956218
+[debug] [2026-12-22T16:56:09.174Z] > refreshing access token with scopes: []
+[debug] [2026-12-22T16:56:09.180Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-12-22T16:56:09.180Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-12-22T16:56:10.012Z] <<< [apiv2][status] POST https://www.googleapis.com/oauth2/v3/token 200
+[debug] [2026-12-22T16:56:10.012Z] <<< [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[debug] [2026-12-22T16:56:10.042Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/church-friendlies:testIamPermissions [none]
+[debug] [2026-12-22T16:56:10.042Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/church-friendlies:testIamPermissions  x-goog-user-project=church-friendlies
+[debug] [2026-12-22T16:56:10.042Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/church-friendlies:testIamPermissions {"permissions":["datastore.indexes.create","datastore.indexes.delete","datastore.indexes.list","datastore.indexes.update","firebase.projects.get"]}
+[debug] [2026-12-22T16:56:11.413Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/church-friendlies:testIamPermissions 200
+[debug] [2026-12-22T16:56:11.413Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/church-friendlies:testIamPermissions {"permissions":["datastore.indexes.create","datastore.indexes.delete","datastore.indexes.list","datastore.indexes.update","firebase.projects.get"]}
+[info] 
+[info] === Deploying to 'church-friendlies'...
+[info] 
+[info] i  deploying firestore 
+[info] i  firestore: ensuring required API firestore.googleapis.com is enabled... 
+[info] i  firestore: ensuring required API firestore.googleapis.com is enabled... 
+[debug] [2026-12-22T16:56:11.460Z] Checked if tokens are valid: true, expires at: 1797962169012
+[debug] [2026-12-22T16:56:11.460Z] Checked if tokens are valid: true, expires at: 1797962169012
+[debug] [2026-12-22T16:56:11.460Z] >>> [apiv2][query] GET https://firestore.googleapis.com/v1/projects/church-friendlies/databases/(default) [none]
+[debug] [2026-12-22T16:56:11.460Z] >>> [apiv2][(partial)header] GET https://firestore.googleapis.com/v1/projects/church-friendlies/databases/(default)  x-goog-user-project=church-friendlies
+[debug] [2026-12-22T16:56:12.667Z] <<< [apiv2][status] GET https://firestore.googleapis.com/v1/projects/church-friendlies/databases/(default) 200
+[debug] [2026-12-22T16:56:12.667Z] <<< [apiv2][body] GET https://firestore.googleapis.com/v1/projects/church-friendlies/databases/(default) {"name":"projects/church-friendlies/databases/(default)","uid":"175f4c2d-ce35-4480-8819-d1b21107ff01","createTime":"2026-12-20T21:30:28.641985Z","updateTime":"2026-12-20T21:30:28.641985Z","locationId":"nam5","type":"FIRESTORE_NATIVE","concurrencyMode":"PESSIMISTIC","versionRetentionPeriod":"3600s","earliestVersionTime":"2026-12-22T15:56:12.548180Z","appEngineIntegrationMode":"DISABLED","keyPrefix":"s","pointInTimeRecoveryEnablement":"POINT_IN_TIME_RECOVERY_DISABLED","deleteProtectionState":"DELETE_PROTECTION_DISABLED","databaseEdition":"STANDARD","freeTier":true,"realtimeUpdatesMode":"REALTIME_UPDATES_MODE_ENABLED","etag":"IOq9ptC955gDMJzf07H44pgD"}
+[info] i  cloud.firestore: checking firestore.rules for compilation errors... 
+[debug] [2026-12-22T16:56:12.669Z] Checked if tokens are valid: true, expires at: 1797962169012
+[debug] [2026-12-22T16:56:12.670Z] Checked if tokens are valid: true, expires at: 1797962169012
+[debug] [2026-12-22T16:56:12.670Z] >>> [apiv2][query] POST https://firebaserules.googleapis.com/v1/projects/church-friendlies:test [none]
+[debug] [2026-12-22T16:56:12.670Z] >>> [apiv2][(partial)header] POST https://firebaserules.googleapis.com/v1/projects/church-friendlies:test  x-goog-user-project=church-friendlies
+[debug] [2026-12-22T16:56:12.670Z] >>> [apiv2][body] POST https://firebaserules.googleapis.com/v1/projects/church-friendlies:test [omitted]

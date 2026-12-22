@@ -42,10 +42,10 @@ export default function LeaderboardPage() {
         </div>
       </section>
       <section className="admin-panel grid gap-3">
-        <h3 className="text-xl font-black">This week</h3>
+        <h3 className="text-xl font-black">Top 10 this week</h3>
         <p className="admin-note">Resets {new Date(board.endsAt).toLocaleString("en-GB", { timeZone: "UTC" })} UTC</p>
         {!board.churches.length && <p>No church scores yet. Play a game to get started.</p>}
-        {board.churches.map(c => {
+        {board.churches.slice(0, 10).map(c => {
           const rank = board.churches.findIndex(x => x.points === c.points) + 1;
           return <div className="weekly-row" key={c.key}>
             <span className="weekly-rank">#{rank}</span><strong>{c.name}</strong>
