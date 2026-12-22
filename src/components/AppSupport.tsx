@@ -24,6 +24,16 @@ function SupportLink() {
   </a>;
 }
 
+export function DonateButton() {
+  return <a href={supportUrl} target="_blank" rel="noopener noreferrer"
+    onClick={trackSupportClick} className="header-donate">
+    <svg aria-hidden width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 21s-8.5-5.4-10.3-11C.1 4.8 6.6 1.1 10.5 5L12 6.5 13.5 5c3.9-3.9 10.4-.2 8.8 5C20.5 15.6 12 21 12 21Z" />
+    </svg>
+    Donate
+  </a>;
+}
+
 export function SupportCard() {
   return <section className="support-card" aria-label="Support Church Friendlies">
     <div>

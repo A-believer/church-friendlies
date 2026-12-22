@@ -1330,6 +1330,35 @@ details > summary:focus-visible { outline: 2px solid var(--accent); outline-offs
   color: var(--support-text, #35234f);
   padding: 1rem 1.25rem;
 }
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-bottom: 1rem;
+  padding-bottom: .75rem;
+  border-bottom: 1px solid #a68fc34d;
+}
+.site-header-brand, .header-donate {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font-weight: 800;
+}
+.site-header-brand { font-size: 1rem; }
+.header-donate {
+  border-radius: 999px;
+  background: #673ab2;
+  color: white;
+  padding: .55rem 1rem;
+  min-height: 2.5rem;
+  text-decoration: none;
+}
+.header-donate:hover { background: #512a95; }
+.header-donate:focus-visible, .site-header-brand:focus-visible {
+  outline: 3px solid #a878ee;
+  outline-offset: 3px;
+}
 .support-card {
   display: flex;
   align-items: center;
