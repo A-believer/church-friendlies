@@ -11,6 +11,7 @@ import GameModeArt from "@/components/GameModeArt";
 import LearningGoals from "@/components/LearningGoals";
 import { PlayerCard } from "@/components/AccountCenter";
 import InfoButton from "@/components/InfoButton";
+import { SupportCard } from "@/components/AppSupport";
 import { trackEvent } from "@/lib/analytics";
 import { useProfile, type Profile } from "@/lib/profile";
 import { firebaseConfigured } from "@/lib/firebase";
@@ -90,6 +91,7 @@ export default function Home() {
         <MyDenominationRank profile={profile} />
         <Link href="/leaderboard" className="weekly-link">View weekly leaderboard <span aria-hidden>↗</span></Link>
       </>}
+      <SupportCard />
     </div>
   </MotionConfig>;
 }

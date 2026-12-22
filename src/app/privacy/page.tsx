@@ -29,7 +29,7 @@ export default function PrivacyPage() {
       <h2 className="text-2xl font-black">Your data, your choices</h2></FeatureBanner>
     <section className="admin-panel grid gap-3">
       <div className="section-title"><SectionArt kind="admin" /><h2 className="text-xl font-black">Analytics</h2></div>
-      <p>We use a random browser ID to count visitors and sessions. When a tracked browser completes a game, we mark its visitor record as having played. The server stores a hash of the browser ID, visit dates and the played flag. We do not store IP addresses in the visitor records.</p>
+      <p>We use a random browser ID to count visitors and sessions. When a tracked browser completes a game, we mark its visitor record as having played. We also count browsers that open the support link. The server stores a hash of the browser ID, visit dates and the played flag. We do not store IP addresses in the visitor records.</p>
       <label className="flex items-center gap-2 font-bold">
         <input type="checkbox" checked={disabled} onChange={(e) => change(e.target.checked)} />
         Stop analytics from this browser

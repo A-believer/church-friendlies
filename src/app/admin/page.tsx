@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import BrandMark from "@/components/BrandMark";
 import GameStatsPanel from "@/components/GameStatsPanel";
@@ -9,6 +9,7 @@ import QuestionManager from "@/components/QuestionManager";
 import AdminProgression from "@/components/AdminProgression";
 import AdminReferrals from "@/components/AdminReferrals";
 import AdminWeeklyMonitor from "@/components/AdminWeeklyMonitor";
+import AdminSupportStats from "@/components/AdminSupportStats";
 import SectionArt from "@/components/SectionArt";
 import { ActivityLog, CommunityInsights, LiveDetails, TableTotal, useTableInsight } from "@/components/AdminInsights";
 import { COUNTRIES } from "@/lib/locations";
@@ -213,7 +214,10 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
       </button>)}
     </div>
     <div className="admin-content" id="admin-tab-panel" role="tabpanel" aria-labelledby={`admin-tab-${tab}`} tabIndex={0}>
-    {tab === "overview" && <CommunityInsights refresh={refresh} onLive={() => navigate("live")} onLog={() => navigate("logs")} />}
+    {tab === "overview" && <>
+      <AdminSupportStats refresh={refresh} />
+      <CommunityInsights refresh={refresh} onLive={() => navigate("live")} onLog={() => navigate("logs")} />
+    </>}
     {tab === "logs" && <ActivityLog refresh={refresh} />}
     {tab === "visitors" && <>
     <section aria-label="All-time visitor statistics" className="admin-panel grid gap-3">

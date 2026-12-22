@@ -4,6 +4,7 @@ import TopBar from "./TopBar";
 import InfoButton from "./InfoButton";
 import FeatureBanner from "./FeatureBanner";
 import SectionArt from "./SectionArt";
+import { SupportCard } from "./AppSupport";
 import type { ReactNode } from "react";
 import { LEVEL_INFO, TIME_LIMIT, QUESTIONS_PER_GAME, type Difficulty } from "@/lib/questions";
 
@@ -45,5 +46,6 @@ export default function GameSetup({ mode, level, onLevel, onStart, error, starti
         {starting ? "Loading questions…" : "Start solo round"}
       </button>}
     </section>
+    <SupportCard />
   </div>;
 }

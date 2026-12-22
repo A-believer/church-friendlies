@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import TopBar from "@/components/TopBar";
 import FeatureBanner from "@/components/FeatureBanner";
 import SectionArt from "@/components/SectionArt";
+import { SupportCard } from "@/components/AppSupport";
 
 type Church = { key: string; name: string; points: number };
 type Board = { week: string; endsAt: string; churches: Church[]; previous: { week: string; leaders: Church[] } };
@@ -56,5 +57,6 @@ export default function LeaderboardPage() {
         })}
       </section>
     </>}
+    <SupportCard />
   </div>;
 }

@@ -6,11 +6,13 @@ import ProgressSync from "@/components/ProgressSync";
 import MusicPlayer from "@/components/MusicPlayer";
 import VisitTracker from "@/components/VisitTracker";
 import AppMotion from "@/components/AppMotion";
+import NavigationLoader from "@/components/NavigationLoader";
 import AccountCenter from "@/components/AccountCenter";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
 import XpCelebration from "@/components/XpCelebration";
 import ReferralCenter from "@/components/ReferralCenter";
 import ProgressSharePrompt from "@/components/ProgressShare";
+import SupportPrompt from "@/components/AppSupport";
 import Link from "next/link";
 import "./globals.css";
 
@@ -51,12 +53,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem('churchfriendlies.theme');document.documentElement.dataset.theme=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch(e){}` }} />
       </head>
       <body className="min-h-full font-sans">
+        <NavigationLoader />
         <Suspense fallback={null}><VisitTracker /></Suspense>
         <ProgressSync />
         <AccountCenter />
         <XpCelebration />
         <ReferralCenter />
         <ProgressSharePrompt />
+        <SupportPrompt />
         <Suspense fallback={null}><AnalyticsTracker /></Suspense>
         <main className="mx-auto flex min-h-dvh w-full max-w-4xl flex-col px-4 pb-8 pt-4 md:px-8 md:pt-8">
           <AppMotion>{children}</AppMotion>

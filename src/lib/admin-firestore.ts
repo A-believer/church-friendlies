@@ -270,6 +270,25 @@ async function countDocuments(collectionId: string, parent = "", field?: { path:
   return Number(data[0]?.result?.aggregateFields?.total?.integerValue ?? 0);
 }
 
+// One document per hashed browser ID, created on its first support link click.
+export async function recordSupportClick(browserId: string) {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(browserId)) {
+    throw new Error("Invalid browser ID.");
+  }
+  const id = createHash("sha256").update(browserId).digest("hex");
+  const token = await accessToken();
+  const res = await firestoreTransport.request(`https://firestore.googleapis.com/v1/${root()}/supportClickers/${id}?currentDocument.exists=false`, {
+    method: "PATCH", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ fields: { firstClickAt: { timestampValue: new Date().toISOString() } } }),
+    cache: "no-store",
+  }, false);
+  if (!res.ok && res.status !== 409 && res.status !== 412) throw new Error("Support click could not be recorded.");
+}
+
+export function supportClickerCount() {
+  return countDocuments("supportClickers");
+}
+
 export function audienceTotals() {
   return firestoreTransport.memoize("audience", 20_000, buildAudienceTotals);
 }
