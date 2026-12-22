@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import ProfileSetup from "@/components/ProfileSetup";
 import MyDenominationRank from "@/components/MyDenominationRank";
 import HomeHero from "@/components/HomeHero";
+import GameModeArt from "@/components/GameModeArt";
 import { PlayerCard } from "@/components/AccountCenter";
 import InfoButton from "@/components/InfoButton";
 import { openReferrals } from "@/components/ReferralCenter";
@@ -95,9 +96,9 @@ export default function Home() {
             <InfoButton title="Game modes">Each game has five questions. Correct answers earn church points and individual XP when you finish the round.</InfoButton>
           </div>
           <div className="home-game-grid">
-            <ModeCard href="/daily" icon="daily" title="Daily challenge" />
-            <ModeCard href="/solo" icon="book" title="Solo Walk" />
-            <ModeCard href="/battle" icon="rivals" title="Church Battle" />
+            <ModeCard href="/daily" icon="daily" title="Daily challenge" description="Play today’s five questions." />
+            <ModeCard href="/solo" icon="book" title="Solo Walk" description="Practice at your own pace." />
+            <ModeCard href="/battle" icon="rivals" title="Church Battle" description="Challenge a friend or match with another church." />
           </div>
         </section>
         <MyDenominationRank profile={profile} />
@@ -106,15 +107,11 @@ export default function Home() {
   </MotionConfig>;
 }
 
-function ModeCard({ href, icon, title }: { href: string; icon: "daily" | "book" | "rivals"; title: string }) {
+function ModeCard({ href, icon, title, description }: { href: string; icon: "daily" | "book" | "rivals"; title: string; description: string }) {
   return <motion.div whileHover={{ y: -4 }} whileTap={{ scale: 0.98 }} transition={{ type: "spring", stiffness: 340, damping: 24 }}>
     <Link href={href} className={`home-game-tile tile-${icon}`}>
-      <span className="mode-icon" aria-hidden>
-        {icon === "daily" ? <svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="12"/><path d="M16 8v8l5 3M11 2h10"/></svg>
-          : icon === "book" ? <svg viewBox="0 0 32 32" fill="none"><path d="M16 9c-4-3-8-4-13-2v17c5-2 9-1 13 2 4-3 8-4 13-2V7c-5-2-9-1-13 2Zm0 0v17" /></svg>
-          : <svg viewBox="0 0 32 32" fill="none"><circle cx="10" cy="11" r="4"/><circle cx="23" cy="11" r="4"/><path d="M2 26v-3c0-4 3-7 8-7s8 3 8 7v3m2-10c5 0 9 3 9 7v3"/></svg>}
-      </span>
-      <strong>{title}</strong>
+      <GameModeArt mode={icon} />
+      <span className="game-tile-copy"><strong>{title}</strong><span>{description}</span></span>
       <span className="mode-arrow" aria-hidden>↗</span>
     </Link>
   </motion.div>;

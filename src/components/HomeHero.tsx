@@ -29,17 +29,13 @@ export default function HomeHero() {
     </div>
     <svg ref={art} className="hero-art" viewBox="0 0 300 290" aria-hidden="true">
       <defs>
-        <linearGradient id="glass-frame" x2="1" y2="1"><stop stopColor="#f4c783"/><stop offset=".5" stopColor="#b77d66"/><stop offset="1" stopColor="#ffe2a4"/></linearGradient>
-        <linearGradient id="glass-blue" x2=".8" y2="1"><stop stopColor="#69c9c0"/><stop offset=".48" stopColor="#4474a5"/><stop offset="1" stopColor="#573d87"/></linearGradient>
-        <linearGradient id="glass-gold" x2="1" y2="1"><stop stopColor="#fff1b3"/><stop offset="1" stopColor="#de875a"/></linearGradient>
-        <radialGradient id="glass-halo"><stop stopColor="#e9a86c" stopOpacity=".55"/><stop offset="1" stopColor="#e9a86c" stopOpacity="0"/></radialGradient>
         <clipPath id="glass-clip"><path d="M60 254V119C60 69 94 30 150 9c56 21 90 60 90 110v135Z"/></clipPath>
       </defs>
-      <circle className="glass-light" cx="150" cy="136" r="143" fill="url(#glass-halo)"/>
+      <circle className="glass-light" cx="150" cy="136" r="143" fill="#e9a86c" opacity=".12"/>
       <g className="glass-window">
-        <path d="M55 259V119C55 66 93 25 150 4c57 21 95 62 95 115v140Z" fill="#251d38" stroke="url(#glass-frame)" strokeWidth="5"/>
+        <path d="M55 259V119C55 66 93 25 150 4c57 21 95 62 95 115v140Z" fill="#251d38" stroke="#f4c783" strokeWidth="5"/>
         <g clipPath="url(#glass-clip)" stroke="#302544" strokeWidth="3" strokeLinejoin="round">
-          <path d="M60 9h180v245H60z" fill="url(#glass-blue)"/>
+          <path d="M60 9h180v245H60z" fill="#4474a5"/>
           <path d="M150 129 60 45l17 75z" fill="#6bbfbb"/>
           <path d="m150 129-73-9-17 66z" fill="#397e98"/>
           <path d="m150 129-90 57 30 68z" fill="#66549c"/>
@@ -50,15 +46,15 @@ export default function HomeHero() {
           <path d="m150 129-42-98-31 39z" fill="#bd7082"/>
           <path d="m150 129 42-98 31 39z" fill="#af7396"/>
           <path d="m150 129-25 125h50z" fill="#b97786"/>
-          <circle cx="150" cy="121" r="38" fill="url(#glass-gold)"/>
+          <circle cx="150" cy="121" r="38" fill="#fff1b3"/>
           <circle cx="150" cy="121" r="27" fill="#e7a269"/>
           <path d="M150 96c-4 14-11 21-24 25 13 4 20 11 24 25 4-14 11-21 24-25-13-4-20-11-24-25Z" fill="#fff0ac"/>
           <path d="M82 202q32-13 68 10 36-23 68-10v32q-34-11-68 10-34-21-68-10Z" fill="#d78e68"/>
-          <path d="M88 195q32-10 62 13 30-23 62-13v32q-32-9-62 13-30-22-62-13Z" fill="url(#glass-gold)"/>
+          <path d="M88 195q32-10 62 13 30-23 62-13v32q-32-9-62 13-30-22-62-13Z" fill="#f4c783"/>
           <path d="M150 208v32m-54-35q25-4 46 12m62-12q-25-4-46 12" fill="none" strokeWidth="2"/>
         </g>
-        <path d="M60 254V119C60 69 94 30 150 9c56 21 90 60 90 110v135Z" fill="none" stroke="url(#glass-frame)" strokeWidth="3"/>
-        <path d="M49 262h202" stroke="url(#glass-frame)" strokeWidth="4" strokeLinecap="round"/>
+        <path d="M60 254V119C60 69 94 30 150 9c56 21 90 60 90 110v135Z" fill="none" stroke="#f4c783" strokeWidth="3"/>
+        <path d="M49 262h202" stroke="#f4c783" strokeWidth="4" strokeLinecap="round"/>
       </g>
       <g fill="#f5cf91">
         <path className="glass-spark" d="m35 79 3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/>
