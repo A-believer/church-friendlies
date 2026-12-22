@@ -22,7 +22,7 @@ export function LevelPicker({ value, onChange }: { value: Difficulty; onChange: 
   return <fieldset className="min-w-0 space-y-3">
     <legend className="mb-2 text-lg font-black text-slate-800">Choose difficulty</legend>
     <InfoButton title="Difficulty and mastery">
-      <p>Higher difficulties give more church points and XP per correct answer, with less time per question.</p>
+      <p>Higher difficulties give more church points and XP per correct answer, with more time to read the complex passages at higher levels.</p>
       <p className="mt-2">Three perfect rounds earn mastery at a difficulty. Current mastery · {mastered ? LEVEL_INFO[mastered].name : "Unranked"}.</p>
       <ul className="mt-2">{LEVELS.map(d => <li key={d}>{LEVEL_INFO[d].name} · {LEVEL_INFO[d].description}</li>)}</ul>
     </InfoButton>

@@ -4,9 +4,9 @@ export interface Question { id: string; difficulty: Difficulty; question: string
 export const TIME_LIMIT: Record<Difficulty, number> = {
   easy: 15,
   medium: 12,
-  apologist: 11,
-  hard: 10,
-  expert: 8,
+  apologist: 20,
+  hard: 25,
+  expert: 30,
 };
 
 export const QUESTIONS_PER_GAME = 5;

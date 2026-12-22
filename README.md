@@ -100,9 +100,11 @@ An administrator can suspend or restore an inviter ID, approve or reject a pendi
 
 ## Scoring
 
-Each correct answer earns 1, 2, 3 or 4 points according to the selected level. Each game has five questions. There is no speed or win bonus. Tied churches share a position.
+Each correct answer earns 1, 2, 3, 4 or 5 points according to the selected level. Each game has five questions. There is no speed or win bonus. Tied churches share a position.
 
-The playable bank contains 385 questions with Scripture references, including introductory Christology, salvation and first-century church history. Each game draws five questions from the selected level. Beginner rounds allow 15 seconds per question and Elder rounds allow 8 seconds. Legacy questions remain available to resolve older matches. Run `npm run test:questions` to check IDs, options and game selection.
+The built-in playable bank contains 750 questions, with 150 each for Beginner, Enthusiast, Apologist, Theologian and Elder. Apologist sits between Enthusiast and Theologian. Higher levels emphasize connections between passages, biblical arguments and precise textual details. The higher levels allow additional reading time. Older retired questions remain available for restoration in the admin question bank. Existing rounds retain their question snapshots.
+
+Run `npm run test:questions` to validate counts, IDs, answer options and selection. Firestore overrides can change the live active count.
 
 ## Vertical promotions
 

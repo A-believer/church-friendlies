@@ -16,6 +16,7 @@ function load(file, dependencies = {}) {
   return exports;
 }
 const questions = load("src/lib/question-data.ts", {
+  "./question-revisions": require("./load-project-module.cjs").loadProjectModule("src/lib/question-revisions.ts"),
   "./complex-questions": require("./load-project-module.cjs").loadProjectModule("src/lib/complex-questions.ts"),
   "./question-expansion": require("./load-project-module.cjs").loadProjectModule("src/lib/question-expansion.ts"),
   "./additional-questions": load("src/lib/additional-questions.ts"),

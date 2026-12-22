@@ -37,6 +37,7 @@ global.fetch = async input => {
   return { ok: true, json: async () => ({ documents: docs.slice(start, end), nextPageToken: end < docs.length ? String(end) : "" }) };
 };
 const admin = load("src/lib/admin-firestore.ts", {
+  "./questions": load("src/lib/questions.ts"),
   "./game-stats": {}, "./admin-pagination": load("src/lib/admin-pagination.ts"),
   "./firestore-transport": load("src/lib/firestore-transport.ts"),
   "./player-xp": load("src/lib/player-xp.ts"),

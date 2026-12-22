@@ -5,6 +5,7 @@ import { STORY_QUESTIONS } from "./story-questions";
 import { FAITH_QUESTIONS } from "./faith-questions";
 
 import type { Question } from "./questions";
+import { reviseLowerQuestions } from "./question-revisions";
 import { COMPLEX_QUESTIONS } from "./complex-questions";
 import { EXPANSION_QUESTIONS } from "./question-expansion";
 
@@ -111,7 +112,10 @@ const originalQuestions: Question[] = [
 // Completed rounds retain their own question snapshots.
 export const RETIRED_QUESTIONS = originalQuestions.filter(q => q.difficulty === "hard" || q.difficulty === "expert");
 export const QUESTIONS: Question[] = [
-  ...originalQuestions.filter(q => q.difficulty === "easy" || q.difficulty === "medium"),
+  ...reviseLowerQuestions([
+    ...originalQuestions.filter(q => q.difficulty === "easy" || q.difficulty === "medium"),
+    ...EXPANSION_QUESTIONS.filter(q => q.difficulty === "easy" || q.difficulty === "medium"),
+  ]),
   ...COMPLEX_QUESTIONS,
-  ...EXPANSION_QUESTIONS,
+  ...EXPANSION_QUESTIONS.filter(q => q.difficulty !== "easy" && q.difficulty !== "medium"),
 ];
