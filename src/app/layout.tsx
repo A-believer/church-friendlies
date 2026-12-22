@@ -61,7 +61,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <XpCelebration />
         <ReferralCenter />
         <ProgressSharePrompt />
-        <SupportPrompt />
+        <Suspense fallback={null}><SupportPrompt /></Suspense>
         <Suspense fallback={null}><AnalyticsTracker /></Suspense>
         <main className="mx-auto flex min-h-dvh w-full max-w-4xl flex-col px-4 pb-8 pt-4 md:px-8 md:pt-8">
           <header className="site-header">
