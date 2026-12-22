@@ -7,6 +7,7 @@ import { BATTLE_REVEAL_MS, BATTLE_START_DELAY_MS } from "./battle-timing";
 import { roundXp } from "./player-xp";
 import { canPlayDifficulty, DIFFICULTY_UNLOCK } from "./game-unlocks";
 import { gamerIdPrefix, normalizeGamerId, validGamerId } from "./gamer-id";
+import { currentRetention, emptyRetention, recordLearning, type Retention } from "./learning-retention";
 
 // All documents in gameRounds and battleQuestionSets are server-only.
 type Fields = Record<string, { stringValue?: string; integerValue?: string; booleanValue?: boolean; timestampValue?: string; arrayValue?: { values?: { stringValue?: string }[] }; mapValue?: { fields: Fields } }>;
@@ -29,6 +30,13 @@ async function read(path: string): Promise<Doc | null> {
 function state(doc: Doc): Round { return JSON.parse(doc.fields.state.stringValue!) as Round; }
 async function commit(writes: object[]) {
   await firestore(":commit", { method: "POST", body: JSON.stringify({ writes }) });
+}
+function retentionState(doc: Doc | null): Retention {
+  return doc?.fields.state?.stringValue ? JSON.parse(doc.fields.state.stringValue) as Retention : emptyRetention();
+}
+export async function learningProgress(uid: string) {
+  const doc = await read(`learningRetention/${uid}`);
+  return currentRetention(retentionState(doc), Date.now());
 }
 function stateWrite(path: string, value: unknown, precondition: object) {
   const fields: Record<string, object> = { state: str(JSON.stringify(value)) };
@@ -525,11 +533,15 @@ export async function finishRound(uid: string, id: unknown, attempt = 0): Promis
     : { update: { name: name(denomPath), fields: { name: str(denomName), abbr: str(denomAbbr),
         totalPoints: int(r.score), rankingPoints: int(r.score), gamesPlayed: int(1), wins: int(Number(won)), lastActivityId: str(id) } },
         updateTransforms: [{ fieldPath: "updatedAt", setToServerValue: "REQUEST_TIME" }], currentDocument: { exists: false } };
+  const retentionPath = `learningRetention/${uid}`;
+  const retentionDoc = await read(retentionPath);
+  const retention = recordLearning(retentionState(retentionDoc), Date.now(), correct);
   r.activityId = id;
   r.xpAwarded = xp;
   try {
     await commit([
       stateWrite(roundPath(id), r, { updateTime: doc.updateTime }),
+      stateWrite(retentionPath, retention, retentionDoc ? { updateTime: retentionDoc.updateTime } : { exists: false }),
       adminEventWrite(id, "completed", r),
       { update: { name: name(`activities/${id}`), fields: activity },
         updateTransforms: [{ fieldPath: "createdAt", setToServerValue: "REQUEST_TIME" }], currentDocument: { exists: false } },

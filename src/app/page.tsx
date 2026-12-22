@@ -8,6 +8,7 @@ import ProfileSetup from "@/components/ProfileSetup";
 import MyDenominationRank from "@/components/MyDenominationRank";
 import HomeHero from "@/components/HomeHero";
 import GameModeArt from "@/components/GameModeArt";
+import LearningGoals from "@/components/LearningGoals";
 import { PlayerCard } from "@/components/AccountCenter";
 import InfoButton from "@/components/InfoButton";
 import { openReferrals } from "@/components/ReferralCenter";
@@ -90,6 +91,7 @@ export default function Home() {
           Your profile is saved on this device. Cloud sync failed.{" "}
           <button className="font-bold underline" onClick={() => save(profile)}>Retry</button>
         </p>}
+        <LearningGoals />
         <section aria-labelledby="game-heading" className="home-games">
           <div className="section-heading">
             <h2 id="game-heading">Choose a game</h2>
