@@ -11,10 +11,9 @@ import GameModeArt from "@/components/GameModeArt";
 import LearningGoals from "@/components/LearningGoals";
 import { PlayerCard } from "@/components/AccountCenter";
 import InfoButton from "@/components/InfoButton";
-import { openReferrals } from "@/components/ReferralCenter";
 import { trackEvent } from "@/lib/analytics";
 import { useProfile, type Profile } from "@/lib/profile";
-import { ensureSignedIn, firebaseConfigured } from "@/lib/firebase";
+import { firebaseConfigured } from "@/lib/firebase";
 import { savePlayerProfile } from "@/lib/player-profile";
 import { customDenomination, resolveDenomination } from "@/lib/denominations";
 
@@ -24,21 +23,6 @@ export default function Home() {
   const [editing, setEditing] = useState(false);
   const [syncError, setSyncError] = useState(false);
   const [invite, setInvite] = useState<Profile | null>(null);
-
-  useEffect(() => {
-    if (!firebaseConfigured || !profile?.displayName || editing) return;
-    let active = true;
-    void ensureSignedIn().then(user => {
-      if (!active) return;
-      const key = "churchfriendlies.referralPrompt." + user.uid;
-      try {
-        if (sessionStorage.getItem(key)) return;
-        sessionStorage.setItem(key, "shown");
-        openReferrals();
-      } catch { /* Storage may be unavailable. */ }
-    }).catch(() => {});
-    return () => { active = false; };
-  }, [profile?.displayName, editing]);
 
   useEffect(() => {
     // Restore the requested edit screen from the browser URL on mount.

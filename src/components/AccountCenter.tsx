@@ -13,8 +13,11 @@ import { motion, useReducedMotion } from "framer-motion";
 import type { Profile } from "@/lib/profile";
 import BrandMark from "./BrandMark";
 import { openReferrals } from "./ReferralCenter";
+import { initializeProfileId, resumeWithProfileId, rotateRecoveryKey } from "@/lib/profile-id";
+import { normalizeGamerId, validGamerId } from "@/lib/gamer-id";
 
 export function openAccount() { window.dispatchEvent(new Event("open-player-account")); }
+export function openResume() { window.dispatchEvent(new Event("open-resume-profile")); }
 
 export function PlayerCard({ profile, onEdit }: { profile: Profile; onEdit: () => void }) {
   const reduced = useReducedMotion();
@@ -78,12 +81,46 @@ export default function AccountCenter() {
   const [error, setError] = useState("");
   const [google, setGoogle] = useState(false);
   const [conflict, setConflict] = useState<OAuthCredential | null>(null);
+  const [profileId, setProfileId] = useState("");
+  const [recoveryKey, setRecoveryKey] = useState("");
+  const [showKey, setShowKey] = useState(false);
+  const [resume, setResume] = useState(false);
+  const [enteredId, setEnteredId] = useState("");
+  const [enteredKey, setEnteredKey] = useState("");
+  const [notice, setNotice] = useState("");
+  const [status, setStatus] = useState("");
   useEffect(() => {
-    const open = () => { setName(profile?.displayName ?? ""); setError(""); setConflict(null); dialog.current?.showModal(); };
+    const open = () => { setName(profile?.displayName ?? ""); setError(""); setStatus(""); setConflict(null);
+      setResume(false); setShowKey(false); if (!dialog.current?.open) dialog.current?.showModal(); };
     window.addEventListener("open-player-account", open);
+    const openResumeDialog = () => { open(); setResume(true); setEnteredId(""); setEnteredKey(""); };
+    window.addEventListener("open-resume-profile", openResumeDialog);
     if (loaded && profile && !profile.displayName) open();
-    return () => window.removeEventListener("open-player-account", open);
+    return () => { window.removeEventListener("open-player-account", open); window.removeEventListener("open-resume-profile", openResumeDialog); };
   }, [loaded, profile]);
+  useEffect(() => {
+    if (!firebaseConfigured) return;
+    let active = true;
+    let generation = 0;
+    const unsubscribe = onAuthStateChanged(getFirebase().auth, user => {
+      const current = ++generation;
+      if (!user) return;
+      setProfileId(""); setRecoveryKey("");
+      void initializeProfileId().then(result => {
+        if (!active || current !== generation) return;
+        setProfileId(result.id); setRecoveryKey(result.key ?? "");
+        const marker = "churchfriendlies.profileIdNotified." + user.uid;
+        if ((result.assigned || result.key) && !localStorage.getItem(marker)) {
+          localStorage.setItem(marker, "shown");
+          setNotice("Your profile ID is ready. Open your player profile to save your private recovery key for other devices.");
+        }
+      }).catch(() => {
+        if (active && current === generation) setNotice("Your profile ID could not sync. Open your player profile to retry.");
+      });
+    });
+    void ensureSignedIn().catch(() => {});
+    return () => { active = false; unsubscribe(); };
+  }, []);
   useEffect(() => {
     if (!firebaseConfigured) return;
     let stop: (() => void) | undefined;
@@ -91,7 +128,7 @@ export default function AccountCenter() {
     let previousReferrals: number | undefined;
     let previousXp: number | undefined;
     const unsubscribe = onAuthStateChanged(getFirebase().auth, u => {
-      setGoogle(Boolean(u && !u.isAnonymous));
+      setGoogle(Boolean(u?.providerData.some(p => p.providerId === "google.com")));
       stop?.(); previous = undefined; previousReferrals = undefined; previousXp = undefined;
       if (u) stop = onSnapshot(doc(getFirebase().db, "playerXp", u.uid), snap => {
         const xp = Number(snap.data()?.xp ?? 0);
@@ -145,16 +182,77 @@ export default function AccountCenter() {
     catch { setError("Could not switch accounts. Please try again."); }
     finally { setBusy(false); }
   }
+  async function resumeAccount() {
+    setBusy(true); setError("");
+    try {
+      await resumeWithProfileId(normalizeGamerId(enteredId), enteredKey.trim());
+      await restoreAccount(true);
+    } catch (e) { setError(e instanceof Error ? e.message : "Could not resume your profile."); }
+    finally { setBusy(false); }
+  }
+  async function renewKey() {
+    setBusy(true); setError(""); setStatus("");
+    try {
+      const result = await rotateRecoveryKey();
+      setProfileId(result.id); setRecoveryKey(result.key ?? ""); setShowKey(true);
+      setStatus("New recovery key created. Save it somewhere private. Previous keys no longer work.");
+    } catch { setError("Could not create a recovery key. Please try again."); }
+    finally { setBusy(false); }
+  }
+  async function retryProfileId() {
+    setBusy(true); setError("");
+    try {
+      const result = await initializeProfileId();
+      setProfileId(result.id); setRecoveryKey(result.key ?? ""); setNotice("");
+      setStatus("Your profile ID is ready.");
+    } catch { setError("Could not sync your profile ID. Please try again."); }
+    finally { setBusy(false); }
+  }
+  async function copyCredentials() {
+    try {
+      await navigator.clipboard.writeText(`Profile ID: ${profileId}\nRecovery key: ${recoveryKey}`);
+      setStatus("Profile ID and recovery key copied. Keep them private.");
+    } catch { setShowKey(true); setStatus("Select and copy the displayed recovery key."); }
+  }
   return <>
-  <dialog ref={dialog} className="account-dialog" onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }}>
+  {notice && <div className="referral-banner" role="status">
+    <span>{notice}</span>
+    <button className="account-button" onClick={() => { setNotice(""); openAccount(); }}>Player profile</button>
+    <button className="account-button" onClick={() => setNotice("")} aria-label="Dismiss profile notice">×</button>
+  </div>}
+  <dialog ref={dialog} className="account-dialog" onClose={() => { setEnteredKey(""); setShowKey(false); }}
+    onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }}>
     <div className="grid gap-4">
       <div className="flex items-center justify-between gap-3"><h2 className="text-xl font-black">Player profile</h2>
         <button className="account-button" onClick={() => dialog.current?.close()} aria-label="Close profile">✕</button></div>
+      {firebaseConfigured && resume ? <form className="grid gap-2" onSubmit={e => { e.preventDefault(); void resumeAccount(); }}>
+        <p>Enter your profile ID and private recovery key to open your saved progress on this device. Your current profile will be left behind.</p>
+        <label htmlFor="resume-id">Profile ID</label>
+        <input id="resume-id" className="admin-input" value={enteredId} maxLength={12}
+          onChange={e => setEnteredId(normalizeGamerId(e.target.value))} autoComplete="username" required />
+        <label htmlFor="resume-key">Private recovery key</label>
+        <input id="resume-key" className="admin-input" type="password" value={enteredKey} maxLength={43}
+          onChange={e => setEnteredKey(e.target.value)} autoComplete="current-password" required />
+        <button className="invite-action" disabled={busy || !validGamerId(enteredId) || enteredKey.trim().length !== 43}>Resume profile</button>
+        <button type="button" className="account-button" onClick={() => { setResume(false); setError(""); }}>Back to profile</button>
+      </form> : <>
       <form className="grid gap-2" onSubmit={e => { e.preventDefault(); void saveName(); }}>
         <label htmlFor="account-name" className="font-bold">Player name</label>
         <input id="account-name" className="admin-input" maxLength={40} value={name} onChange={e => setName(e.target.value)} required />
         <button className="invite-action" disabled={busy || !name.trim()}>Save name</button>
       </form>
+      {firebaseConfigured && <section className="grid gap-2">
+        <div className="referral-id"><small>Profile ID · also your referral ID</small><strong>{profileId || "Unavailable"}</strong></div>
+        {!profileId && <button className="account-button" disabled={busy} onClick={() => void retryProfileId()}>Sync profile ID</button>}
+        <p className="text-sm">Save your private recovery key to resume on another device. Share only your profile ID with friends.</p>
+        {recoveryKey && <>
+          {showKey && <input className="admin-input" aria-label="Private recovery key" readOnly value={recoveryKey} onFocus={e => e.target.select()} />}
+          <button className="account-button" onClick={() => setShowKey(!showKey)}>{showKey ? "Hide" : "Show"} recovery key</button>
+          <button className="account-button" onClick={() => void copyCredentials()}>Copy profile ID and recovery key</button>
+        </>}
+        <button className="account-button" disabled={busy || !profileId} onClick={() => void renewKey()}>{recoveryKey ? "Replace recovery key" : "Create recovery key"}</button>
+        <button className="account-button" onClick={() => { setResume(true); setError(""); setStatus(""); }}>Resume with a profile ID</button>
+      </section>}
       {firebaseConfigured && !google && <button className="account-button" disabled={busy} onClick={() => void login()}>Continue with Google</button>}
       {firebaseConfigured && <button className="account-button" onClick={() => {
         dialog.current?.close();
@@ -162,6 +260,8 @@ export default function AccountCenter() {
       }}>Share ID & earn XP</button>}
       {google && <p>Connected to Google</p>}
       {conflict && <button className="invite-action" disabled={busy} onClick={() => void switchAccount()}>Switch to existing account</button>}
+      </>}
+      {status && <p role="status">{status}</p>}
       {error && <p role="alert">{error}</p>}
     </div>
   </dialog></>;

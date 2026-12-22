@@ -5,6 +5,7 @@ import { LEVELS, LEVEL_INFO, TIME_LIMIT, type Difficulty } from "@/lib/questions
 import InfoButton from "./InfoButton";
 import { DIFFICULTY_UNLOCK } from "@/lib/game-unlocks";
 import { usePlayerLevel } from "@/lib/use-player-level";
+import GameMenuLink from "./GameMenuLink";
 
 import { readProgress, saveLevelResult, type Progress as RecordMap } from "@/lib/level-progress";
 export { readProgress, saveLevelResult };
@@ -36,6 +37,7 @@ export function LevelPicker({ value, onChange }: { value: Difficulty; onChange: 
         </span>
       </label>)}
     </div>
+    {LEVELS.some(d => player.level < DIFFICULTY_UNLOCK[d]) && <GameMenuLink />}
   </fieldset>;
 }
 

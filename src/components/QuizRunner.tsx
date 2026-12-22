@@ -8,6 +8,7 @@ import type { Profile } from "@/lib/profile";
 import { BATTLE_REVEAL_MS } from "@/lib/battle-timing";
 import { roundXp, dailyRoundXp } from "@/lib/player-xp";
 import SectionArt from "./SectionArt";
+import GameMenuLink from "./GameMenuLink";
 
 const SOLO_REVEAL_MS = 2_500;
 
@@ -189,15 +190,18 @@ export default function QuizRunner({ level, profile, matchId, daily, opponent, o
     }
   }, [view]);
 
-  if (!view && !error && waitingSlot) return <>{waitingSlot}<p role="status" className="text-center text-sm">Preparing your questions…</p></>;
-  if (!view) return <div role="status" className="quiz-question rounded-3xl p-6">
+  if (!view && !error && waitingSlot) return <><GameMenuLink playing />{waitingSlot}<p role="status" className="text-center text-sm">Preparing your questions…</p></>;
+  if (!view) return <div role="status" className="quiz-question grid gap-3 rounded-3xl p-6">
+    {!error && <GameMenuLink playing />}
     {error ? <><p role="alert">{error}</p><button className="admin-button" onClick={() => {
       setError("");
       starting.current = gameRequest<View>({ action: "start", level, profile, daily, ...(matchId ? { matchId } : {}) });
       starting.current.then(apply).catch(e => setError(e.message));
     }}>Try again</button></> : "Loading secure round…"}
+    {error && <GameMenuLink />}
   </div>;
   if (!view.question) return <div role="status" className="space-y-4">
+    <GameMenuLink playing />
     {waitingSlot}{topSlot?.(view.score)}
     <div className="quiz-question rounded-3xl p-6 text-center">
       {error ? <><p>{error}</p><button className="admin-button" onClick={() => setRetry(v => v + 1)}>Retry</button></> : "Preparing your question…"}
@@ -212,6 +216,7 @@ export default function QuizRunner({ level, profile, matchId, daily, opponent, o
       : roundXp(weight, correctSoFar + 1) - roundXp(weight, correctSoFar)
     : 0;
   return <div className="quiz-runner flex flex-col gap-6">
+    <GameMenuLink playing />
     {topSlot?.(reveal && nextView ? nextView.score : view.score)}
     <div className="flex items-center justify-between text-sm font-semibold text-slate-500">
       <span>Question {view.index + 1}/{QUESTIONS_PER_GAME}</span>

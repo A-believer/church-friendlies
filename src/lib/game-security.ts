@@ -1,4 +1,4 @@
-import { createHash, randomBytes, randomInt } from "node:crypto";
+import { createHash, createSign, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import { firestore } from "./admin-firestore";
 import { gameQuestions } from "./question-store";
 import { selectQuestions } from "./question-bank";
@@ -126,13 +126,16 @@ function settingsGuard(snapshot: Awaited<ReturnType<typeof settingsSnapshot>>) {
 }
 const timestamp = () => new Date().toISOString();
 
-export async function getPlayerIdentity(uid: string): Promise<{ gamerId: string; referralState?: string; referrals: number; referralEnabled: boolean; referralXp: number; suspended: boolean }> {
+export async function getPlayerIdentity(uid: string): Promise<{ gamerId: string; assigned: boolean; referralState?: string; referrals: number; referralEnabled: boolean; referralXp: number; suspended: boolean }> {
   let doc = await read(identityPath(uid));
+  const hadId = Boolean(doc && identity(doc).gamerId);
   const player = await read(`players/${uid}`);
   const displayName = player?.fields.displayName?.stringValue ?? "";
   const denomination = player?.fields.denomAbbr?.stringValue ?? player?.fields.denomName?.stringValue ?? "";
-  for (let attempt = 0; (!doc || (!identity(doc).namedId && Boolean(displayName))) && attempt < 32; attempt++) {
-    const gamerId = `${gamerIdPrefix(displayName, denomination)}-${String(randomInt(10000)).padStart(4, "0")}`;
+  for (let attempt = 0; (!doc || !identity(doc).gamerId) && attempt < 32; attempt++) {
+    const gamerId = displayName && attempt < 8
+      ? `${gamerIdPrefix(displayName, denomination)}-${String(randomInt(10000)).padStart(4, "0")}`
+      : randomBytes(6).toString("hex").toUpperCase();
     const old = doc ? identity(doc) : null;
     try {
       await commit([
@@ -149,8 +152,43 @@ export async function getPlayerIdentity(uid: string): Promise<{ gamerId: string;
   if (!doc) throw new GameError(503, "Gamer ID unavailable.");
   const data = identity(doc);
   const [xp, settings] = await Promise.all([read(`playerXp/${uid}`), referralSettings()]);
-  return { gamerId: data.gamerId, referralState: data.referralState, referrals: Number(xp?.fields.referrals?.integerValue ?? 0),
+  return { gamerId: data.gamerId, assigned: !hadId, referralState: data.referralState, referrals: Number(xp?.fields.referrals?.integerValue ?? 0),
     referralEnabled: settings.enabled, referralXp: settings.xp, suspended: Boolean(data.suspended) };
+}
+
+// Recovery credentials live outside the public referral identity and are never returned by lookup.
+export async function createRecoveryKey(uid: string, rotate = false) {
+  const path = `profileRecovery/${uid}`;
+  const existing = await read(path);
+  if (existing && !rotate) return { key: null };
+  const key = randomBytes(32).toString("base64url");
+  await commit([stateWrite(path, { hash: digest(key) }, existing ? { updateTime: existing.updateTime } : { exists: false })]);
+  return { key };
+}
+
+export async function resumeProfile(id: unknown, key: unknown) {
+  const invalid = () => new GameError(401, "Profile ID or recovery key is incorrect.");
+  if (typeof id !== "string" || !validGamerId(normalizeGamerId(id))
+    || typeof key !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(key)) throw invalid();
+  const mapping = await read(`gamerIds/${normalizeGamerId(id)}`);
+  const uid = mapping ? (JSON.parse(mapping.fields.state.stringValue!) as { uid?: string }).uid : undefined;
+  if (!uid || typeof uid !== "string" || !/^[a-zA-Z0-9_-]{1,128}$/.test(uid)) throw invalid();
+  const recovery = await read(`profileRecovery/${uid}`);
+  const hash = recovery ? JSON.parse(recovery.fields.state.stringValue!).hash as string : "";
+  if (!/^[a-f0-9]{64}$/.test(hash) || !timingSafeEqual(Buffer.from(hash, "hex"), Buffer.from(digest(key), "hex"))) throw invalid();
+  const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+  if (!raw) throw new Error("Identity service unavailable.");
+  const account = JSON.parse(raw) as { project_id: string; client_email: string; private_key: string };
+  if (!account.client_email || !account.private_key || account.project_id !== process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID) throw new Error("Invalid identity configuration.");
+  const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
+  const now = Math.floor(Date.now() / 1000);
+  const payload = `${encode({ alg: "RS256", typ: "JWT" })}.${encode({
+    iss: account.client_email, sub: account.client_email,
+    aud: "https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit",
+    iat: now, exp: now + 3600, uid,
+  })}`;
+  const signature = createSign("RSA-SHA256").update(payload).sign(account.private_key.replace(/\\n/g, "\n"), "base64url");
+  return { token: `${payload}.${signature}` };
 }
 
 export async function claimReferral(uid: string, code: unknown, createdAt: number | null) {

@@ -15,6 +15,7 @@ import SectionArt from "@/components/SectionArt";
 import { savePlayerProfile } from "@/lib/player-profile";
 import TopBar from "@/components/TopBar";
 import RoundActions from "@/components/RoundActions";
+import GameMenuLink from "@/components/GameMenuLink";
 import { useProfile } from "@/lib/profile";
 import { ensureSignedIn, firebaseConfigured } from "@/lib/firebase";
 import { validChallengeId } from "@/lib/challenges";
@@ -331,6 +332,8 @@ export default function BattlePage() {
   if (!profile) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
+        <TopBar title="Church Battle" />
+        <GameMenuLink />
         <p className="text-slate-600">Tell us your church first.</p>
         <Link href="/" className="rounded-2xl bg-indigo-600 px-6 py-3 font-bold text-white">Set up</Link>
       </div>
@@ -400,6 +403,7 @@ export default function BattlePage() {
   if (phase === "waiting") {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
+        <GameMenuLink />
         <span className="text-6xl">⏳</span>
         <h2 className="text-xl font-black text-slate-800">You scored {myScore}!</h2>
         <p className="text-slate-500">Waiting for your opponent ({oppInfo?.denomAbbr}) to finish…</p>

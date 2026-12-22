@@ -13,6 +13,7 @@ import FeatureBanner from "./FeatureBanner";
 import { LEVEL_INFO } from "@/lib/questions";
 import { DIFFICULTY_UNLOCK } from "@/lib/game-unlocks";
 import { usePlayerLevel } from "@/lib/use-player-level";
+import GameMenuLink from "./GameMenuLink";
 
 export default function ChallengeScreen({ id }: { id: string }) {
   const router = useRouter();
@@ -101,7 +102,8 @@ export default function ChallengeScreen({ id }: { id: string }) {
                 onChange={e => setName(e.target.value)} />
             </label>
             <p className="admin-note">Playing for {profile?.denomName}. Your name and church will be shown to your opponent.</p>
-            {locked && <p className="admin-note">Reach player level {DIFFICULTY_UNLOCK[challenge.level]} to play this difficulty.</p>}
+            {locked && <><p className="admin-note">Reach player level {DIFFICULTY_UNLOCK[challenge.level]} to play this difficulty.</p>
+              <GameMenuLink /></>}
             <button className="admin-primary" disabled={busy || !player.ready || Boolean(locked)}>Accept challenge</button>
           </form>}
     </section>}

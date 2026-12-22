@@ -9,6 +9,7 @@ import GameSetup from "@/components/GameSetup";
 import SectionArt from "@/components/SectionArt";
 import TopBar from "@/components/TopBar";
 import RoundActions from "@/components/RoundActions";
+import GameMenuLink from "@/components/GameMenuLink";
 import { QUESTIONS_PER_GAME, type Difficulty } from "@/lib/questions";
 import { useProfile } from "@/lib/profile";
 import { finishGame } from "@/lib/leaderboard";
@@ -64,6 +65,8 @@ export default function SoloPage() {
   if (!profile) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
+        <TopBar title="Solo Walk" />
+        <GameMenuLink />
         <p className="text-slate-600">Tell us your church first.</p>
         <Link href="/" className="rounded-2xl bg-indigo-600 px-6 py-3 font-bold text-white">Set up</Link>
       </div>

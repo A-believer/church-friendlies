@@ -82,7 +82,7 @@ export default function ReferralCenter() {
         <div className="flex items-center justify-between"><h2 className="text-xl font-black">Invite & earn</h2>
           <button className="account-button" onClick={() => dialog.current?.close()} aria-label="Close referrals">×</button></div>
       <p>{enabled ? `Earn ${reward.toLocaleString()} XP when a new friend joins with your gamer ID and completes a scored round with a correct answer.` : "Referrals are currently paused."}</p>
-        <div className="referral-id"><small>Your gamer ID</small><strong>{id || "Loading…"}</strong>
+        <div className="referral-id"><small>Your referral ID · also your profile ID</small><strong>{id || "Loading…"}</strong>
           <small>{count} successful referrals</small></div>
         {suspended && <p role="status">Sharing is paused for this gamer ID.</p>}
         {referralState && <p role="status">Your referral · {referralState}</p>}

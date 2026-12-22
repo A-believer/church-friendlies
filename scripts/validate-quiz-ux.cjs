@@ -97,6 +97,7 @@ const Quiz = load("src/components/QuizRunner.tsx", {
   "@/lib/game-client": { gameRequest }, "@/lib/questions": questions, "@/lib/battle-timing": timing,
   "@/lib/player-xp": xp,
   "./SectionArt": sectionArt,
+  "./GameMenuLink": { default: () => null },
 }).default;
 const click = async button => { assert.ok(button); await act(async () => button.click()); };
 const button = (container, text) => [...container.querySelectorAll("button")].find(b => b.textContent.includes(text));

@@ -12,7 +12,7 @@ service cloud.firestore {
       allow create, update: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['levels', 'updatedAt'])
         && request.resource.data.levels is map
-        && request.resource.data.levels.keys().hasOnly(['easy', 'medium', 'hard', 'expert'])
+        && request.resource.data.levels.keys().hasOnly(['easy', 'medium', 'apologist', 'hard', 'expert'])
         && request.resource.data.updatedAt == request.time;
       allow delete: if false;
     }

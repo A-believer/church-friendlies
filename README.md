@@ -86,13 +86,17 @@ The searchable directory prioritizes Nigerian churches and includes churches acr
 
 Choose **Invite a friend** on the home or results screen. Enter a player name, choose a level, and share the link through WhatsApp, the device share sheet, or a copied message. An optional friend name and church personalize the message. The first player from a different church to accept starts the battle. Links expire after 24 hours.
 
-The app uses Firebase Anonymous Authentication and saves the player name locally and in the player document. The browser remembers its anonymous ID while Firebase storage persists. There is no cross-device account recovery. Anyone with the link can see the host name and church.
+The app uses Firebase Anonymous Authentication and saves the player name locally and in the player document. Players can resume on another device from **Player profile → Resume with a profile ID** using their profile ID and private recovery key. The profile ID is also the referral ID and may be shared. The recovery key grants account access and must be kept private. Players can copy it from their profile or replace it there. Google sign-in is also available.
+
+Existing players receive an ID on their next sign-in if they do not already have one. The app displays a notice when it creates the ID or recovery key. Resume requires the server-side `FIREBASE_SERVICE_ACCOUNT_JSON` for the same Firebase project, including its signing private key. Deploy the updated Firestore rules with the app.
+
+Anyone with a challenge link can see the host name and church.
 
 Deploy the updated Firestore rules before using private challenges or saving player names. Test with two separate browser profiles and different churches. Anonymous authentication must be enabled.
 
 ## Referral management
 
-Gamer IDs use a short player-name prefix, a denomination prefix and four random digits, for example `ADA-ME-4821`. IDs stay fixed after issuance. Older IDs remain valid as aliases when an account receives its new ID on opening referrals. Names without Latin letters use a fallback prefix.
+Profile and referral IDs stay fixed after issuance. Existing IDs such as `ADA-ME-4821` and older hexadecimal IDs remain valid. New accounts may receive a short hexadecimal ID before setting up a player name.
 
 Open **Admin → Referral controls** to pause the program, change XP per successful referral, inspect linked accounts and search by gamer ID, UID or status. The player list and audit log are paginated. Switch off **Show linked referrals only** to manage unlinked IDs. Search scans pages and may require loading more results.
 

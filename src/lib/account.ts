@@ -8,7 +8,7 @@ export const PROFILE_KEY = "churchfriendlies.profile.v3";
 export async function googleAccount() {
   const user = await ensureSignedIn();
   const provider = new GoogleAuthProvider();
-  if (!user.isAnonymous) return signInWithPopup(getFirebase().auth, provider);
+  if (user.providerData.some(p => p.providerId === "google.com")) return signInWithPopup(getFirebase().auth, provider);
   return linkWithPopup(user, provider);
 }
 export function googleConflict(error: unknown): OAuthCredential | null {
