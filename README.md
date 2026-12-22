@@ -114,3 +114,14 @@ Five 1080 × 1920 PNGs, a silent vertical MP4 and posting captions are in `publi
 Passage links open the NKJV on Bible Gateway. Questions use original wording and references. A licensed NKJV dataset is required for a full wording and factual review.
 
 To create a review list, run `node scripts/audit-nkjv.cjs <authorized-nkjv-json> > nkjv-review.json`. The JSON must contain `books`, each with `englishName` and `chapters`, each chapter with `chapter` and `verses`, and each verse with `number` and `text`. The script checks reference availability and explicit fill-in quotations. Factual accuracy, answer choices, and passages spanning multiple verses still need human review. Keep licensed text and review exports outside version control.
+# Weekly church leaderboard
+
+Weekly standings start at Sunday 00:00 UTC. Completed, non-voided games contribute to the current week. The previous week’s leading denomination is announced on the leaderboard, including tied denominations.
+
+Players can battle within their own denomination. When both players score at most one correct answer, each completed entry deducts twice the difficulty weight from the church’s points. Individual XP and match results remain based on the answers.
+
+The weekly monitor in the admin dashboard shows live and finalized standings, deductions, and the best player for each denomination and overall. Player ranking uses points, wins, games played and game XP in that order, with player ID breaking exact ties. Finalized results are stored as snapshots.
+
+For scheduled finalization on Vercel, set a strong server-only `CRON_SECRET` and deploy the included `vercel.json`. The cron runs at 00:05 UTC on Sundays. The leaderboard also finalizes the preceding week on demand if the scheduled run has not completed. Deploy the updated `firestore.rules` alongside the app to allow same-denomination matches.
+
+Run `npm run test:weekly` and `npm run test:game-security` to check the weekly and battle logic.

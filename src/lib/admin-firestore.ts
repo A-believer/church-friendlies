@@ -3,6 +3,7 @@ import { reportDays, summarizeGames, type GameStatRow } from "./game-stats";
 import { ADMIN_PAGE_SIZE } from "./admin-pagination";
 import { firestoreTransport } from "./firestore-transport";
 import { xpProgress } from "./player-xp";
+import { LEVEL_INFO, type Difficulty } from "./questions";
 
 type Value = { stringValue?: string; integerValue?: string; booleanValue?: boolean; timestampValue?: string; arrayValue?: { values?: Value[] } };
 type FireDocument = { name: string; fields: Record<string, Value>; updateTime: string };
@@ -61,11 +62,11 @@ async function accessToken() {
 function root() {
   return `projects/${config().project_id}/databases/(default)/documents`;
 }
-export async function firestore(path: string, init: RequestInit = {}, invalidateOnWrite = true) {
+export async function firestore(path: string, init: RequestInit = {}, invalidateOnWrite = true, cacheReads = true) {
   const token = await accessToken();
   const res = await firestoreTransport.request(`https://firestore.googleapis.com/v1/${root()}${path}`, {
     ...init, headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" }, cache: "no-store",
-  }, invalidateOnWrite);
+  }, invalidateOnWrite, cacheReads);
   if (!res.ok) {
     if (res.status === 409 || res.status === 412) throw new Error("Activity changed. Refresh and try again.");
     if (res.status === 403) throw new Error("The service account lacks Firestore access. Grant Cloud Datastore User in Google Cloud IAM.");
@@ -173,19 +174,19 @@ export async function adminLeaderboard(country = "") {
       const docs = data.flatMap((item) => item.document ? [item.document] : []);
       for (const doc of docs) {
         const f = doc.fields;
-        if (f.voided?.booleanValue || !["2", "3", "4", "5"].includes(f.scoringVersion?.integerValue ?? "")) continue;
+        if (f.voided?.booleanValue || !["2", "3", "4", "5", "6"].includes(f.scoringVersion?.integerValue ?? "")) continue;
         const key = f.denomKey?.stringValue;
         if (!key) continue;
         const entry = scores.get(key) ?? { name: f.denomName?.stringValue ?? key, points: 0 };
         const version = Number(f.scoringVersion?.integerValue);
         const weight = version === 3 ? (({ easy: 1, medium: 2, hard: 3, expert: 4 } as Record<string, number>)[f.level?.stringValue ?? "easy"] ?? 1) : 1;
-        entry.points += Number(f.points?.integerValue ?? 0) * weight;
+        entry.points += Number(f.points?.integerValue ?? 0) * weight + Number(f.rankingAdjustment?.integerValue ?? 0);
         scores.set(key, entry);
       }
       last = docs.length === 300 ? docs[docs.length - 1].name : "";
     } while (last);
   }
-  let previous = -1, rank = 0;
+  let previous = NaN, rank = 0;
   const entries: BoardEntry[] = [...scores].map(([key, value]) => ({ key, ...value, rank: 0 }))
     .sort((a, b) => b.points - a.points || a.name.localeCompare(b.name) || a.key.localeCompare(b.key))
     .map((entry, index) => {
@@ -427,13 +428,15 @@ export async function editActivity(id: string, changes: Pick<Activity, "country"
   if (!/^[a-zA-Z0-9]{20}$/.test(id)) throw new Error("Invalid activity ID.");
   const doc = await firestore(`/activities/${id}`) as FireDocument;
   const old = decode(doc);
-  if (changes.points > (old.scoringVersion === 5 ? 5 * (({ easy: 1, medium: 2, hard: 3, expert: 4 } as Record<string, number>)[old.level ?? "easy"] ?? 1) : old.scoringVersion === 4 ? 25 : old.scoringVersion === 3 || old.scoringVersion === 2 ? 5 : old.mode === "solo" ? 950 : 1050) || (old.mode === "solo" && changes.won)) {
+  if (changes.points > (old.scoringVersion >= 5 ? 5 * (old.scoringVersion >= 6 ? (LEVEL_INFO[old.level as Difficulty]?.weight ?? 1) : (({ easy: 1, medium: 2, hard: 3, expert: 4 } as Record<string, number>)[old.level ?? "easy"] ?? 1)) : old.scoringVersion === 4 ? 25 : old.scoringVersion === 3 || old.scoringVersion === 2 ? 5 : old.mode === "solo" ? 950 : 1050) || (old.mode === "solo" && changes.won)) {
     throw new Error("Invalid score or win for this mode.");
   }
   if (!/^[a-zA-Z0-9_-]{1,60}$/.test(old.denomKey)) throw new Error("Invalid denomination.");
   const active = !changes.voided;
+  const adjustment = Number(doc.fields.rankingAdjustment?.integerValue ?? 0);
   const delta = (active ? changes.points : 0) - (!old.voided ? old.points : 0);
-  const rankingDelta = delta * (old.scoringVersion === 3 ? (({ easy: 1, medium: 2, hard: 3, expert: 4 } as Record<string, number>)[old.level ?? "easy"] ?? 1) : 1);
+  const adjustedDelta = delta + (Number(active) - Number(!old.voided)) * adjustment;
+  const rankingDelta = adjustedDelta * (old.scoringVersion === 3 ? (({ easy: 1, medium: 2, hard: 3, expert: 4 } as Record<string, number>)[old.level ?? "easy"] ?? 1) : 1);
   const gamesDelta = Number(active) - Number(!old.voided);
   const winsDelta = Number(active && changes.won) - Number(!old.voided && old.won);
   const integer = (n: number) => ({ integerValue: String(n) });
@@ -444,7 +447,7 @@ export async function editActivity(id: string, changes: Pick<Activity, "country"
   await firestore(":commit", { method: "POST", body: JSON.stringify({ writes: [
     { update: { name: doc.name, fields }, updateMask: { fieldPaths: Object.keys(fields) }, currentDocument: { updateTime: doc.updateTime } },
     { transform: { document: `${root()}/denominations/${old.denomKey}`, fieldTransforms: [
-      { fieldPath: "totalPoints", increment: integer(delta) },
+      { fieldPath: "totalPoints", increment: integer(adjustedDelta) },
       ...(old.scoringVersion >= 2 ? [{ fieldPath: "rankingPoints", increment: integer(rankingDelta) }] : []),
       { fieldPath: "gamesPlayed", increment: integer(gamesDelta) },
       { fieldPath: "wins", increment: integer(winsDelta) },
@@ -454,9 +457,9 @@ export async function editActivity(id: string, changes: Pick<Activity, "country"
   return { ...old, ...changes };
 }
 
-export type StandingKey = "all" | "solo" | "battle" | "easy" | "medium" | "hard" | "expert";
+export type StandingKey = "all" | "solo" | "battle" | "easy" | "medium" | "apologist" | "hard" | "expert";
 export type Standings = Record<StandingKey, BoardEntry[]>;
-const standingKeys: StandingKey[] = ["all", "solo", "battle", "easy", "medium", "hard", "expert"];
+const standingKeys: StandingKey[] = ["all", "solo", "battle", "easy", "medium", "apologist", "hard", "expert"];
 
 export function isStandingKey(value: string): value is StandingKey {
   return standingKeys.includes(value as StandingKey);
@@ -476,7 +479,7 @@ export function graphicLeaderboard(board: StandingKey, country = "") {
 async function buildGraphicLeaderboard(board: StandingKey, country: string) {
   if (board === "all" && !country) {
     const page = await firestore("/denominations?pageSize=10&orderBy=rankingPoints%20desc") as { documents?: FireDocument[] };
-    let previous = -1, rank = 0;
+    let previous = NaN, rank = 0;
     return (page.documents ?? []).map(doc => ({
       key: doc.name.split("/").at(-1)!, name: doc.fields.name?.stringValue ?? doc.name.split("/").at(-1)!,
       points: Number(doc.fields.rankingPoints?.integerValue ?? 0), rank: 0,
@@ -499,17 +502,17 @@ async function buildGraphicLeaderboard(board: StandingKey, country: string) {
     for (const doc of docs) {
       const f = doc.fields;
       const version = Number(f.scoringVersion?.integerValue ?? 1);
-      if (f.voided?.booleanValue || ![2, 3, 4, 5].includes(version) || (country && f.country?.stringValue !== country)) continue;
+      if (f.voided?.booleanValue || ![2, 3, 4, 5, 6].includes(version) || (country && f.country?.stringValue !== country)) continue;
       const key = f.denomKey?.stringValue;
       if (!key) continue;
       const weight = version === 3 ? (({ easy: 1, medium: 2, hard: 3, expert: 4 } as Record<string, number>)[f.level?.stringValue ?? "easy"] ?? 1) : 1;
       const entry = scores.get(key) ?? { name: f.denomName?.stringValue ?? key, points: 0 };
-      entry.points += Number(f.points?.integerValue ?? 0) * weight;
+      entry.points += Number(f.points?.integerValue ?? 0) * weight + Number(f.rankingAdjustment?.integerValue ?? 0);
       scores.set(key, entry);
     }
     cursor = docs.length === 300 ? docs[docs.length - 1].name : "";
   } while (cursor);
-  let previous = -1, rank = 0;
+  let previous = NaN, rank = 0;
   return [...scores].map(([key, value]) => ({ key, ...value, rank: 0 }))
     .sort((a, b) => b.points - a.points || a.name.localeCompare(b.name))
     .map((entry, index) => { if (entry.points !== previous) rank = index + 1; previous = entry.points; return { ...entry, rank }; });
@@ -529,15 +532,15 @@ async function buildAdminStandings(country: string): Promise<Standings> {
     for (const doc of page.documents ?? []) {
       const f = doc.fields;
       const version = Number(f.scoringVersion?.integerValue ?? 1);
-      if (f.voided?.booleanValue || ![2, 3, 4, 5].includes(version) || (country && f.country?.stringValue !== country)) continue;
+      if (f.voided?.booleanValue || ![2, 3, 4, 5, 6].includes(version) || (country && f.country?.stringValue !== country)) continue;
       const key = f.denomKey?.stringValue;
       const mode = f.mode?.stringValue;
       const level = f.level?.stringValue;
       if (!key || (mode !== "solo" && mode !== "battle")) continue;
       const weight = version === 3 ? (({ easy: 1, medium: 2, hard: 3, expert: 4 } as Record<string, number>)[level ?? "easy"] ?? 1) : 1;
-      const points = Number(f.points?.integerValue ?? 0) * weight;
+      const points = Number(f.points?.integerValue ?? 0) * weight + Number(f.rankingAdjustment?.integerValue ?? 0);
       const categories: Exclude<StandingKey, "all">[] = [mode];
-      if (level && ["easy", "medium", "hard", "expert"].includes(level)) categories.push(level as Exclude<StandingKey, "all" | "solo" | "battle">);
+      if (level && ["easy", "medium", "apologist", "hard", "expert"].includes(level)) categories.push(level as Exclude<StandingKey, "all" | "solo" | "battle">);
       for (const category of categories) {
         const map = maps[category];
         const entry = map.get(key) ?? { name: f.denomName?.stringValue ?? key, points: 0 };
@@ -549,7 +552,7 @@ async function buildAdminStandings(country: string): Promise<Standings> {
   } while (token);
   const result = { all: all.entries } as Standings;
   for (const key of standingKeys.slice(1) as Exclude<StandingKey, "all">[]) {
-    let previous = -1, rank = 0;
+    let previous = NaN, rank = 0;
     result[key] = [...maps[key]].map(([id, v]) => ({ key: id, ...v, rank: 0 }))
       .sort((a, b) => b.points - a.points || a.name.localeCompare(b.name))
       .map((entry, index) => { if (entry.points !== previous) rank = index + 1; previous = entry.points; return { ...entry, rank }; });

@@ -2,7 +2,7 @@ import type { Difficulty, Question } from "./questions";
 
 type Entry = [string, string, string, string, string, string];
 
-const entries: Record<Difficulty, Entry[]> = {
+const entries: Partial<Record<Difficulty, Entry[]>> = {
   easy: [
     ["What does Matthew say the name Immanuel means?", "God with us", "God saves", "Prince of peace", "God is gracious", "Matthew 1:23"],
     ["According to John, what did the Word become when He lived among us?", "Flesh", "An angel", "A king of Rome", "A written scroll", "John 1:1-14"],
@@ -40,7 +40,7 @@ const entries: Record<Difficulty, Entry[]> = {
 };
 
 export const FAITH_QUESTIONS: Question[] = (Object.keys(entries) as Difficulty[]).flatMap(difficulty =>
-  entries[difficulty].map(([question, answer, a, b, c, reference], i) => ({
+  (entries[difficulty] ?? []).map(([question, answer, a, b, c, reference], i) => ({
     id: `faith-${difficulty}-${i + 1}`, difficulty, question,
     options: [answer, a, b, c] as Question["options"], reference,
   }))

@@ -7,7 +7,7 @@ import type { GameReport } from "@/lib/game-stats";
 
 const boards: Record<StandingKey, string> = {
   all: "All time", solo: "Solo", battle: "Challenges", easy: "Beginner",
-  medium: "Enthusiast", hard: "Theologian", expert: "Elder",
+  medium: "Enthusiast", apologist: "Apologist", hard: "Theologian", expert: "Elder",
 };
 type Kind = "leaderboard" | "games" | "community";
 type Row = { label: string; value: string; rank?: number };

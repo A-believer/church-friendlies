@@ -16,9 +16,9 @@ export default function GameSetup({ mode, level, onLevel, onStart, error, starti
     <TopBar title={battle ? "Church Battle" : "Solo Walk"} />
     <FeatureBanner kind={battle ? "rivals" : "book"}>
       <p className="feature-eyebrow">{battle ? "Head to head" : "Individual practice"}</p>
-      <h2 className="mt-1 text-2xl font-black">{battle ? "Challenge another church" : "Test your Bible knowledge"}</h2>
+      <h2 className="mt-1 text-2xl font-black">{battle ? "Challenge a player" : "Test your Bible knowledge"}</h2>
       <div className="mt-2"><InfoButton title={battle ? "Church battle" : "Solo Walk"}>{battle
-        ? "Play the same questions as a player from a different denomination. The highest score wins."
+        ? "Play the same questions as another player. The highest score wins."
         : "Take a timed round, earn points for your church and gain individual XP."}</InfoButton></div>
       <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold">
         <span className="feature-chip">{QUESTIONS_PER_GAME} questions</span>
@@ -27,7 +27,7 @@ export default function GameSetup({ mode, level, onLevel, onStart, error, starti
     </FeatureBanner>
     <LevelPicker value={level} onChange={onLevel} />
     {battle && <section className="battle-options">
-      <div><h2>Find a battle</h2><p>Choose matchmaking or invite a friend from another denomination.</p></div>
+      <div><h2>Find a battle</h2><p>Choose matchmaking or invite a friend.</p></div>
       <div className="battle-option-actions">
         <button onClick={onStart} disabled={starting} className="compact-button compact-primary">
           {starting ? "Loading questions…" : "Match me"}

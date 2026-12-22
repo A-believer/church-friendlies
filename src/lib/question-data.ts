@@ -5,6 +5,7 @@ import { STORY_QUESTIONS } from "./story-questions";
 import { FAITH_QUESTIONS } from "./faith-questions";
 
 import type { Question } from "./questions";
+import { EXPANSION_QUESTIONS } from "./question-expansion";
 
 const BASE_QUESTIONS: Question[] = [
   // ───────────── EASY (novice) ─────────────
@@ -94,7 +95,7 @@ const BASE_QUESTIONS: Question[] = [
 // resolving saved matches, while excluding them from new rounds.
 const retiredIds = new Set(["e17", "e21", "e24", "e34", "e66", "m9", "m19", "m24", "m49", "m73", "h10", "h12", "h52"]);
 const previousQuestions = [...BASE_QUESTIONS, ...EXTRA_QUESTIONS, ...ADVANCED_QUESTIONS];
-export const QUESTIONS: Question[] = [
+const originalQuestions: Question[] = [
   ...previousQuestions.filter(q => !retiredIds.has(q.id) &&
     !/\b(?:complete|which (?:bible )?(?:book|chapter|verse|letter|gospel|psalm))\b/i.test(q.question)),
   ...STORY_QUESTIONS.filter(q => {
@@ -104,3 +105,17 @@ export const QUESTIONS: Question[] = [
   ...FAITH_QUESTIONS,
 ];
 
+
+// Keep existing IDs so saved rounds and references remain resolvable.
+let formerExpertIndex = 0;
+export const QUESTIONS: Question[] = [
+  ...originalQuestions.map(q => {
+    if (q.difficulty === "hard") return { ...q, difficulty: "apologist" as const };
+    if (q.difficulty === "expert") {
+      formerExpertIndex++;
+      return { ...q, difficulty: formerExpertIndex <= 76 ? "apologist" as const : "hard" as const };
+    }
+    return q;
+  }),
+  ...EXPANSION_QUESTIONS,
+];

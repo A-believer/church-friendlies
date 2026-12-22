@@ -4,7 +4,7 @@ type Entry = [string, string, string, string, string, string];
 
 // Original questions about identifiable events and teachings. References are
 // for answer review and never required to identify a verse's wording.
-const stories: Record<Difficulty, Entry[]> = {
+const stories: Partial<Record<Difficulty, Entry[]>> = {
   easy: [
     ["What did God tell Noah to build before the flood?", "An ark", "A temple", "A tower", "A palace", "Genesis 6:13-14"],
     ["What animal swallowed Jonah?", "A great fish", "A lion", "A bear", "A camel", "Jonah 1:17"],
@@ -116,7 +116,7 @@ const stories: Record<Difficulty, Entry[]> = {
 };
 
 export const STORY_QUESTIONS: Question[] = (Object.keys(stories) as Difficulty[]).flatMap(level =>
-  stories[level].map(([question, answer, a, b, c, reference], index) => ({
+  (stories[level] ?? []).map(([question, answer, a, b, c, reference], index) => ({
     id: `story-${level}-${index + 1}`, difficulty: level, question,
     options: [answer, a, b, c] as Question["options"], reference,
   }))

@@ -90,9 +90,7 @@ export default function ChallengeScreen({ id }: { id: string }) {
         : uid === challenge.hostUid ? <>
           <p role="status">Waiting for a friend to open this link and join.</p>
           <button className="admin-button" disabled={busy} onClick={() => void cancel()}>Cancel challenge</button>
-        </> : profile?.denomKey === challenge.host.denomKey
-          ? <p>Choose a different church to join this battle. <Link className="underline" href={`/?challenge=${id}&edit=1`}>Edit profile</Link></p>
-          : <form className="grid gap-3" onSubmit={e => { e.preventDefault(); void join(); }}>
+        </> : <form className="grid gap-3" onSubmit={e => { e.preventDefault(); void join(); }}>
             <label className="admin-filter">Your player name
               <input className="admin-input" value={name ?? profile?.displayName ?? ""} maxLength={40} required
                 onChange={e => setName(e.target.value)} />

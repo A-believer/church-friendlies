@@ -1,3 +1,5 @@
+import { LEVELS, LEVEL_INFO } from "./questions";
+
 export type GameStatRow = {
   uid: string;
   mode: "solo" | "battle";
@@ -35,7 +37,7 @@ export function summarizeGames(rows: GameStatRow[], now: Date, allTime: number, 
   const days = reportDays(now);
   const buckets = new Map(days.map((day) => [day, { solo: 0, battle: 0, players: new Set<string>(), sum: 0, scored: 0 }]));
   const players = new Set<string>();
-  const levels = ["easy", "medium", "hard", "expert"].map(level => ({ level, games: 0, points: 0 }));
+  const levels = LEVELS.map(level => ({ level, games: 0, points: 0 }));
   let sum = 0, scored = 0;
   for (const row of rows) {
     const bucket = buckets.get(row.createdAt.slice(0, 10));
@@ -47,8 +49,9 @@ export function summarizeGames(rows: GameStatRow[], now: Date, allTime: number, 
       level.games++; level.points += row.points;
     }
     if (row.scoringVersion >= 2 && Number.isFinite(row.points)) {
-      const weight = row.scoringVersion >= 4 && level
-        ? (({ easy: 1, medium: 2, hard: 3, expert: row.scoringVersion === 4 ? 5 : 4 } as Record<string, number>)[level.level] ?? 1) : 1;
+      const weight = row.scoringVersion >= 6 && level ? LEVEL_INFO[level.level as keyof typeof LEVEL_INFO].weight
+        : row.scoringVersion >= 4 && level
+          ? (({ easy: 1, medium: 2, hard: 3, expert: row.scoringVersion === 4 ? 5 : 4 } as Record<string, number>)[level.level] ?? 1) : 1;
       const correct = row.points / weight;
       bucket.sum += correct; bucket.scored++; sum += correct; scored++;
     }

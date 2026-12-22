@@ -44,7 +44,6 @@ export async function acceptChallenge(id: string, profile: Profile) {
     const c = snap.data() as Challenge;
     if (c.status !== "waiting") throw new Error("This challenge is no longer available.");
     if (c.hostUid === user.uid) throw new Error("Share this link with a friend to start.");
-    if (c.host.denomKey === guest.denomKey) throw new Error("Challenges are for players from different churches.");
     const matchRef = doc(db, "matches", id);
     tx.set(matchRef, {
       players: [c.hostUid, user.uid], info: { [c.hostUid]: c.host, [user.uid]: guest },

@@ -25,37 +25,66 @@ export default function LearningGoals() {
     canvas.width = 1080; canvas.height = 1080;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    ctx.fillStyle = "#25205b"; ctx.fillRect(0, 0, 1080, 1080);
-    ctx.fillStyle = "#ffcf68"; ctx.font = "bold 48px sans-serif"; ctx.fillText("CHURCH FRIENDLIES", 80, 130);
-    ctx.fillStyle = "#ffffff"; ctx.font = "bold 90px sans-serif"; ctx.fillText(label, 80, 520, 920);
-    ctx.font = "40px sans-serif"; ctx.fillText("Keep learning with us", 80, 640);
+    ctx.fillStyle = "#382956"; ctx.fillRect(0, 0, 1080, 1080);
+    ctx.fillStyle = "#e4d7ff"; ctx.fillRect(32, 32, 1016, 1016);
+    ctx.strokeStyle = "#b9a1e9"; ctx.lineWidth = 8; ctx.strokeRect(54, 54, 972, 972);
+    ctx.fillStyle = "#362451"; ctx.font = "bold 40px sans-serif"; ctx.fillText("CHURCH FRIENDLIES", 90, 140);
+    ctx.fillStyle = "#ffe2c4"; ctx.beginPath(); ctx.arc(540, 355, 130, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#7045a0"; ctx.font = "bold 90px Georgia"; ctx.textAlign = "center"; ctx.fillText("★", 540, 385);
+    ctx.fillStyle = "#362451"; ctx.font = "bold 68px Georgia"; ctx.fillText(label, 540, 640, 860);
+    ctx.font = "36px sans-serif"; ctx.fillText("Keep learning with us", 540, 750);
     const a = document.createElement("a"); a.download = "church-friendlies-achievement.png";
     a.href = canvas.toDataURL("image/png"); a.click();
   }
   if (!firebaseConfigured) return null;
-  if (error) return <p role="alert">Learning goals couldn’t load. <button onClick={refresh}>Retry</button></p>;
+  if (error) return <p role="alert" className="learning-error">Learning goals couldn’t load. <button onClick={refresh}>Retry</button></p>;
   if (!data) return null;
-  return <section aria-label="Learning goals" className="rounded-2xl border border-amber-400/40 bg-amber-400/10 p-5 space-y-4">
-    <div><h2 className="text-xl font-black">🔥 Learning streak</h2>
-      <p>{data.streak} days · Best {data.best} · {data.shields} streak protection</p>
-      <p className="text-sm">Complete a round with a correct answer each UTC day. Reach 7 days to earn one protection.</p>
-      <div className="flex flex-wrap gap-2">{[3, 7, 30].map(n =>
-        <span key={n} className="rounded-full border px-3 py-1 text-sm">{data.best >= n ? "🏅" : "🔒"} {n} days</span>)}</div>
-      {data.streak > 0 && <button className="font-bold underline" onClick={() => share(data.streak + "-day learning streak")}>Download streak card</button>}
-    </div>
-    <div><h2 className="text-xl font-black">📜 Weekly quests</h2>
-      <p className="text-sm">Resets Monday at 00:00 UTC.</p>
+  return <section aria-label="Learning goals" className="learning-goals">
+    <article className="learning-card learning-streak">
+      <div className="learning-card-heading">
+        <div><p className="learning-eyebrow">Daily habit</p><h2>Learning streak</h2></div>
+        <RetentionArt kind="streak" />
+      </div>
+      <div className="learning-stats"><strong>{data.streak} days</strong><span>Best {data.best}</span><span>{data.shields} protection</span></div>
+      <p className="learning-description">Complete a round with a correct answer each UTC day. Reach 7 days to earn one protection.</p>
+      <div className="learning-badges">{[3, 7, 30].map(n =>
+        <span key={n} data-earned={data.best >= n}>{data.best >= n ? "✓" : "○"} {n} days</span>)}</div>
+      {data.streak > 0 && <button className="learning-action" onClick={() => share(data.streak + "-day learning streak")}>Download streak card</button>}
+    </article>
+    <article className="learning-card learning-quests">
+      <div className="learning-card-heading">
+        <div><p className="learning-eyebrow">This week</p><h2>Weekly quests</h2></div>
+        <RetentionArt kind="quest" />
+      </div>
+      <p className="learning-description">Resets Monday at 00:00 UTC.</p>
+      <div className="learning-quest-list">
       {quests.map(q => {
         const value = q.key === "days" ? data.days.length : data[q.key];
-        return <div key={q.key} className="my-2">
-          <div className="flex justify-between gap-2"><span>{q.title}</span><strong>{Math.min(value, q.goal)}/{q.goal}</strong></div>
-          <progress aria-label={q.title} max={q.goal} value={Math.min(value, q.goal)} className="w-full accent-amber-500" />
-          {value >= q.goal && <span className="text-sm font-bold">✓ Completed</span>}
+        return <div key={q.key} className="learning-quest">
+          <div className="learning-quest-label"><span>{q.title}</span><strong>{Math.min(value, q.goal)}/{q.goal}</strong></div>
+          <progress aria-label={q.title} max={q.goal} value={Math.min(value, q.goal)} />
+          {value >= q.goal && <span className="learning-complete">✓ Completed</span>}
         </div>;
       })}
-      <Link href="/daily" className="font-bold underline">Play today’s challenge</Link>
+      </div>
+      <div className="learning-actions"><Link href="/daily" className="learning-action">Play today’s challenge →</Link>
       {quests.every(q => (q.key === "days" ? data.days.length : data[q.key]) >= q.goal) &&
-        <button className="ml-3 font-bold underline" onClick={() => share("Weekly quests complete")}>Download quest card</button>}
-    </div>
+        <button className="learning-action" onClick={() => share("Weekly quests complete")}>Download quest card</button>}</div>
+    </article>
   </section>;
+}
+
+function RetentionArt({ kind }: { kind: "streak" | "quest" }) {
+  return <svg className="learning-art" viewBox="0 0 100 90" aria-hidden="true">
+    <circle cx="50" cy="45" r="36" fill="currentColor" opacity=".12" />
+    {kind === "streak" ? <g stroke="#85503b" strokeWidth="2.5" strokeLinejoin="round">
+      <path d="M50 9c5 21 27 27 27 49a27 27 0 0 1-54 0c0-13 9-24 19-33-1 14 5 18 8 20 7-10 6-23 0-36Z" fill="#f59c68" />
+      <path d="M50 42c2 11 14 17 14 28a14 14 0 0 1-28 0c0-9 8-17 14-28Z" fill="#ffd478" />
+    </g> : <g stroke="#59457f" strokeWidth="2.5" strokeLinejoin="round">
+      <path d="M29 17h44v55H29q-9 0-9-9V25q0-8 9-8Z" fill="#a98be8" />
+      <path d="M31 13h43v51H31q-8 0-8 8V23q0-10 8-10Z" fill="#e0d3ff" />
+      <path d="M35 29h27M35 38h20M35 47h16" fill="none" strokeLinecap="round" />
+      <path d="m65 52 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1Z" fill="#ffd16b" />
+    </g>}
+  </svg>;
 }

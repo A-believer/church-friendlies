@@ -52,10 +52,10 @@ export function LevelFeedback({ level, correct, progress }: {
   return <section className="rounded-3xl bg-amber-50 p-4 text-slate-800 ring-1 ring-amber-200" aria-live="polite">
     <p className="text-xs font-bold uppercase tracking-wide text-amber-800">{LEVEL_INFO[level].name} · Round reflection</p>
     <p className="mt-2 font-semibold">{message}</p>
-    <p className="mt-2 text-sm">{correct === 5 && perfect >= 3 && i < 3
+    <p className="mt-2 text-sm">{correct === 5 && perfect >= 3 && i < LEVELS.length - 1
       ? "Three perfect rounds earned. Try the next level."
       : correct <= 2 && i > 0 ? "Try a lower level to build confidence."
-      : i === 3 && perfect >= 3 ? "Elder rank earned. Keep defending your knowledge."
+      : i === LEVELS.length - 1 && perfect >= 3 ? "Elder rank earned. Keep defending your knowledge."
       : "Try this level again to build your record."}</p>
   </section>;
 }

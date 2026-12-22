@@ -100,10 +100,11 @@ export default function Home() {
           <div className="home-game-grid">
             <ModeCard href="/daily" icon="daily" title="Daily challenge" description="Play today’s five questions." />
             <ModeCard href="/solo" icon="book" title="Solo Walk" description="Practice at your own pace." />
-            <ModeCard href="/battle" icon="rivals" title="Church Battle" description="Challenge a friend or match with another church." />
+            <ModeCard href="/battle" icon="rivals" title="Church Battle" description="Challenge a friend or find a player." />
           </div>
         </section>
         <MyDenominationRank profile={profile} />
+        <Link href="/leaderboard" className="weekly-link">View weekly leaderboard <span aria-hidden>↗</span></Link>
       </>}
     </div>
   </MotionConfig>;

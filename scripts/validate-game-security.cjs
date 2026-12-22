@@ -53,12 +53,32 @@ async function firestore(path, init = {}) {
   return {};
 }
 const shared = load("src/lib/questions.ts");
-const bank = ["easy", "medium", "hard", "expert"].flatMap(difficulty =>
+const bank = shared.LEVELS.flatMap(difficulty =>
   Array.from({ length: 8 }, (_, i) => ({
     id: difficulty + i, difficulty, question: "Question " + i, options: ["right", "a", "b", "c"], reference: "Ref " + i,
   })));
 const selector = load("src/lib/question-bank.ts", { "./questions": shared });
 const xpRules = load("src/lib/player-xp.ts");
+const retention = load("src/lib/learning-retention.ts");
+const seasons = load("src/lib/weekly-season.ts");
+assert.equal(seasons.weekId(Date.parse("2026-12-22T12:00:00Z")), "2026-12-20");
+assert.equal(seasons.weekId(Date.parse("2026-12-26T23:59:59Z")), "2026-12-20");
+assert.equal(seasons.weekId(Date.parse("2026-12-27T00:00:00Z")), "2026-12-27");
+assert.equal(seasons.validWeek("2026-12-22"), false);
+assert.equal(seasons.battleAdjustment(true, 1, 0, 1), -2);
+assert.equal(seasons.battleAdjustment(true, 2, 0, 1), 0);
+assert.equal(seasons.battleAdjustment(false, 1, 0, 1), 0);
+const monday = Date.parse("2026-12-21T12:00:00Z");
+let goals = retention.emptyRetention();
+for (let i = 0; i < 7; i++) goals = retention.recordLearning(goals, monday + i * 86400000, 5);
+assert.equal(goals.streak, 7);
+assert.equal(goals.shields, 1);
+goals = retention.recordLearning(goals, monday + 8 * 86400000, 2);
+assert.equal(goals.streak, 8);
+assert.equal(goals.shields, 0);
+assert.equal(goals.days.length, 1);
+assert.equal(retention.currentRetention(goals, monday + 10 * 86400000).streak, 0);
+assert.equal(retention.recordLearning(goals, monday + 8 * 86400000, 0).rounds, 1);
 assert.equal(xpRules.xpProgress(0).level, 1);
 assert.equal(xpRules.xpProgress(99).level, 1);
 assert.equal(xpRules.xpProgress(100).level, 2);
@@ -71,6 +91,8 @@ assert.equal(xpRules.xpProgress(999999).level, 100);
 assert.equal(xpRules.xpProgress(999999).fraction, 1);
 assert.equal(xpRules.roundXp(1, 5, true), 110);
 const game = load("src/lib/game-security.ts", { "./admin-firestore": { firestore }, "./question-store": { gameQuestions: async () => bank },
+  "./weekly-season": seasons,
+  "./learning-retention": load("src/lib/learning-retention.ts"),
   "./question-bank": selector, "./questions": shared, "./battle-timing": load("src/lib/battle-timing.ts"),
   "./gamer-id": load("src/lib/gamer-id.ts"),
   "./player-xp": xpRules, "./game-unlocks": load("src/lib/game-unlocks.ts", { "./player-xp": xpRules }) });
@@ -209,7 +231,7 @@ async function main() {
       now += 10_000;
       const uid = mode + level;
       const opponent = uid + "other";
-      if (level === "hard" || level === "expert") {
+      if (level === "apologist" || level === "hard" || level === "expert") {
         for (const player of [uid, opponent]) docs.set("playerXp/" + player, {
           fields: { xp: { integerValue: "500" }, games: { integerValue: "5" } }, updateTime: String(++version),
         });
@@ -263,6 +285,31 @@ async function main() {
       }
     }
   }
+  now += 10_000;
+  const sharedId = crypto.randomBytes(10).toString("hex");
+  const sharedProfile = { ...profile, denomKey: "shared" };
+  docs.set("matches/" + sharedId, {
+    fields: {
+      players: { arrayValue: { values: ["shared-a", "shared-b"].map(stringValue => ({ stringValue })) } },
+      info: { mapValue: { fields: Object.fromEntries(["shared-a", "shared-b"].map(uid =>
+        [uid, { mapValue: { fields: { denomKey: { stringValue: "shared" } } } }])) } },
+      level: { stringValue: "easy" }, createdAt: { timestampValue: new Date(now).toISOString() },
+    }, updateTime: "match",
+  });
+  const a = await game.startRound("shared-a", "easy", sharedId, sharedProfile);
+  const b = await game.startRound("shared-b", "easy", sharedId, sharedProfile);
+  for (let i = 0; i < 5; i++) {
+    const av = await game.resumeRound("shared-a", a.roundId);
+    const bv = await game.resumeRound("shared-b", b.roundId);
+    now = Math.max(av.starts, bv.starts) + 1;
+    await game.answerRound("shared-a", a.roundId, i, i === 0 ? "right" : "a");
+    await game.answerRound("shared-b", b.roundId, i, "a");
+  }
+  await game.finishRound("shared-a", a.roundId);
+  await game.finishRound("shared-b", b.roundId);
+  assert.equal(docs.get("activities/" + a.roundId).fields.rankingAdjustment.integerValue, "-2");
+  assert.equal(docs.get("activities/" + b.roundId).fields.rankingAdjustment.integerValue, "-2");
+  assert.equal(docs.get("denominations/shared").fields.rankingPoints.integerValue, "-3");
   console.log("Game security checks passed.");
 }
 main().catch(e => { console.error(e); process.exitCode = 1; }).finally(() => { Date.now = realNow; });

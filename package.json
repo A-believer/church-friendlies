@@ -9,6 +9,7 @@
     "postbuild": "node scripts/check-security.cjs --build",
     "security:check": "node scripts/check-security.cjs",
     "test:game-security": "node scripts/validate-game-security.cjs",
+    "test:weekly": "node scripts/validate-weekly-leaderboard.cjs",
     "test:quiz-ux": "node scripts/validate-quiz-ux.cjs",
     "start": "next start",
     "lint": "eslint",

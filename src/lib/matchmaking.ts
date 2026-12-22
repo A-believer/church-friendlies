@@ -1,7 +1,7 @@
 import {
   collection,
   doc,
-  limit,
+  getDocFromServer,
   onSnapshot,
   query,
   runTransaction,
@@ -55,7 +55,8 @@ export async function joinQueue(
   profile: Profile,
   onMatched: (matchId: string, uid: string) => void,
   onError: (e: Error) => void,
-  level: Difficulty = "medium"
+  level: Difficulty = "medium",
+  differentDenomOnly = false
 ): Promise<() => void> {
   const user = await ensureSignedIn();
   const uid = user.uid;
@@ -77,11 +78,15 @@ export async function joinQueue(
     location: profileLocation(profile),
   };
 
+  // A closed tab can leave a waiting document behind. Creation rules reject
+  // replacing it because that operation is evaluated as an update.
+  await deleteDoc(myRef);
   await setDoc(myRef, {
     uid,
     ...info,
     level,
     sameDenomOnly: false,
+    differentDenomOnly,
     status: "waiting",
     matchId: null,
     heartbeat: serverTimestamp(),
@@ -124,7 +129,8 @@ export async function joinQueue(
         .filter((d) => d.uid !== uid)
         .filter((d) => d.heartbeat instanceof Timestamp && now - d.heartbeat.toMillis() < STALE_MS)
         .filter((d) => (d.level ?? "medium") === level)
-        .filter((d) => d.denomKey !== profile.denomKey && !d.sameDenomOnly)
+        .filter((d) => !d.sameDenomOnly)
+        .filter((d) => d.denomKey !== profile.denomKey || (!differentDenomOnly && !d.differentDenomOnly))
         .sort((a, b) => (a.heartbeat as Timestamp).toMillis() - (b.heartbeat as Timestamp).toMillis());
 
       for (const c of candidates) {
@@ -135,7 +141,9 @@ export async function joinQueue(
           const [mine, theirs] = await Promise.all([tx.get(myRef), tx.get(theirRef)]);
           if (mine.data()?.status !== "waiting" || theirs.data()?.status !== "waiting") return false;
           const t = theirs.data()!;
-          if ((t.level ?? "medium") !== level || t.denomKey === profile.denomKey || t.sameDenomOnly) return false;
+          if (!(t.heartbeat instanceof Timestamp) || Date.now() + serverOffset - t.heartbeat.toMillis() >= STALE_MS) return false;
+          if ((t.level ?? "medium") !== level || t.sameDenomOnly) return false;
+          if (t.denomKey === profile.denomKey && (differentDenomOnly || t.differentDenomOnly)) return false;
           const match: Omit<MatchDoc, "createdAt"> & { createdAt: unknown; expireAt: Timestamp } = {
             players: [uid, t.uid],
             info: {
@@ -162,13 +170,25 @@ export async function joinQueue(
       }
     } catch (e) {
       console.warn("matchmaking attempt failed", e);
+      // A competing transaction may already have paired either player.
+      // Surface a persistent rules/configuration error only while still waiting.
+      if (!stopped && e instanceof Error && "code" in e && e.code === "permission-denied") {
+        try {
+          const mine = await getDocFromServer(myRef);
+          if (!stopped && mine.data()?.status === "waiting") onError(e);
+        } catch (readError) {
+          if (!stopped) onError(readError instanceof Error ? readError : new Error("Could not read matchmaking queue."));
+        }
+      }
     } finally {
       matching = false;
     }
   };
 
   // Listen for changes instead of downloading the whole waiting queue on every retry.
-  queueUnsub = onSnapshot(query(queueCol, where("status", "==", "waiting"), limit(30)), snap => {
+  // A fixed limit can fill with abandoned entries and hide every active
+  // opponent. Filter the waiting snapshot by heartbeat before pairing.
+  queueUnsub = onSnapshot(query(queueCol, where("status", "==", "waiting")), snap => {
     waitingPlayers = snap.docs.map(d => d.data());
     void tryMatch();
   }, onError);

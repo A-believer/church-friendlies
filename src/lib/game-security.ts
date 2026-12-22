@@ -8,6 +8,7 @@ import { roundXp } from "./player-xp";
 import { canPlayDifficulty, DIFFICULTY_UNLOCK } from "./game-unlocks";
 import { gamerIdPrefix, normalizeGamerId, validGamerId } from "./gamer-id";
 import { currentRetention, emptyRetention, recordLearning, type Retention } from "./learning-retention";
+import { sharedMissAdjustment } from "./weekly-season";
 
 // All documents in gameRounds and battleQuestionSets are server-only.
 type Fields = Record<string, { stringValue?: string; integerValue?: string; booleanValue?: boolean; timestampValue?: string; arrayValue?: { values?: { stringValue?: string }[] }; mapValue?: { fields: Fields } }>;
@@ -300,6 +301,34 @@ function validateProfile(profile: unknown): GameProfile {
   }
   return { denomKey: p.denomKey, denomName: p.denomName, denomAbbr: p.denomAbbr, country: p.country };
 }
+
+type Consent = { accepted: string[]; declined: boolean; startsAt: number | null };
+export async function battleConsent(uid: string, matchId: unknown, decision: unknown, attempt = 0): Promise<Consent> {
+  if (!validId(matchId) || !["status", "accept", "decline"].includes(String(decision))) throw new GameError(400, "Invalid battle request.");
+  const match = await read(`matches/${matchId}`);
+  const players = match?.fields.players?.arrayValue?.values?.map(v => v.stringValue) ?? [];
+  if (!match || players.length !== 2 || new Set(players).size !== 2 || !players.includes(uid)) throw new GameError(403, "Match unavailable.");
+  const keys = players.map(p => p && match.fields.info?.mapValue?.fields?.[p]?.mapValue?.fields?.denomKey?.stringValue);
+  if (!keys[0] || keys[0] !== keys[1]) throw new GameError(400, "This match does not need confirmation.");
+  const path = `battleConsents/${matchId}`;
+  const doc = await read(path);
+  const consent: Consent = doc ? JSON.parse(doc.fields.state.stringValue!) : { accepted: [], declined: false, startsAt: null };
+  const created = Date.parse(match.fields.createdAt?.timestampValue ?? "");
+  if (!Number.isFinite(created) || (!consent.startsAt && Date.now() - created > 300_000)) throw new GameError(409, "Match expired. Find another opponent.");
+  if (decision === "status" || consent.declined || consent.startsAt || (decision === "accept" && consent.accepted.includes(uid))) return consent;
+  if (decision === "decline") consent.declined = true;
+  else {
+    consent.accepted.push(uid);
+    if (players.every(p => p && consent.accepted.includes(p))) consent.startsAt = Date.now() + 15_000;
+  }
+  try { await commit([stateWrite(path, consent, doc ? { updateTime: doc.updateTime } : { exists: false })]); }
+  catch (e) {
+    if (attempt < 5 && e instanceof Error && /Activity changed/.test(e.message)) return battleConsent(uid, matchId, decision, attempt + 1);
+    throw e;
+  }
+  return consent;
+}
+
 export async function startRound(uid: string, level: unknown, matchId?: unknown, profile?: unknown, daily = false) {
   const gameProfile = validateProfile(profile);
   if (daily && (matchId !== undefined || level !== "easy")) throw new GameError(400, "Invalid daily challenge.");
@@ -331,7 +360,7 @@ export async function startRound(uid: string, level: unknown, matchId?: unknown,
     if (!match || players.length !== 2 || new Set(players).size !== 2 || !players.includes(uid)) throw new GameError(403, "Match unavailable.");
     opponentUid = players.find(player => player !== uid);
     const otherChurch = opponentUid ? match.fields.info?.mapValue?.fields?.[opponentUid]?.mapValue?.fields?.denomKey?.stringValue : undefined;
-    if (!otherChurch || otherChurch === gameProfile.denomKey) throw new GameError(403, "Battle requires different denominations.");
+    if (!otherChurch) throw new GameError(403, "Opponent church unavailable.");
     if (match.fields.info?.mapValue?.fields?.[uid]?.mapValue?.fields?.denomKey?.stringValue !== gameProfile.denomKey) {
       throw new GameError(403, "Your church does not match this battle.");
     }
@@ -341,7 +370,12 @@ export async function startRound(uid: string, level: unknown, matchId?: unknown,
     id = battleId(matchId, uid);
     const existing = await read(roundPath(id));
     if (existing) return view(id, state(existing));
-    const created = Date.parse(match.fields.createdAt?.timestampValue ?? "");
+    let created = Date.parse(match.fields.createdAt?.timestampValue ?? "");
+    if (otherChurch === gameProfile.denomKey) {
+      const consent = await battleConsent(uid, matchId, "status");
+      if (consent.declined || !consent.startsAt) throw new GameError(409, "Both players must confirm this battle.");
+      created = consent.startsAt - BATTLE_START_DELAY_MS;
+    }
     if (!Number.isFinite(created) || Date.now() - created > 120_000) throw new GameError(409, "Match expired.");
     battleStart = created + BATTLE_START_DELAY_MS;
     const setPath = `battleQuestionSets/${matchId}`;
@@ -479,6 +513,8 @@ export async function finishRound(uid: string, id: unknown, attempt = 0): Promis
   const xp = roundXp(LEVEL_INFO[r.level].weight, correct, r.daily);
   if (r.activityId) return { activityId: r.activityId, xp: r.xpAwarded ?? 0, awarded: false };
   let won = false;
+  let rankingAdjustment = 0;
+  const penaltyWrites: object[] = [];
   if (r.matchId) {
     const match = await read(`matches/${r.matchId}`);
     const players = match?.fields.players?.arrayValue?.values?.map(v => v.stringValue) ?? [];
@@ -486,7 +522,19 @@ export async function finishRound(uid: string, id: unknown, attempt = 0): Promis
     if (!other) throw new GameError(409, "Opponent unavailable.");
     const opponent = await read(roundPath(battleId(r.matchId, other)));
     if (!opponent || !state(opponent).finished) throw new GameError(409, "Opponent has not finished.");
-    won = r.score > state(opponent).score;
+    const opponentRound = state(opponent);
+    won = r.score > opponentRound.score;
+    const adjustment = sharedMissAdjustment(p.denomKey === opponentRound.profile.denomKey,
+      r.answers, opponentRound.answers, LEVEL_INFO[r.level].weight);
+    if (adjustment < 0) {
+      // Charge the shared church once, even when both players finish together.
+      const path = `battlePenalties/${r.matchId}`;
+      if (!(await read(path))) {
+        rankingAdjustment = adjustment;
+        penaltyWrites.push({ update: { name: name(path), fields: { activityId: str(id), points: int(adjustment) } },
+          currentDocument: { exists: false } });
+      }
+    }
   }
   const denomPath = `denominations/${p.denomKey}`;
   const denom = await read(denomPath);
@@ -494,7 +542,7 @@ export async function finishRound(uid: string, id: unknown, attempt = 0): Promis
   const denomAbbr = denom?.fields.abbr?.stringValue ?? p.denomAbbr;
   const activity = {
     uid: str(uid), denomKey: str(p.denomKey), denomName: str(denomName), denomAbbr: str(denomAbbr),
-    country: str(p.country), mode: str(r.mode), points: int(r.score), scoringVersion: int(5),
+    country: str(p.country), mode: str(r.mode), points: int(r.score), rankingAdjustment: int(rankingAdjustment), scoringVersion: int(6),
     level: str(r.level), won: bool(won), voided: bool(false), xp: int(xp), daily: bool(Boolean(r.daily)),
   };
   const referralWrites: object[] = [];
@@ -522,7 +570,7 @@ export async function finishRound(uid: string, id: unknown, attempt = 0): Promis
     }
   }
   const transforms = [
-    { fieldPath: "totalPoints", increment: int(r.score) }, { fieldPath: "rankingPoints", increment: int(r.score) },
+    { fieldPath: "totalPoints", increment: int(r.score + rankingAdjustment) }, { fieldPath: "rankingPoints", increment: int(r.score + rankingAdjustment) },
     { fieldPath: "gamesPlayed", increment: int(1) }, { fieldPath: "wins", increment: int(Number(won)) },
     { fieldPath: "updatedAt", setToServerValue: "REQUEST_TIME" },
   ];
@@ -531,7 +579,7 @@ export async function finishRound(uid: string, id: unknown, attempt = 0): Promis
         updateMask: { fieldPaths: ["lastActivityId"] }, updateTransforms: transforms,
         currentDocument: { updateTime: denom.updateTime } }
     : { update: { name: name(denomPath), fields: { name: str(denomName), abbr: str(denomAbbr),
-        totalPoints: int(r.score), rankingPoints: int(r.score), gamesPlayed: int(1), wins: int(Number(won)), lastActivityId: str(id) } },
+        totalPoints: int(r.score + rankingAdjustment), rankingPoints: int(r.score + rankingAdjustment), gamesPlayed: int(1), wins: int(Number(won)), lastActivityId: str(id) } },
         updateTransforms: [{ fieldPath: "updatedAt", setToServerValue: "REQUEST_TIME" }], currentDocument: { exists: false } };
   const retentionPath = `learningRetention/${uid}`;
   const retentionDoc = await read(retentionPath);
@@ -552,6 +600,7 @@ export async function finishRound(uid: string, id: unknown, attempt = 0): Promis
           { fieldPath: "updatedAt", setToServerValue: "REQUEST_TIME" },
         ] },
       denomWrite,
+      ...penaltyWrites,
       ...referralWrites,
     ]);
   } catch (e) {

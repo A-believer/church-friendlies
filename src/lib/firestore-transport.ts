@@ -66,11 +66,11 @@ export function createFirestoreTransport(fetcher: Fetcher = (url, init) => fetch
       return { ok: response.ok, status: response.status, data };
     }
   }
-  async function request(url: string, init: RequestInit = {}, invalidateOnWrite = true): Promise<Result> {
+  async function request(url: string, init: RequestInit = {}, invalidateOnWrite = true, cacheReads = true): Promise<Result> {
     const method = (init.method ?? "GET").toUpperCase();
     const read = method === "GET" || (method === "POST" && /:(runQuery|runAggregationQuery)(\?|$)/.test(url));
     // Cache queries and collection listings briefly. Individual document reads stay fresh.
-    const cacheable = read && (method === "POST" || url.includes("pageSize="));
+    const cacheable = cacheReads && read && (method === "POST" || url.includes("pageSize="));
     const key = JSON.stringify([method, url, init.body ?? ""]);
     const now = Date.now();
     const hit = cache.get(key);

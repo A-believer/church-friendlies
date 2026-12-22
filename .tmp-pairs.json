@@ -1,0 +1,2234 @@
+[
+  {
+    "id": "h1",
+    "difficulty": "apologist",
+    "question": "Who was the father of John the Baptist? Which angel announced to Mary that she would bear Jesus?",
+    "options": [
+      "Zechariah / Gabriel",
+      "Zechariah / Michael",
+      "Joseph / Gabriel",
+      "Joseph / Michael"
+    ],
+    "reference": "Luke 1:13; Luke 1:26-31"
+  },
+  {
+    "id": "h2",
+    "difficulty": "apologist",
+    "question": "Who is the oldest man recorded in the Bible? Which two events does 1 Peter 3 connect through water and baptism?",
+    "options": [
+      "Methuselah / Noah's rescue through water; baptism as an appeal to God",
+      "Methuselah / The Red Sea crossing; circumcision in Canaan",
+      "Noah / Noah's rescue through water; baptism as an appeal to God",
+      "Noah / The Red Sea crossing; circumcision in Canaan"
+    ],
+    "reference": "Genesis 5:27; Genesis 6:13-22; 1 Peter 3:18-22"
+  },
+  {
+    "id": "h3",
+    "difficulty": "apologist",
+    "question": "Which prophet was told to marry Gomer? Which two Old Testament prophets does Paul cite in Romans 9:25-29 about a people called and a remnant?",
+    "options": [
+      "Hosea / Hosea and Isaiah",
+      "Hosea / Joel and Amos",
+      "Amos / Hosea and Isaiah",
+      "Amos / Joel and Amos"
+    ],
+    "reference": "Hosea 1:2-3; Hosea 2:23; Isaiah 10:22-23; Romans 9:25-29"
+  },
+  {
+    "id": "h4",
+    "difficulty": "apologist",
+    "question": "Which left-handed judge killed King Eglon of Moab? Which woman was a prophetess and judge of Israel?",
+    "options": [
+      "Ehud / Deborah",
+      "Ehud / Jael",
+      "Othniel / Deborah",
+      "Othniel / Jael"
+    ],
+    "reference": "Judges 3:15-21; Judges 4:4"
+  },
+  {
+    "id": "h5",
+    "difficulty": "apologist",
+    "question": "Which king of Salem and priest of God Most High blessed Abram? Which two texts are brought together in Hebrews 7 to argue for a priesthood unlike Aaron's?",
+    "options": [
+      "Melchizedek / Genesis 14 and Psalm 110",
+      "Melchizedek / Exodus 12 and Psalm 23",
+      "Abimelech / Genesis 14 and Psalm 110",
+      "Abimelech / Exodus 12 and Psalm 23"
+    ],
+    "reference": "Genesis 14:18-19; Genesis 14:18-20; Psalm 110:4; Hebrews 7:1-17"
+  },
+  {
+    "id": "h6",
+    "difficulty": "apologist",
+    "question": "How many books are in the Protestant Old Testament? Who wrote most of the letters (epistles) in the New Testament?",
+    "options": [
+      "39 / Paul",
+      "39 / Peter",
+      "27 / Paul",
+      "27 / Peter"
+    ],
+    "reference": "Genesis – Malachi; Romans – Philemon"
+  },
+  {
+    "id": "h7",
+    "difficulty": "apologist",
+    "question": "In Joppa, Peter stayed for many days with whom? What was Tabitha also called in Greek?",
+    "options": [
+      "Simon the tanner / Dorcas",
+      "Simon the tanner / Lydia",
+      "Cornelius / Dorcas",
+      "Cornelius / Lydia"
+    ],
+    "reference": "Acts 9:43; Acts 9:36"
+  },
+  {
+    "id": "h8",
+    "difficulty": "apologist",
+    "question": "Who was the high priest that year when Jesus was tried? What did Jesus die on?",
+    "options": [
+      "Caiaphas / A cross",
+      "Caiaphas / A tree in Eden",
+      "Annas / A cross",
+      "Annas / A tree in Eden"
+    ],
+    "reference": "John 18:13; John 19:17-18"
+  },
+  {
+    "id": "h9",
+    "difficulty": "apologist",
+    "question": "Who explained Scripture to the Ethiopian eunuch and baptized him? What did Tabitha make for the widows?",
+    "options": [
+      "Philip / Clothing",
+      "Philip / Oil lamps",
+      "Peter / Clothing",
+      "Peter / Oil lamps"
+    ],
+    "reference": "Acts 8:35-38; Acts 9:36-39"
+  },
+  {
+    "id": "h11",
+    "difficulty": "apologist",
+    "question": "Which young man fell from a window while Paul was preaching? Which pair of Paul's companions came from Thessalonica in Acts 20?",
+    "options": [
+      "Eutychus / Aristarchus and Secundus",
+      "Eutychus / Tychicus and Trophimus",
+      "Onesimus / Aristarchus and Secundus",
+      "Onesimus / Tychicus and Trophimus"
+    ],
+    "reference": "Acts 20:9; Acts 20:4-6"
+  },
+  {
+    "id": "h13",
+    "difficulty": "apologist",
+    "question": "Which woman was a prophetess and judge of Israel? Which left-handed judge killed King Eglon of Moab?",
+    "options": [
+      "Deborah / Ehud",
+      "Deborah / Othniel",
+      "Jael / Ehud",
+      "Jael / Othniel"
+    ],
+    "reference": "Judges 4:4; Judges 3:15-21"
+  },
+  {
+    "id": "h14",
+    "difficulty": "apologist",
+    "question": "Which Babylonian king saw a hand writing on the wall? Which two rulers are identified in Daniel 5's account of the writing on the wall and its aftermath?",
+    "options": [
+      "Belshazzar / Belshazzar and Darius the Mede",
+      "Belshazzar / Nebuchadnezzar and Cyrus",
+      "Nebuchadnezzar / Belshazzar and Darius the Mede",
+      "Nebuchadnezzar / Nebuchadnezzar and Cyrus"
+    ],
+    "reference": "Daniel 5:1-5; Daniel 5:22-31"
+  },
+  {
+    "id": "h15",
+    "difficulty": "apologist",
+    "question": "What Babylonian name was given to Hananiah? What did Daniel's friends request instead of the king's food?",
+    "options": [
+      "Shadrach / Vegetables and water",
+      "Shadrach / Manna and quail",
+      "Meshach / Vegetables and water",
+      "Meshach / Manna and quail"
+    ],
+    "reference": "Daniel 1:7; Daniel 1:8-16"
+  },
+  {
+    "id": "h17",
+    "difficulty": "apologist",
+    "question": "Who became the first king of the northern kingdom of Israel after the split? Which two kings are contrasted by the response to the young counselors in 1 Kings 12?",
+    "options": [
+      "Jeroboam / Rehoboam and Jeroboam",
+      "Jeroboam / David and Saul",
+      "Rehoboam / Rehoboam and Jeroboam",
+      "Rehoboam / David and Saul"
+    ],
+    "reference": "1 Kings 12:20; 1 Kings 12:1-20"
+  },
+  {
+    "id": "h18",
+    "difficulty": "apologist",
+    "question": "On which island did John receive the Revelation? How many churches are addressed in Revelation chapters 2 and 3?",
+    "options": [
+      "Patmos / 7",
+      "Patmos / 12",
+      "Crete / 7",
+      "Crete / 12"
+    ],
+    "reference": "Revelation 1:9; Revelation 1:11"
+  },
+  {
+    "id": "h19",
+    "difficulty": "apologist",
+    "question": "What was the name of Timothy's grandmother? In 2 Timothy 2:11-13, what two paired conditions follow dying with Christ?",
+    "options": [
+      "Lois / Enduring leads to reigning; denying Him leads to being denied",
+      "Lois / Enduring leads to exile; denying Him leads to reigning",
+      "Eunice / Enduring leads to reigning; denying Him leads to being denied",
+      "Eunice / Enduring leads to exile; denying Him leads to reigning"
+    ],
+    "reference": "2 Timothy 1:5; 2 Timothy 2:11-13"
+  },
+  {
+    "id": "h20",
+    "difficulty": "apologist",
+    "question": "How many churches are addressed in Revelation chapters 2 and 3? On which island did John receive the Revelation?",
+    "options": [
+      "7 / Patmos",
+      "7 / Crete",
+      "12 / Patmos",
+      "12 / Crete"
+    ],
+    "reference": "Revelation 1:11; Revelation 1:9"
+  },
+  {
+    "id": "h21",
+    "difficulty": "apologist",
+    "question": "Who was Abraham's father? Why did Abraham ask Sarah to call herself his sister in Egypt?",
+    "options": [
+      "Terah / He feared the Egyptians would kill him",
+      "Terah / He wanted to leave Egypt",
+      "Nahor / He feared the Egyptians would kill him",
+      "Nahor / He wanted to leave Egypt"
+    ],
+    "reference": "Genesis 11:26; Genesis 12:11-13"
+  },
+  {
+    "id": "h23",
+    "difficulty": "apologist",
+    "question": "What does the name \"Immanuel\" mean? What was the name of the mother of Jesus?",
+    "options": [
+      "God with us / Mary",
+      "God with us / Martha",
+      "God saves / Mary",
+      "God saves / Martha"
+    ],
+    "reference": "Matthew 1:23; Matthew 1:18"
+  },
+  {
+    "id": "h24",
+    "difficulty": "apologist",
+    "question": "Who hid the two Israelite spies in Jericho? Who led Israel into the Promised Land after Moses died?",
+    "options": [
+      "Rahab / Joshua",
+      "Rahab / Caleb",
+      "Deborah / Joshua",
+      "Deborah / Caleb"
+    ],
+    "reference": "Joshua 2:1-4; Joshua 1:1-2"
+  },
+  {
+    "id": "h25",
+    "difficulty": "apologist",
+    "question": "Who was the mother of the prophet Samuel? What did the Philistines put beside the ark when returning it?",
+    "options": [
+      "Hannah / A guilt offering of gold objects",
+      "Hannah / A new stone altar",
+      "Peninnah / A guilt offering of gold objects",
+      "Peninnah / A new stone altar"
+    ],
+    "reference": "1 Samuel 1:20; 1 Samuel 6:3-11"
+  },
+  {
+    "id": "h26",
+    "difficulty": "apologist",
+    "question": "Which craftsman was named alongside Bezalel to work on the tabernacle? From which tribe was Aholiab, the craftsman paired with Bezaleel?",
+    "options": [
+      "Oholiab / Dan",
+      "Oholiab / Judah",
+      "Hur / Dan",
+      "Hur / Judah"
+    ],
+    "reference": "Exodus 31:1-6"
+  },
+  {
+    "id": "h27",
+    "difficulty": "apologist",
+    "question": "What were the names of the two midwives who feared God in Egypt? What two scriptural events does Stephen mention to contrast Moses' rejection and later commission?",
+    "options": [
+      "Shiphrah and Puah / An Israelite rejected his intervention; God sent him from the bush",
+      "Shiphrah and Puah / Moses was crowned in Egypt; Pharaoh sent him to Sinai",
+      "Miriam and Jochebed / An Israelite rejected his intervention; God sent him from the bush",
+      "Miriam and Jochebed / Moses was crowned in Egypt; Pharaoh sent him to Sinai"
+    ],
+    "reference": "Exodus 1:15-17; Exodus 2:11-15; 3:1-10; Acts 7:23-35"
+  },
+  {
+    "id": "h28",
+    "difficulty": "apologist",
+    "question": "Which two of Aaron's sons died after offering unauthorized fire? Which two restrictions does Leviticus 16 place on the high priest's entry?",
+    "options": [
+      "Nadab and Abihu / He enters with blood and incense; he wears linen garments",
+      "Nadab and Abihu / He enters with a crown; he wears royal purple",
+      "Eleazar and Ithamar / He enters with blood and incense; he wears linen garments",
+      "Eleazar and Ithamar / He enters with a crown; he wears royal purple"
+    ],
+    "reference": "Leviticus 10:1-2; Leviticus 16:2-14"
+  },
+  {
+    "id": "h29",
+    "difficulty": "apologist",
+    "question": "What was the name of Moses' father according to Exodus 6? Which of Aaron's sons was named as Phinehas's father?",
+    "options": [
+      "Amram / Eleazar",
+      "Amram / Ithamar",
+      "Kohath / Eleazar",
+      "Kohath / Ithamar"
+    ],
+    "reference": "Exodus 6:18-20; Exodus 6:23-25"
+  },
+  {
+    "id": "h30",
+    "difficulty": "apologist",
+    "question": "How many daughters of Zelophehad petitioned for an inheritance? Which pair connects Zelophehad's daughters' inheritance with the later marriage ruling?",
+    "options": [
+      "Five / Land inherited by daughters; marriage within their tribal family",
+      "Five / Land inherited by priests; marriage outside Levi",
+      "Three / Land inherited by daughters; marriage within their tribal family",
+      "Three / Land inherited by priests; marriage outside Levi"
+    ],
+    "reference": "Numbers 27:1-7; Numbers 27:1-11; 36:1-12"
+  },
+  {
+    "id": "h31",
+    "difficulty": "apologist",
+    "question": "What did Balaam's donkey see standing in the road? Which animal spoke to Balaam?",
+    "options": [
+      "The angel of the Lord / His donkey",
+      "The angel of the Lord / His camel",
+      "Moses / His donkey",
+      "Moses / His camel"
+    ],
+    "reference": "Numbers 22:22-23; Numbers 22:21-30"
+  },
+  {
+    "id": "h32",
+    "difficulty": "apologist",
+    "question": "Which mountain did Moses ascend to view the land before his death? Who succeeded Moses as leader of Israel?",
+    "options": [
+      "Mount Nebo / Joshua",
+      "Mount Nebo / Aaron",
+      "Mount Carmel / Joshua",
+      "Mount Carmel / Aaron"
+    ],
+    "reference": "Deuteronomy 34:1-5; Deuteronomy 34:9"
+  },
+  {
+    "id": "h33",
+    "difficulty": "apologist",
+    "question": "Which priest found the Book of the Law and gave it to Shaphan? Which king found the Book of the Law during temple repairs?",
+    "options": [
+      "Hilkiah / Josiah",
+      "Hilkiah / Ahab",
+      "Abiathar / Josiah",
+      "Abiathar / Ahab"
+    ],
+    "reference": "2 Kings 22:8-10; 2 Kings 22:3-10"
+  },
+  {
+    "id": "h34",
+    "difficulty": "apologist",
+    "question": "What did Samuel call the stone he set up between Mizpah and Shen? What did the Philistines put beside the ark when returning it?",
+    "options": [
+      "Ebenezer / A guilt offering of gold objects",
+      "Ebenezer / A new stone altar",
+      "Bethel / A guilt offering of gold objects",
+      "Bethel / A new stone altar"
+    ],
+    "reference": "1 Samuel 7:12; 1 Samuel 6:3-11"
+  },
+  {
+    "id": "h35",
+    "difficulty": "apologist",
+    "question": "Who was the prophetess consulted about the book found in the temple under Josiah? Which prophetess did Josiah's delegation consult, and whom was she married to?",
+    "options": [
+      "Huldah / Huldah — Shallum",
+      "Huldah / Miriam — Hilkiah",
+      "Miriam / Huldah — Shallum",
+      "Miriam / Miriam — Hilkiah"
+    ],
+    "reference": "2 Kings 22:14-20"
+  },
+  {
+    "id": "h36",
+    "difficulty": "apologist",
+    "question": "Which king's reign was extended by fifteen years after he prayed? Which priest found the law during Josiah's repairs, and which scribe read it to the king?",
+    "options": [
+      "Hezekiah / Hilkiah; Shaphan",
+      "Hezekiah / Abiathar; Baruch",
+      "Josiah / Hilkiah; Shaphan",
+      "Josiah / Abiathar; Baruch"
+    ],
+    "reference": "2 Kings 20:1-6; 2 Kings 22:3-10"
+  },
+  {
+    "id": "h37",
+    "difficulty": "apologist",
+    "question": "Who read the discovered scroll aloud to the officials before it was taken to King Jehoiakim? Who wrote Jeremiah's dictated words on a scroll, and who cut the scroll with a knife?",
+    "options": [
+      "Baruch / Baruch; King Jehoiakim",
+      "Baruch / Jeremiah; King Josiah",
+      "Jeremiah / Baruch; King Jehoiakim",
+      "Jeremiah / Jeremiah; King Josiah"
+    ],
+    "reference": "Jeremiah 36:14-21; Jeremiah 36:4,21-28"
+  },
+  {
+    "id": "h38",
+    "difficulty": "apologist",
+    "question": "What name meaning 'not loved' or 'no mercy' was given to Hosea's daughter? Which prophet was told to marry Gomer, and what name was given to their daughter?",
+    "options": [
+      "Lo-Ruhamah / Hosea; Lo-ruhamah",
+      "Lo-Ruhamah / Amos; Jezreel",
+      "Lo-Ammi / Hosea; Lo-ruhamah",
+      "Lo-Ammi / Amos; Jezreel"
+    ],
+    "reference": "Hosea 1:6; Hosea 1:2-9"
+  },
+  {
+    "id": "h39",
+    "difficulty": "apologist",
+    "question": "Which prophet was a shepherd and dresser of sycamore figs? How does James's quotation in Acts 15:16-18 support the council's discussion?",
+    "options": [
+      "Amos / It links David's restored dwelling with Gentiles seeking the Lord",
+      "Amos / It requires Gentiles to rebuild Solomon's temple",
+      "Obadiah / It links David's restored dwelling with Gentiles seeking the Lord",
+      "Obadiah / It requires Gentiles to rebuild Solomon's temple"
+    ],
+    "reference": "Amos 7:14-15; Amos 9:11-12; Acts 15:13-19"
+  },
+  {
+    "id": "h42",
+    "difficulty": "apologist",
+    "question": "Who was the Persian king who gave Nehemiah letters for safe passage? Which two requests did Nehemiah make after the king noticed his sadness?",
+    "options": [
+      "Artaxerxes / Leave to rebuild Jerusalem; letters for safe passage and timber",
+      "Artaxerxes / A priesthood; a scroll of Isaiah",
+      "Cyrus / Leave to rebuild Jerusalem; letters for safe passage and timber",
+      "Cyrus / A priesthood; a scroll of Isaiah"
+    ],
+    "reference": "Nehemiah 2:1-9"
+  },
+  {
+    "id": "h43",
+    "difficulty": "apologist",
+    "question": "Which three men opposed Nehemiah's rebuilding of Jerusalem's wall? What did the returned exiles rebuild under Nehemiah's leadership?",
+    "options": [
+      "Sanballat, Tobiah and Geshem / The wall of Jerusalem",
+      "Sanballat, Tobiah and Geshem / The ark of the covenant",
+      "Ezra, Haggai and Zechariah / The wall of Jerusalem",
+      "Ezra, Haggai and Zechariah / The ark of the covenant"
+    ],
+    "reference": "Nehemiah 2:19; Nehemiah 2:17-18; 6:15"
+  },
+  {
+    "id": "h45",
+    "difficulty": "apologist",
+    "question": "Which prophet was told to name his son Maher-shalal-hash-baz? Which two passages does Paul combine in the victory cry at the end of 1 Corinthians 15?",
+    "options": [
+      "Isaiah / Isaiah 25 and Hosea 13",
+      "Isaiah / Psalm 23 and Joel 2",
+      "Hosea / Isaiah 25 and Hosea 13",
+      "Hosea / Psalm 23 and Joel 2"
+    ],
+    "reference": "Isaiah 8:1-3; Isaiah 25:8; Hosea 13:14; 1 Corinthians 15:54-55"
+  },
+  {
+    "id": "h47",
+    "difficulty": "apologist",
+    "question": "What was the name of the high priest's servant whose ear Peter cut off in John's account? What did Jesus die on?",
+    "options": [
+      "Malchus / A cross",
+      "Malchus / A tree in Eden",
+      "Barabbas / A cross",
+      "Barabbas / A tree in Eden"
+    ],
+    "reference": "John 18:10; John 19:17-18"
+  },
+  {
+    "id": "h48",
+    "difficulty": "apologist",
+    "question": "Which two men appeared with Jesus at the Transfiguration in Matthew's account? In Matthew 17, why did Jesus tell Peter to pay the tribute despite the children being free?",
+    "options": [
+      "Moses and Elijah / To avoid giving offence",
+      "Moses and Elijah / To fulfill a vow made in Cana",
+      "Abraham and David / To avoid giving offence",
+      "Abraham and David / To fulfill a vow made in Cana"
+    ],
+    "reference": "Matthew 17:1-3; Matthew 17:24-27"
+  },
+  {
+    "id": "h49",
+    "difficulty": "apologist",
+    "question": "Who was the governor before whom Paul appealed to Caesar? Which two rulers heard Paul's defense after his appeal process in Caesarea?",
+    "options": [
+      "Festus / Festus and Agrippa",
+      "Festus / Felix and Gallio",
+      "Felix / Festus and Agrippa",
+      "Felix / Felix and Gallio"
+    ],
+    "reference": "Acts 25:9-12; Acts 25:13-26:32"
+  },
+  {
+    "id": "h50",
+    "difficulty": "apologist",
+    "question": "On which island did Paul and his companions land after their shipwreck? Which two islands feature in Paul's voyage toward Rome as storm and shipwreck locations?",
+    "options": [
+      "Malta / Crete and Malta",
+      "Malta / Cyprus and Patmos",
+      "Crete / Crete and Malta",
+      "Crete / Cyprus and Patmos"
+    ],
+    "reference": "Acts 28:1; Acts 27:7-44; 28:1"
+  },
+  {
+    "id": "h51",
+    "difficulty": "apologist",
+    "question": "How many sons of Sceva attempted to invoke Jesus' name in Acts? What two stages of Paul's teaching in Ephesus does Acts 19 describe?",
+    "options": [
+      "Seven / Three months in the synagogue; two years in Tyrannus's hall",
+      "Seven / Two years in prison; three months in the temple",
+      "Five / Three months in the synagogue; two years in Tyrannus's hall",
+      "Five / Two years in prison; three months in the temple"
+    ],
+    "reference": "Acts 19:13-16; Acts 19:8-10"
+  },
+  {
+    "id": "h53",
+    "difficulty": "apologist",
+    "question": "Who was the Roman official in Malta who welcomed Paul and his companions? Which two people on Malta feature in the account of Paul's stay?",
+    "options": [
+      "Publius / Publius and his father",
+      "Publius / Sergius Paulus and Bar-Jesus",
+      "Julius / Publius and his father",
+      "Julius / Sergius Paulus and Bar-Jesus"
+    ],
+    "reference": "Acts 28:7-10; Acts 28:1-10"
+  },
+  {
+    "id": "h54",
+    "difficulty": "apologist",
+    "question": "Which church in Revelation was told it had a reputation for being alive but was dead? Which two images identify Jesus in the message to Laodicea?",
+    "options": [
+      "Sardis / Amen and faithful and true witness",
+      "Sardis / Morning star and key of David",
+      "Philadelphia / Amen and faithful and true witness",
+      "Philadelphia / Morning star and key of David"
+    ],
+    "reference": "Revelation 3:1; Revelation 3:14"
+  },
+  {
+    "id": "x1",
+    "difficulty": "apologist",
+    "question": "What name did Rachel give her last son before Jacob renamed him Benjamin? What name did Jacob give the oak where Rebekah's nurse was buried?",
+    "options": [
+      "Ben-oni / Allon-bachuth",
+      "Ben-oni / Mahanaim",
+      "Ephraim / Allon-bachuth",
+      "Ephraim / Mahanaim"
+    ],
+    "reference": "Genesis 35:16-18; Genesis 35:8"
+  },
+  {
+    "id": "x2",
+    "difficulty": "apologist",
+    "question": "What name did Jacob give the oak where Rebekah's nurse was buried? What name did Rachel give her last son before Jacob renamed him Benjamin?",
+    "options": [
+      "Allon-bachuth / Ben-oni",
+      "Allon-bachuth / Ephraim",
+      "Mahanaim / Ben-oni",
+      "Mahanaim / Ephraim"
+    ],
+    "reference": "Genesis 35:8; Genesis 35:16-18"
+  },
+  {
+    "id": "x3",
+    "difficulty": "apologist",
+    "question": "Which Egyptian priest was Asenath's father when she married Joseph? What did Joseph store during Egypt's years of plenty?",
+    "options": [
+      "Poti-pherah / Grain",
+      "Poti-pherah / Gold",
+      "Potiphar / Grain",
+      "Potiphar / Gold"
+    ],
+    "reference": "Genesis 41:45; Genesis 41:47-49"
+  },
+  {
+    "id": "x4",
+    "difficulty": "apologist",
+    "question": "What Egyptian name did Pharaoh give Joseph when promoting him? What did Joseph's seven healthy cows represent in Pharaoh's dream?",
+    "options": [
+      "Zaphnath-paaneah / Seven years of abundance",
+      "Zaphnath-paaneah / Seven years of famine",
+      "Abrech / Seven years of abundance",
+      "Abrech / Seven years of famine"
+    ],
+    "reference": "Genesis 41:39-45; Genesis 41:26-30"
+  },
+  {
+    "id": "x5",
+    "difficulty": "apologist",
+    "question": "Whose head did Jacob deliberately place his right hand on when blessing Joseph's sons? In Genesis 48, which son received Jacob's right hand, and which was the firstborn?",
+    "options": [
+      "Ephraim / Ephraim; Manasseh",
+      "Ephraim / Manasseh; Ephraim",
+      "Manasseh / Ephraim; Manasseh",
+      "Manasseh / Manasseh; Ephraim"
+    ],
+    "reference": "Genesis 48:13-20"
+  },
+  {
+    "id": "x6",
+    "difficulty": "apologist",
+    "question": "Which family link identifies Rebekah in Genesis 24? What did Abraham's servant ask the chosen woman to offer water to as well as himself?",
+    "options": [
+      "Daughter of Bethuel, son of Milcah / His camels",
+      "Daughter of Bethuel, son of Milcah / His horses",
+      "Daughter of Laban, son of Leah / His camels",
+      "Daughter of Laban, son of Leah / His horses"
+    ],
+    "reference": "Genesis 24:15-24; Genesis 24:12-20"
+  },
+  {
+    "id": "x7",
+    "difficulty": "apologist",
+    "question": "Which pair links Amram's wife with their sons in Exodus 6? Which of Aaron's sons was named as Phinehas's father?",
+    "options": [
+      "Jochebed — Aaron and Moses / Eleazar",
+      "Jochebed — Aaron and Moses / Ithamar",
+      "Elisheba — Aaron and Eleazar / Eleazar",
+      "Elisheba — Aaron and Eleazar / Ithamar"
+    ],
+    "reference": "Exodus 6:20-23; Exodus 6:23-25"
+  },
+  {
+    "id": "x8",
+    "difficulty": "apologist",
+    "question": "Which of Aaron's sons was named as Phinehas's father? Which pair links Amram's wife with their sons in Exodus 6?",
+    "options": [
+      "Eleazar / Jochebed — Aaron and Moses",
+      "Eleazar / Elisheba — Aaron and Eleazar",
+      "Ithamar / Jochebed — Aaron and Moses",
+      "Ithamar / Elisheba — Aaron and Eleazar"
+    ],
+    "reference": "Exodus 6:23-25; Exodus 6:20-23"
+  },
+  {
+    "id": "x9",
+    "difficulty": "apologist",
+    "question": "In Jethro's advice, which cases were to be brought to Moses? What four group sizes did Jethro propose for Israel's judges?",
+    "options": [
+      "Great matters / Thousands, hundreds, fifties, tens",
+      "Great matters / Thousands, hundreds, twenties, tens",
+      "Every small matter / Thousands, hundreds, fifties, tens",
+      "Every small matter / Thousands, hundreds, twenties, tens"
+    ],
+    "reference": "Exodus 18:17-26; Exodus 18:21"
+  },
+  {
+    "id": "x10",
+    "difficulty": "apologist",
+    "question": "What four group sizes did Jethro propose for Israel's judges? In Jethro's advice, which cases were to be brought to Moses?",
+    "options": [
+      "Thousands, hundreds, fifties, tens / Great matters",
+      "Thousands, hundreds, fifties, tens / Every small matter",
+      "Thousands, hundreds, twenties, tens / Great matters",
+      "Thousands, hundreds, twenties, tens / Every small matter"
+    ],
+    "reference": "Exodus 18:21; Exodus 18:17-26"
+  },
+  {
+    "id": "x11",
+    "difficulty": "apologist",
+    "question": "Which craftsman was from Judah and worked with Aholiab on the tabernacle? Which pair identifies the two craftsmen and their tribes in Exodus 31?",
+    "options": [
+      "Bezaleel / Bezalel of Judah; Oholiab of Dan",
+      "Bezaleel / Bezalel of Levi; Oholiab of Judah",
+      "Uri / Bezalel of Judah; Oholiab of Dan",
+      "Uri / Bezalel of Levi; Oholiab of Judah"
+    ],
+    "reference": "Exodus 31:1-6"
+  },
+  {
+    "id": "x12",
+    "difficulty": "apologist",
+    "question": "From which tribe was Aholiab, the craftsman paired with Bezaleel? Which craftsman was named alongside Bezalel to work on the tabernacle?",
+    "options": [
+      "Dan / Oholiab",
+      "Dan / Hur",
+      "Judah / Oholiab",
+      "Judah / Hur"
+    ],
+    "reference": "Exodus 31:1-6"
+  },
+  {
+    "id": "x13",
+    "difficulty": "apologist",
+    "question": "Which two elders prophesied in the camp rather than at the tabernacle? Which two scouts urged Israel to enter the land despite the other scouts' report?",
+    "options": [
+      "Eldad and Medad / Joshua and Caleb",
+      "Eldad and Medad / Caleb and Eleazar",
+      "Nadab and Abihu / Joshua and Caleb",
+      "Nadab and Abihu / Caleb and Eleazar"
+    ],
+    "reference": "Numbers 11:24-29; Numbers 13:25-33; 14:6-10"
+  },
+  {
+    "id": "x14",
+    "difficulty": "apologist",
+    "question": "What name did Moses give Oshea son of Nun in the list of tribal representatives? Which tribal representative was Caleb's father in the list of scouts?",
+    "options": [
+      "Jehoshua / Jephunneh",
+      "Jehoshua / Nun",
+      "Caleb / Jephunneh",
+      "Caleb / Nun"
+    ],
+    "reference": "Numbers 13:4-16; Numbers 13:4-6"
+  },
+  {
+    "id": "x15",
+    "difficulty": "apologist",
+    "question": "Which tribal representative was Caleb's father in the list of scouts? What name did Moses give Oshea son of Nun in the list of tribal representatives?",
+    "options": [
+      "Jephunneh / Jehoshua",
+      "Jephunneh / Caleb",
+      "Nun / Jehoshua",
+      "Nun / Caleb"
+    ],
+    "reference": "Numbers 13:4-6; Numbers 13:4-16"
+  },
+  {
+    "id": "x16",
+    "difficulty": "apologist",
+    "question": "Which tribe did Gaddi son of Susi represent among the scouts? Which tribal representative was Caleb's father in the list of scouts?",
+    "options": [
+      "Manasseh / Jephunneh",
+      "Manasseh / Nun",
+      "Ephraim / Jephunneh",
+      "Ephraim / Nun"
+    ],
+    "reference": "Numbers 13:11; Numbers 13:4-6"
+  },
+  {
+    "id": "x17",
+    "difficulty": "apologist",
+    "question": "Which tribe was Zelophehad descended from through Machir? How many daughters of Zelophehad petitioned for an inheritance?",
+    "options": [
+      "Manasseh / Five",
+      "Manasseh / Three",
+      "Ephraim / Five",
+      "Ephraim / Three"
+    ],
+    "reference": "Numbers 27:1; Numbers 27:1-7"
+  },
+  {
+    "id": "x18",
+    "difficulty": "apologist",
+    "question": "Why did the leaders raise a second inheritance question about Zelophehad's daughters? What restriction did Moses give Zelophehad's daughters concerning marriage?",
+    "options": [
+      "Marriage outside the tribe could transfer the land / Marry within their father's tribal family",
+      "Marriage outside the tribe could transfer the land / Marry only Levites",
+      "Their father had two inheritances / Marry within their father's tribal family",
+      "Their father had two inheritances / Marry only Levites"
+    ],
+    "reference": "Numbers 36:1-4; Numbers 36:5-8"
+  },
+  {
+    "id": "x19",
+    "difficulty": "apologist",
+    "question": "What restriction did Moses give Zelophehad's daughters concerning marriage? Why did the leaders raise a second inheritance question about Zelophehad's daughters?",
+    "options": [
+      "Marry within their father's tribal family / Marriage outside the tribe could transfer the land",
+      "Marry within their father's tribal family / Their father had two inheritances",
+      "Marry only Levites / Marriage outside the tribe could transfer the land",
+      "Marry only Levites / Their father had two inheritances"
+    ],
+    "reference": "Numbers 36:5-8; Numbers 36:1-4"
+  },
+  {
+    "id": "x20",
+    "difficulty": "apologist",
+    "question": "Who was to stand before Eleazar and the congregation as Moses's successor? What did Eleazar use to inquire for Joshua, according to Numbers?",
+    "options": [
+      "Joshua son of Nun / The judgment of Urim",
+      "Joshua son of Nun / The ark's mercy seat",
+      "Caleb son of Jephunneh / The judgment of Urim",
+      "Caleb son of Jephunneh / The ark's mercy seat"
+    ],
+    "reference": "Numbers 27:18-23; Numbers 27:21"
+  },
+  {
+    "id": "x21",
+    "difficulty": "apologist",
+    "question": "What did Eleazar use to inquire for Joshua, according to Numbers? Who was to stand before Eleazar and the congregation as Moses's successor?",
+    "options": [
+      "The judgment of Urim / Joshua son of Nun",
+      "The judgment of Urim / Caleb son of Jephunneh",
+      "The ark's mercy seat / Joshua son of Nun",
+      "The ark's mercy seat / Caleb son of Jephunneh"
+    ],
+    "reference": "Numbers 27:21; Numbers 27:18-23"
+  },
+  {
+    "id": "x22",
+    "difficulty": "apologist",
+    "question": "Which hill country did Caleb receive after his request to Joshua? How old did Caleb say he was when Moses sent him from Kadesh-barnea?",
+    "options": [
+      "Hebron / 40",
+      "Hebron / 45",
+      "Shiloh / 40",
+      "Shiloh / 45"
+    ],
+    "reference": "Joshua 14:6-15; Joshua 14:7-10"
+  },
+  {
+    "id": "x23",
+    "difficulty": "apologist",
+    "question": "How old did Caleb say he was when Moses sent him from Kadesh-barnea? Which hill country did Caleb receive after his request to Joshua?",
+    "options": [
+      "40 / Hebron",
+      "40 / Shiloh",
+      "45 / Hebron",
+      "45 / Shiloh"
+    ],
+    "reference": "Joshua 14:7-10; Joshua 14:6-15"
+  },
+  {
+    "id": "x24",
+    "difficulty": "apologist",
+    "question": "What field did Boaz buy along with Ruth's marriage in the public transaction? Which sequence follows Boaz at the end of Ruth's genealogy?",
+    "options": [
+      "Elimelech's / Obed, Jesse, David",
+      "Elimelech's / Jesse, Obed, David",
+      "Mahlon's / Obed, Jesse, David",
+      "Mahlon's / Jesse, Obed, David"
+    ],
+    "reference": "Ruth 4:3-10; Ruth 4:20-22"
+  },
+  {
+    "id": "x25",
+    "difficulty": "apologist",
+    "question": "Which sequence follows Boaz at the end of Ruth's genealogy? Which two family relationships identify Ruth in the genealogy at the end of Ruth?",
+    "options": [
+      "Obed, Jesse, David / Wife of Boaz; mother of Obed",
+      "Obed, Jesse, David / Wife of Mahlon; mother of Jesse",
+      "Jesse, Obed, David / Wife of Boaz; mother of Obed",
+      "Jesse, Obed, David / Wife of Mahlon; mother of Jesse"
+    ],
+    "reference": "Ruth 4:20-22; Ruth 4:13-22"
+  },
+  {
+    "id": "x26",
+    "difficulty": "apologist",
+    "question": "What did Hannah bring when she took Samuel to the house of the Lord at Shiloh? What did Hannah promise if God gave her a son?",
+    "options": [
+      "Three bulls, flour and wine / To dedicate him to the Lord",
+      "Three bulls, flour and wine / To make him king",
+      "Two goats, oil and wine / To dedicate him to the Lord",
+      "Two goats, oil and wine / To make him king"
+    ],
+    "reference": "1 Samuel 1:24; 1 Samuel 1:11"
+  },
+  {
+    "id": "x27",
+    "difficulty": "apologist",
+    "question": "Which son of Jesse was first considered by Samuel, and which was anointed? What instrument did David play for Saul?",
+    "options": [
+      "Eliab — David / A harp (lyre)",
+      "Eliab — David / A trumpet",
+      "Abinadab — David / A harp (lyre)",
+      "Abinadab — David / A trumpet"
+    ],
+    "reference": "1 Samuel 16:6-13; 1 Samuel 16:23"
+  },
+  {
+    "id": "x28",
+    "difficulty": "apologist",
+    "question": "Who told David where Jonathan's son lived, and in whose house was he staying? How many sons and servants did Ziba have when David assigned him the land?",
+    "options": [
+      "Ziba — Machir's house / Fifteen sons and twenty servants",
+      "Ziba — Machir's house / Twenty sons and fifteen servants",
+      "Shimei — Ziba's house / Fifteen sons and twenty servants",
+      "Shimei — Ziba's house / Twenty sons and fifteen servants"
+    ],
+    "reference": "2 Samuel 9:1-5; 2 Samuel 9:9-10"
+  },
+  {
+    "id": "x29",
+    "difficulty": "apologist",
+    "question": "How many sons and servants did Ziba have when David assigned him the land? Who told David where Jonathan's son lived, and in whose house was he staying?",
+    "options": [
+      "Fifteen sons and twenty servants / Ziba — Machir's house",
+      "Fifteen sons and twenty servants / Shimei — Ziba's house",
+      "Twenty sons and fifteen servants / Ziba — Machir's house",
+      "Twenty sons and fifteen servants / Shimei — Ziba's house"
+    ],
+    "reference": "2 Samuel 9:9-10; 2 Samuel 9:1-5"
+  },
+  {
+    "id": "x30",
+    "difficulty": "apologist",
+    "question": "Which of Solomon's officers in Dor had married his daughter Taphath? What did Solomon ask God for to govern the people?",
+    "options": [
+      "The son of Abinadab / An understanding heart",
+      "The son of Abinadab / A larger army",
+      "The son of Hur / An understanding heart",
+      "The son of Hur / A larger army"
+    ],
+    "reference": "1 Kings 4:7-13; 1 Kings 3:5-12"
+  },
+  {
+    "id": "x31",
+    "difficulty": "apologist",
+    "question": "Which city did Rehoboam visit for his accession, where Jeroboam's delegation met him? Which two kingdoms emerged under Rehoboam and Jeroboam after Solomon?",
+    "options": [
+      "Shechem / Judah under Rehoboam; Israel under Jeroboam",
+      "Shechem / Israel under Rehoboam; Judah under Jeroboam",
+      "Samaria / Judah under Rehoboam; Israel under Jeroboam",
+      "Samaria / Israel under Rehoboam; Judah under Jeroboam"
+    ],
+    "reference": "1 Kings 12:1-5; 1 Kings 12:16-24"
+  },
+  {
+    "id": "x32",
+    "difficulty": "apologist",
+    "question": "Which prophet put his mantle on Elisha while Elisha was plowing? Which king of northern Israel set up golden calves at Bethel and Dan?",
+    "options": [
+      "Elijah / Jeroboam",
+      "Elijah / Rehoboam",
+      "Isaiah / Jeroboam",
+      "Isaiah / Rehoboam"
+    ],
+    "reference": "1 Kings 19:19-21; 1 Kings 12:26-30"
+  },
+  {
+    "id": "x33",
+    "difficulty": "apologist",
+    "question": "Which worker from Tyre did Solomon summon for his bronze work? Which of Solomon's officers in Dor had married his daughter Taphath?",
+    "options": [
+      "Hiram / The son of Abinadab",
+      "Hiram / The son of Hur",
+      "Adoniram / The son of Abinadab",
+      "Adoniram / The son of Hur"
+    ],
+    "reference": "1 Kings 7:13-14; 1 Kings 4:7-13"
+  },
+  {
+    "id": "x34",
+    "difficulty": "apologist",
+    "question": "Which servant asked Naaman for silver and clothing after Elisha refused a gift? What did Elisha tell Naaman to do in the Jordan to be healed?",
+    "options": [
+      "Gehazi / Wash seven times",
+      "Gehazi / Build an altar",
+      "Eliezer / Wash seven times",
+      "Eliezer / Build an altar"
+    ],
+    "reference": "2 Kings 5:20-27; 2 Kings 5:10-14"
+  },
+  {
+    "id": "x35",
+    "difficulty": "apologist",
+    "question": "What four items did the Shunammite woman place in Elisha's room? Which two miracles in 2 Kings 4 involved a widow's oil and a Shunammite woman's child?",
+    "options": [
+      "Bed, table, stool, lampstand / Oil multiplied; child restored to life",
+      "Bed, table, stool, lampstand / Oil dried up; child became a prophet",
+      "Bed, bowl, stool, lampstand / Oil multiplied; child restored to life",
+      "Bed, bowl, stool, lampstand / Oil dried up; child became a prophet"
+    ],
+    "reference": "2 Kings 4:8-10; 2 Kings 4:1-37"
+  },
+  {
+    "id": "x36",
+    "difficulty": "apologist",
+    "question": "Who read the newly found book of the law to King Josiah? Why did Josiah tear his clothes when the law was read?",
+    "options": [
+      "Shaphan / He recognized Judah's disobedience",
+      "Shaphan / He had lost a battle",
+      "Hilkiah / He recognized Judah's disobedience",
+      "Hilkiah / He had lost a battle"
+    ],
+    "reference": "2 Kings 22:8-10; 2 Kings 22:8-13"
+  },
+  {
+    "id": "x37",
+    "difficulty": "apologist",
+    "question": "Which prophetess did Josiah's delegation consult, and whom was she married to? Which prophetess confirmed judgment after Josiah heard the law?",
+    "options": [
+      "Huldah — Shallum / Huldah",
+      "Huldah — Shallum / Deborah",
+      "Miriam — Hilkiah / Huldah",
+      "Miriam — Hilkiah / Deborah"
+    ],
+    "reference": "2 Kings 22:14-20; 2 Kings 22:11-20"
+  },
+  {
+    "id": "x38",
+    "difficulty": "apologist",
+    "question": "Which priestly ancestor is named immediately before Aaron in Ezra's genealogy? What work did Ezra devote himself to studying and teaching?",
+    "options": [
+      "Eleazar / The Law of the Lord",
+      "Eleazar / The songs of Asaph",
+      "Phinehas / The Law of the Lord",
+      "Phinehas / The songs of Asaph"
+    ],
+    "reference": "Ezra 7:1-5; Ezra 7:10"
+  },
+  {
+    "id": "x39",
+    "difficulty": "apologist",
+    "question": "At which gate and on what day did the people gather to hear Ezra read the law? What did Ezra read publicly at the Water Gate?",
+    "options": [
+      "Water Gate — first day of the seventh month / The Book of the Law of Moses",
+      "Water Gate — first day of the seventh month / The royal chronicles",
+      "Fish Gate — first day of the sixth month / The Book of the Law of Moses",
+      "Fish Gate — first day of the sixth month / The royal chronicles"
+    ],
+    "reference": "Nehemiah 8:1-3; Nehemiah 8:1-8"
+  },
+  {
+    "id": "x40",
+    "difficulty": "apologist",
+    "question": "Which record did the sleepless Persian king order to be read before Haman arrived? Which two actions reversed Mordecai's fortunes before Esther exposed Haman?",
+    "options": [
+      "The book of chronicles / The king read the chronicles; Haman led Mordecai in honor",
+      "The book of chronicles / Esther read the law; Haman left Persia",
+      "The royal tax register / The king read the chronicles; Haman led Mordecai in honor",
+      "The royal tax register / Esther read the law; Haman left Persia"
+    ],
+    "reference": "Esther 6:1-6; Esther 6:1-12"
+  },
+  {
+    "id": "x41",
+    "difficulty": "apologist",
+    "question": "Which scribe wrote Jeremiah's dictated words on a scroll? Who wrote Jeremiah's dictated words on a scroll, and who cut the scroll with a knife?",
+    "options": [
+      "Baruch / Baruch; King Jehoiakim",
+      "Baruch / Jeremiah; King Josiah",
+      "Jehudi / Baruch; King Jehoiakim",
+      "Jehudi / Jeremiah; King Josiah"
+    ],
+    "reference": "Jeremiah 36:1-4; Jeremiah 36:4,21-28"
+  },
+  {
+    "id": "x42",
+    "difficulty": "apologist",
+    "question": "Who brought the scroll from Baruch to the officials after they summoned him? Who wrote Jeremiah's dictated words on a scroll, and who cut the scroll with a knife?",
+    "options": [
+      "Jehudi / Baruch; King Jehoiakim",
+      "Jehudi / Jeremiah; King Josiah",
+      "Micaiah / Baruch; King Jehoiakim",
+      "Micaiah / Jeremiah; King Josiah"
+    ],
+    "reference": "Jeremiah 36:11-14; Jeremiah 36:4,21-28"
+  },
+  {
+    "id": "x43",
+    "difficulty": "apologist",
+    "question": "What object did Jeremiah buy from Hanameel while confined in the court of the prison? What two actions did Jeremiah take when buying the field at Anathoth?",
+    "options": [
+      "A field at Anathoth / Signed and sealed the deed; gave it to Baruch",
+      "A field at Anathoth / Burned the deed; gave the field to the king",
+      "A house in Jerusalem / Signed and sealed the deed; gave it to Baruch",
+      "A house in Jerusalem / Burned the deed; gave the field to the king"
+    ],
+    "reference": "Jeremiah 32:6-12; Jeremiah 32:6-15"
+  },
+  {
+    "id": "x44",
+    "difficulty": "apologist",
+    "question": "Which relative offered Jeremiah the field at Anathoth? Which two writings did Jeremiah tell Baruch to preserve in an earthen vessel?",
+    "options": [
+      "Hanameel / The sealed deed and the open copy",
+      "Hanameel / The law and the royal census",
+      "Baruch / The sealed deed and the open copy",
+      "Baruch / The law and the royal census"
+    ],
+    "reference": "Jeremiah 32:6-9; Jeremiah 32:10-14"
+  },
+  {
+    "id": "x45",
+    "difficulty": "apologist",
+    "question": "In Isaiah's temple vision, how did the seraphim use two of their six wings? What two responses follow Isaiah's cleansing in the vision?",
+    "options": [
+      "To cover their faces / He offers to go; God commissions him to speak",
+      "To cover their faces / He flees; God sends him to Egypt",
+      "To cover their feet while flying / He offers to go; God commissions him to speak",
+      "To cover their feet while flying / He flees; God sends him to Egypt"
+    ],
+    "reference": "Isaiah 6:1-4; Isaiah 6:6-10"
+  },
+  {
+    "id": "x47",
+    "difficulty": "apologist",
+    "question": "What did Ezekiel place together in one hand with the stick for Judah? Which two objects did Ezekiel join to represent reunited Israel and Judah?",
+    "options": [
+      "The stick for Joseph, for Ephraim / Sticks for Joseph and Judah",
+      "The stick for Joseph, for Ephraim / Stones for Levi and Judah",
+      "The stick for Benjamin / Sticks for Joseph and Judah",
+      "The stick for Benjamin / Stones for Levi and Judah"
+    ],
+    "reference": "Ezekiel 37:15-20; Ezekiel 37:15-22"
+  },
+  {
+    "id": "x48",
+    "difficulty": "apologist",
+    "question": "Which of Hosea's children was named Lo-ammi, meaning 'not my people'? Which two names in Hosea 1 express judgment on Israel through the children's names?",
+    "options": [
+      "His son / Lo-ruhamah and Lo-ammi",
+      "His son / Jezreel and Gomer",
+      "His first daughter / Lo-ruhamah and Lo-ammi",
+      "His first daughter / Jezreel and Gomer"
+    ],
+    "reference": "Hosea 1:6-9"
+  },
+  {
+    "id": "x49",
+    "difficulty": "apologist",
+    "question": "In Zechariah's vision, what stood on either side of the golden lampstand? What two figures stood beside the lampstand in Zechariah's vision, according to the interpretation?",
+    "options": [
+      "Two olive trees / The two anointed ones",
+      "Two olive trees / The two cherubim",
+      "Two bronze pillars / The two anointed ones",
+      "Two bronze pillars / The two cherubim"
+    ],
+    "reference": "Zechariah 4:1-14"
+  },
+  {
+    "id": "x50",
+    "difficulty": "apologist",
+    "question": "Which prophet saw a basket of summer fruit in a vision? How does James's quotation in Acts 15:16-18 support the council's discussion?",
+    "options": [
+      "Amos / It links David's restored dwelling with Gentiles seeking the Lord",
+      "Amos / It requires Gentiles to rebuild Solomon's temple",
+      "Hosea / It links David's restored dwelling with Gentiles seeking the Lord",
+      "Hosea / It requires Gentiles to rebuild Solomon's temple"
+    ],
+    "reference": "Amos 8:1-3; Amos 9:11-12; Acts 15:13-19"
+  },
+  {
+    "id": "x51",
+    "difficulty": "apologist",
+    "question": "What plant did Jonah sit beneath, and what did God prepare the next morning to harm it? What did Jonah resent when Nineveh turned from evil?",
+    "options": [
+      "A gourd and a worm / God's mercy toward the city",
+      "A gourd and a worm / The ship reaching shore",
+      "A fig tree and a locust / God's mercy toward the city",
+      "A fig tree and a locust / The ship reaching shore"
+    ],
+    "reference": "Jonah 4:5-8; Jonah 3:10; 4:1-3"
+  },
+  {
+    "id": "x52",
+    "difficulty": "apologist",
+    "question": "In Matthew's parable, how much meal did the woman mix with leaven? What did Jesus say the mustard seed grew into in His parable?",
+    "options": [
+      "Three measures / A tree",
+      "Three measures / A vine",
+      "Two measures / A tree",
+      "Two measures / A vine"
+    ],
+    "reference": "Matthew 13:33; Matthew 13:31-32"
+  },
+  {
+    "id": "x53",
+    "difficulty": "apologist",
+    "question": "In Matthew 17, why did Jesus tell Peter to pay the tribute despite the children being free? Which two men appeared with Jesus at the Transfiguration in Matthew's account?",
+    "options": [
+      "To avoid giving offence / Moses and Elijah",
+      "To avoid giving offence / Abraham and David",
+      "To fulfill a vow made in Cana / Moses and Elijah",
+      "To fulfill a vow made in Cana / Abraham and David"
+    ],
+    "reference": "Matthew 17:24-27; Matthew 17:1-3"
+  },
+  {
+    "id": "x54",
+    "difficulty": "apologist",
+    "question": "In Matthew's genealogy, which women are named as mothers of Boaz and Obed respectively? Which two details distinguish Matthew's and Luke's genealogical endpoints beyond Jesus?",
+    "options": [
+      "Rahab and Ruth / Matthew begins with Abraham; Luke reaches Adam",
+      "Rahab and Ruth / Matthew reaches Adam; Luke begins with Abraham",
+      "Tamar and Ruth / Matthew begins with Abraham; Luke reaches Adam",
+      "Tamar and Ruth / Matthew reaches Adam; Luke begins with Abraham"
+    ],
+    "reference": "Matthew 1:3-6; Matthew 1:1-17; Luke 3:23-38"
+  },
+  {
+    "id": "x55",
+    "difficulty": "apologist",
+    "question": "Which age and meaning fit Jairus's daughter in Mark 5? What did Jesus calm while His disciples were in a boat?",
+    "options": [
+      "Twelve — little girl, arise / A storm",
+      "Twelve — little girl, arise / An earthquake",
+      "Ten — your faith has healed you / A storm",
+      "Ten — your faith has healed you / An earthquake"
+    ],
+    "reference": "Mark 5:41-43; Mark 4:35-41"
+  },
+  {
+    "id": "x56",
+    "difficulty": "apologist",
+    "question": "What sign and room description did Jesus give for the Passover preparations? Who carried Jesus' cross when compelled by the soldiers?",
+    "options": [
+      "A man with water — a furnished upper room / Simon of Cyrene",
+      "A man with water — a furnished upper room / Simon Peter",
+      "A servant with bread — a ground-floor room / Simon of Cyrene",
+      "A servant with bread — a ground-floor room / Simon Peter"
+    ],
+    "reference": "Mark 14:12-16; Mark 15:21"
+  },
+  {
+    "id": "x57",
+    "difficulty": "apologist",
+    "question": "Whose unborn child leaped when Mary greeted her? What work was Zechariah doing when the angel appeared?",
+    "options": [
+      "Elizabeth's / Burning incense",
+      "Elizabeth's / Reading the law",
+      "Anna's / Burning incense",
+      "Anna's / Reading the law"
+    ],
+    "reference": "Luke 1:39-45; Luke 1:8-13"
+  },
+  {
+    "id": "x58",
+    "difficulty": "apologist",
+    "question": "Which father and tribe identify Anna the prophetess in Luke 2? Where did Jesus grow up?",
+    "options": [
+      "Phanuel — Asher / Nazareth",
+      "Phanuel — Asher / Bethlehem",
+      "Simeon — Levi / Nazareth",
+      "Simeon — Levi / Bethlehem"
+    ],
+    "reference": "Luke 2:36-38; Luke 2:39-40"
+  },
+  {
+    "id": "x59",
+    "difficulty": "apologist",
+    "question": "What did Jesus do immediately after reading in the Nazareth synagogue? What did John the Baptist tell tax collectors to do?",
+    "options": [
+      "Returned the book to the minister and sat down / Collect no more than authorized",
+      "Returned the book to the minister and sat down / Stop working for Rome",
+      "Handed it to a disciple and left / Collect no more than authorized",
+      "Handed it to a disciple and left / Stop working for Rome"
+    ],
+    "reference": "Luke 4:16-21; Luke 3:12-13"
+  },
+  {
+    "id": "x60",
+    "difficulty": "apologist",
+    "question": "Which two women in Luke 8 are linked to Chuza's household and the seven demons respectively? What did Jesus say the seed represented in the parable of the sower?",
+    "options": [
+      "Joanna and Mary Magdalene / The word of God",
+      "Joanna and Mary Magdalene / The Roman army",
+      "Susanna and Martha / The word of God",
+      "Susanna and Martha / The Roman army"
+    ],
+    "reference": "Luke 8:1-3; Luke 8:4-15"
+  },
+  {
+    "id": "x61",
+    "difficulty": "apologist",
+    "question": "Which name and distance are given for one Emmaus traveler and the village from Jerusalem? On the road to Emmaus, when did the two disciples recognize Jesus?",
+    "options": [
+      "Cleopas — about sixty furlongs / When He broke the bread",
+      "Cleopas — about sixty furlongs / When He entered the village",
+      "Andrew — about thirty furlongs / When He broke the bread",
+      "Andrew — about thirty furlongs / When He entered the village"
+    ],
+    "reference": "Luke 24:13-18; Luke 24:30-31"
+  },
+  {
+    "id": "x62",
+    "difficulty": "apologist",
+    "question": "Which brother brought Simon to Jesus, and what new name did Jesus give Simon in John 1? According to John, what did the Word become when He lived among us?",
+    "options": [
+      "Andrew — Cephas / Flesh",
+      "Andrew — Cephas / An angel",
+      "Philip — Peter / Flesh",
+      "Philip — Peter / An angel"
+    ],
+    "reference": "John 1:40-42; John 1:1-14"
+  },
+  {
+    "id": "x63",
+    "difficulty": "apologist",
+    "question": "Which locations pair Jesus and the nobleman's son in John 4? What did the Samaritan woman leave behind at the well?",
+    "options": [
+      "Jesus in Cana — son in Capernaum / Her water jar",
+      "Jesus in Cana — son in Capernaum / Her sandals",
+      "Jesus in Nazareth — son in Bethany / Her water jar",
+      "Jesus in Nazareth — son in Bethany / Her sandals"
+    ],
+    "reference": "John 4:46-54; John 4:28"
+  },
+  {
+    "id": "x64",
+    "difficulty": "apologist",
+    "question": "Which pool and meaning are paired in John 9:7? What did Jesus tell the blind man to wash in after applying mud?",
+    "options": [
+      "Siloam — Sent / The pool of Siloam",
+      "Siloam — Sent / The Jordan",
+      "Bethesda — House of mercy / The pool of Siloam",
+      "Bethesda — House of mercy / The Jordan"
+    ],
+    "reference": "John 9:6-11; John 9:6-7"
+  },
+  {
+    "id": "x65",
+    "difficulty": "apologist",
+    "question": "Which village and family link identify Lazarus at the start of John 11? Which two statements did Martha make before Lazarus was raised?",
+    "options": [
+      "Bethany — brother of Mary and Martha / Jesus could have prevented his death; she believed in the resurrection",
+      "Bethany — brother of Mary and Martha / Lazarus was alive; Jesus should leave",
+      "Bethsaida — brother of Mary and Salome / Jesus could have prevented his death; she believed in the resurrection",
+      "Bethsaida — brother of Mary and Salome / Lazarus was alive; Jesus should leave"
+    ],
+    "reference": "John 11:1-5; John 11:21-27"
+  },
+  {
+    "id": "x66",
+    "difficulty": "apologist",
+    "question": "How many fish were counted in the net in John 21, and what happened to the net? What did Jesus tell Peter to do after Peter's restoration by the sea?",
+    "options": [
+      "153 — it did not break / Feed His sheep",
+      "153 — it did not break / Build a palace",
+      "150 — it broke / Feed His sheep",
+      "150 — it broke / Build a palace"
+    ],
+    "reference": "John 21:8-11; John 21:15-19"
+  },
+  {
+    "id": "x67",
+    "difficulty": "apologist",
+    "question": "In Cornelius's vision, where was Simon Peter staying and with whom? Which two visions brought Peter and Cornelius together?",
+    "options": [
+      "Joppa, with Simon the tanner / A sheet of animals; an angel directing Cornelius to send for Peter",
+      "Joppa, with Simon the tanner / A burning bush; a dream of a ladder",
+      "Caesarea, with Philip / A sheet of animals; an angel directing Cornelius to send for Peter",
+      "Caesarea, with Philip / A burning bush; a dream of a ladder"
+    ],
+    "reference": "Acts 10:1-8; Acts 10:1-20"
+  },
+  {
+    "id": "x68",
+    "difficulty": "apologist",
+    "question": "Which Antioch teacher had been brought up with Herod the tetrarch? Which port did Barnabas and Saul reach before sailing to Cyprus?",
+    "options": [
+      "Manaen / Seleucia",
+      "Manaen / Troas",
+      "Lucius of Cyrene / Seleucia",
+      "Lucius of Cyrene / Troas"
+    ],
+    "reference": "Acts 13:1-2; Acts 13:4"
+  },
+  {
+    "id": "x69",
+    "difficulty": "apologist",
+    "question": "Which port did Barnabas and Saul reach before sailing to Cyprus? Which Antioch teacher had been brought up with Herod the tetrarch?",
+    "options": [
+      "Seleucia / Manaen",
+      "Seleucia / Lucius of Cyrene",
+      "Troas / Manaen",
+      "Troas / Lucius of Cyrene"
+    ],
+    "reference": "Acts 13:4; Acts 13:1-2"
+  },
+  {
+    "id": "x70",
+    "difficulty": "apologist",
+    "question": "Which two delegates carried the Jerusalem letter with Paul and Barnabas? Which prophet did James cite when speaking about Gentiles seeking the Lord at the Jerusalem gathering?",
+    "options": [
+      "Judas Barsabas and Silas / Amos",
+      "Judas Barsabas and Silas / Isaiah",
+      "Timothy and Titus / Amos",
+      "Timothy and Titus / Isaiah"
+    ],
+    "reference": "Acts 15:22-32; Acts 15:13-18; Amos 9:11-12"
+  },
+  {
+    "id": "x71",
+    "difficulty": "apologist",
+    "question": "Which city was Lydia from when Paul met her near Philippi's river? Who hosted Paul in Philippi and whose house was attacked in Thessalonica?",
+    "options": [
+      "Thyatira / Lydia; Jason",
+      "Thyatira / Priscilla; Silas",
+      "Troas / Lydia; Jason",
+      "Troas / Priscilla; Silas"
+    ],
+    "reference": "Acts 16:11-15; Acts 16:14-15; 17:5-9"
+  },
+  {
+    "id": "x72",
+    "difficulty": "apologist",
+    "question": "Which pairing gives Aquila's birthplace and the couple's recent departure point? What job did Paul share with Aquila and Priscilla?",
+    "options": [
+      "Pontus — Italy / Tentmaking",
+      "Pontus — Italy / Fishing",
+      "Corinth — Macedonia / Tentmaking",
+      "Corinth — Macedonia / Fishing"
+    ],
+    "reference": "Acts 18:1-3; Acts 18:2-3"
+  },
+  {
+    "id": "x73",
+    "difficulty": "apologist",
+    "question": "What baptism did Apollos know before Aquila and Priscilla instructed him further? What limitation in Apollos's knowledge did Priscilla and Aquila address?",
+    "options": [
+      "John's baptism / He knew only John's baptism",
+      "John's baptism / He had never read Isaiah",
+      "The baptism of Cornelius / He knew only John's baptism",
+      "The baptism of Cornelius / He had never read Isaiah"
+    ],
+    "reference": "Acts 18:24-28; Acts 18:24-26"
+  },
+  {
+    "id": "x74",
+    "difficulty": "apologist",
+    "question": "Which pair of Paul's companions came from Thessalonica in Acts 20? Which young man fell from a window while Paul was preaching?",
+    "options": [
+      "Aristarchus and Secundus / Eutychus",
+      "Aristarchus and Secundus / Onesimus",
+      "Tychicus and Trophimus / Eutychus",
+      "Tychicus and Trophimus / Onesimus"
+    ],
+    "reference": "Acts 20:4-6; Acts 20:9"
+  },
+  {
+    "id": "x75",
+    "difficulty": "apologist",
+    "question": "Which evangelist hosted Paul in Caesarea and had four prophesying daughters? Which two things did Agabus's enacted prophecy connect using Paul's belt?",
+    "options": [
+      "Philip / Paul's binding and delivery to Gentiles",
+      "Philip / Paul's coronation and return to Antioch",
+      "Stephen / Paul's binding and delivery to Gentiles",
+      "Stephen / Paul's coronation and return to Antioch"
+    ],
+    "reference": "Acts 21:8-11; Acts 21:10-11"
+  },
+  {
+    "id": "x76",
+    "difficulty": "apologist",
+    "question": "Which centurion and first port are named on Paul's voyage to Italy? Which two details connect Paul's shipwreck account with God's promise on the voyage?",
+    "options": [
+      "Julius — Sidon / The ship would be lost; all aboard would survive",
+      "Julius — Sidon / The ship would reach Rome intact; all would disembark at Crete",
+      "Cornelius — Myra / The ship would be lost; all aboard would survive",
+      "Cornelius — Myra / The ship would reach Rome intact; all would disembark at Crete"
+    ],
+    "reference": "Acts 27:1-3; Acts 27:21-26,39-44"
+  },
+  {
+    "id": "x77",
+    "difficulty": "hard",
+    "question": "Which woman did Paul commend to Rome as a servant of the church at Cenchrea? Which two coworkers risked their lives for Paul and hosted a church in their house? Which host sends greetings in Romans 16 as host of Paul and the whole church?",
+    "options": [
+      "Phoebe / Prisca and Aquila / Gaius",
+      "Phoebe / Andronicus and Junia / Jason",
+      "Priscilla / Prisca and Aquila / Jason",
+      "Priscilla / Andronicus and Junia / Gaius"
+    ],
+    "reference": "Romans 16:1-2; Romans 16:3-5; Romans 16:23"
+  },
+  {
+    "id": "x78",
+    "difficulty": "hard",
+    "question": "Who identifies himself as the writer of the Romans letter in its closing greetings? Which church does Paul associate with Phoebe when commending her to the Romans? Which couple had a church meeting in their house and were called Paul's coworkers?",
+    "options": [
+      "Tertius / Cenchreae / Prisca and Aquila",
+      "Tertius / Philippi / Andronicus and Junia",
+      "Quartus / Cenchreae / Andronicus and Junia",
+      "Quartus / Philippi / Prisca and Aquila"
+    ],
+    "reference": "Romans 16:21-23; Romans 16:1-2; Romans 16:3-5"
+  },
+  {
+    "id": "x79",
+    "difficulty": "hard",
+    "question": "Which host sends greetings in Romans 16 as host of Paul and the whole church? Which woman did Paul commend to Rome as a servant of the church at Cenchrea? Which two coworkers risked their lives for Paul and hosted a church in their house?",
+    "options": [
+      "Gaius / Phoebe / Prisca and Aquila",
+      "Gaius / Priscilla / Andronicus and Junia",
+      "Jason / Phoebe / Andronicus and Junia",
+      "Jason / Priscilla / Prisca and Aquila"
+    ],
+    "reference": "Romans 16:23; Romans 16:1-2; Romans 16:3-5"
+  },
+  {
+    "id": "x80",
+    "difficulty": "hard",
+    "question": "Which two coworkers risked their lives for Paul and hosted a church in their house? Which woman did Paul commend to Rome as a servant of the church at Cenchrea? Who identifies himself as the person who wrote down Paul's letter to the Romans?",
+    "options": [
+      "Prisca and Aquila / Phoebe / Tertius",
+      "Prisca and Aquila / Priscilla / Quartus",
+      "Andronicus and Junia / Phoebe / Quartus",
+      "Andronicus and Junia / Priscilla / Tertius"
+    ],
+    "reference": "Romans 16:3-5; Romans 16:1-2; Romans 16:22-23"
+  },
+  {
+    "id": "x81",
+    "difficulty": "hard",
+    "question": "Which three visitors refreshed Paul's spirit in 1 Corinthians 16? Which household does Paul call the firstfruits of Achaia in 1 Corinthians 16? Which two stages of resurrection does Paul order in 1 Corinthians 15:23?",
+    "options": [
+      "Stephanas, Fortunatus and Achaicus / Stephanas's / Christ the firstfruits; those belonging to Him at His coming",
+      "Stephanas, Fortunatus and Achaicus / Crispus's / Believers first; Christ after the judgment",
+      "Titus, Silas and Timothy / Stephanas's / Believers first; Christ after the judgment",
+      "Titus, Silas and Timothy / Crispus's / Christ the firstfruits; those belonging to Him at His coming"
+    ],
+    "reference": "1 Corinthians 16:15-18; 1 Corinthians 16:15; 1 Corinthians 15:20-28"
+  },
+  {
+    "id": "x82",
+    "difficulty": "hard",
+    "question": "Which household does Paul call the firstfruits of Achaia in 1 Corinthians 16? Which three visitors refreshed Paul's spirit in 1 Corinthians 16? Which two figures does Paul compare as firstfruits and the one in whom all die?",
+    "options": [
+      "Stephanas's / Stephanas, Fortunatus and Achaicus / Christ; Adam",
+      "Stephanas's / Titus, Silas and Timothy / Adam; Moses",
+      "Crispus's / Stephanas, Fortunatus and Achaicus / Adam; Moses",
+      "Crispus's / Titus, Silas and Timothy / Christ; Adam"
+    ],
+    "reference": "1 Corinthians 16:15; 1 Corinthians 16:15-18; 1 Corinthians 15:20-23"
+  },
+  {
+    "id": "x83",
+    "difficulty": "hard",
+    "question": "Which coworker did Paul send with Onesimus to report news to Colossae? In Colossians 4, whose relative is Mark identified as being? How does Colossians 2 connect burial with Christ to faith?",
+    "options": [
+      "Tychicus / Barnabas's / Believers are buried with Him and raised through faith in God's power",
+      "Tychicus / Luke's / Believers are buried with Moses and raised through circumcision",
+      "Epaphras / Barnabas's / Believers are buried with Moses and raised through circumcision",
+      "Epaphras / Luke's / Believers are buried with Him and raised through faith in God's power"
+    ],
+    "reference": "Colossians 4:7-9; Colossians 4:10; Colossians 2:11-13"
+  },
+  {
+    "id": "x84",
+    "difficulty": "hard",
+    "question": "Which Colossian coworker is described as praying fervently for them and zealous for Laodicea and Hierapolis? In Colossians 4, whose relative is Mark identified as being? Which two descriptions of the written debt appear in Colossians 2:13-15?",
+    "options": [
+      "Epaphras / Barnabas's / It stood against us; God canceled it by nailing it to the cross",
+      "Epaphras / Luke's / It was owed to angels; God wrote it on stone",
+      "Epaphroditus / Barnabas's / It was owed to angels; God wrote it on stone",
+      "Epaphroditus / Luke's / It stood against us; God canceled it by nailing it to the cross"
+    ],
+    "reference": "Colossians 4:12-13; Colossians 4:10; Colossians 2:13-15"
+  },
+  {
+    "id": "x85",
+    "difficulty": "hard",
+    "question": "In Colossians 4, whose relative is Mark identified as being? Who did Paul send with Onesimus to carry news to the Colossians? How does Colossians 2 connect burial with Christ to faith?",
+    "options": [
+      "Barnabas's / Tychicus / Believers are buried with Him and raised through faith in God's power",
+      "Barnabas's / Epaphras / Believers are buried with Moses and raised through circumcision",
+      "Luke's / Tychicus / Believers are buried with Moses and raised through circumcision",
+      "Luke's / Epaphras / Believers are buried with Him and raised through faith in God's power"
+    ],
+    "reference": "Colossians 4:10; Colossians 4:7-9; Colossians 2:11-13"
+  },
+  {
+    "id": "x86",
+    "difficulty": "hard",
+    "question": "Where did Paul ask Timothy to retrieve the cloak left with Carpus? Where did Paul say Titus had gone while Crescens went to Galatia? In 2 Timothy 2:11-13, what two paired conditions follow dying with Christ?",
+    "options": [
+      "Troas / Dalmatia / Enduring leads to reigning; denying Him leads to being denied",
+      "Troas / Nicopolis / Enduring leads to exile; denying Him leads to reigning",
+      "Ephesus / Dalmatia / Enduring leads to exile; denying Him leads to reigning",
+      "Ephesus / Nicopolis / Enduring leads to reigning; denying Him leads to being denied"
+    ],
+    "reference": "2 Timothy 4:13; 2 Timothy 4:10; 2 Timothy 2:11-13"
+  },
+  {
+    "id": "x87",
+    "difficulty": "hard",
+    "question": "Where did Paul say Titus had gone while Crescens went to Galatia? Where did Paul ask Timothy to retrieve the cloak left with Carpus? In 2 Timothy 2:11-13, what two paired conditions follow dying with Christ?",
+    "options": [
+      "Dalmatia / Troas / Enduring leads to reigning; denying Him leads to being denied",
+      "Dalmatia / Ephesus / Enduring leads to exile; denying Him leads to reigning",
+      "Nicopolis / Troas / Enduring leads to exile; denying Him leads to reigning",
+      "Nicopolis / Ephesus / Enduring leads to reigning; denying Him leads to being denied"
+    ],
+    "reference": "2 Timothy 4:10; 2 Timothy 4:13; 2 Timothy 2:11-13"
+  },
+  {
+    "id": "x88",
+    "difficulty": "hard",
+    "question": "Which two travelers did Paul ask Titus to send on their way with provisions? Where did Paul plan to spend the winter when asking Titus to come? Which two acts does Titus 3:4-7 say are not the basis and the means of salvation respectively?",
+    "options": [
+      "Zenas and Apollos / Nicopolis / Righteous works are not the basis; renewal by the Spirit is the means described",
+      "Zenas and Apollos / Dalmatia / Faith is not the basis; temple sacrifice is the means",
+      "Artemas and Tychicus / Nicopolis / Faith is not the basis; temple sacrifice is the means",
+      "Artemas and Tychicus / Dalmatia / Righteous works are not the basis; renewal by the Spirit is the means described"
+    ],
+    "reference": "Titus 3:12-13; Titus 3:12; Titus 3:4-7"
+  },
+  {
+    "id": "x89",
+    "difficulty": "hard",
+    "question": "Where did Paul plan to spend the winter when asking Titus to come? Which two travelers did Paul ask Titus to send on their way with provisions? Which two acts does Titus 3:4-7 say are not the basis and the means of salvation respectively?",
+    "options": [
+      "Nicopolis / Zenas and Apollos / Righteous works are not the basis; renewal by the Spirit is the means described",
+      "Nicopolis / Artemas and Tychicus / Faith is not the basis; temple sacrifice is the means",
+      "Dalmatia / Zenas and Apollos / Faith is not the basis; temple sacrifice is the means",
+      "Dalmatia / Artemas and Tychicus / Righteous works are not the basis; renewal by the Spirit is the means described"
+    ],
+    "reference": "Titus 3:12; Titus 3:12-13; Titus 3:4-7"
+  },
+  {
+    "id": "x91",
+    "difficulty": "hard",
+    "question": "Which two titles does Hebrews 7 give Melchizedek by interpretation? Which two Old Testament figures appear in Hebrews 7's discussion of priesthood? In Hebrews 7:13-14, which tribe does the writer identify for Jesus, and which tribe did Moses not assign to altar service?",
+    "options": [
+      "King of righteousness and king of peace / Melchizedek and Abraham / Judah; Judah",
+      "King of righteousness and king of peace / Aaron and Joshua / Levi; Judah",
+      "King of justice and priest of Levi / Melchizedek and Abraham / Levi; Judah",
+      "King of justice and priest of Levi / Aaron and Joshua / Judah; Judah"
+    ],
+    "reference": "Hebrews 7:1-2; Hebrews 7:1-10; Hebrews 7:13-14"
+  },
+  {
+    "id": "x92",
+    "difficulty": "hard",
+    "question": "According to James 5, how long was there no rain after Elijah prayed? Which two examples of faith in action does James name in chapter 2? What did James compare a person who hears but does not do the word to?",
+    "options": [
+      "Three years and six months / Abraham and Rahab / Someone looking in a mirror",
+      "Three years and six months / Moses and David / A farmer sowing seed",
+      "Three years and three months / Abraham and Rahab / A farmer sowing seed",
+      "Three years and three months / Moses and David / Someone looking in a mirror"
+    ],
+    "reference": "James 5:17-18; James 2:21-25; James 1:22-24"
+  },
+  {
+    "id": "x93",
+    "difficulty": "hard",
+    "question": "Which two names appear in the closing greetings of 1 Peter as Silvanus and the writer's son? What did Peter tell believers to cast on God? In 1 Peter 3:20-21, how does Peter qualify the baptism comparison?",
+    "options": [
+      "Silvanus and Marcus / Their anxieties / Not removal of bodily dirt, but an appeal to God through Jesus' resurrection",
+      "Silvanus and Marcus / Their possessions / Removal of bodily dirt without reference to resurrection",
+      "Silvanus and Timothy / Their anxieties / Removal of bodily dirt without reference to resurrection",
+      "Silvanus and Timothy / Their possessions / Not removal of bodily dirt, but an appeal to God through Jesus' resurrection"
+    ],
+    "reference": "1 Peter 5:12-13; 1 Peter 5:6-7; 1 Peter 3:20-21"
+  },
+  {
+    "id": "x97",
+    "difficulty": "hard",
+    "question": "Which church in Revelation was praised for keeping the word despite having little strength? Which two images identify Jesus in the message to Laodicea? Which two churches in Revelation receive no explicit rebuke in their messages?",
+    "options": [
+      "Philadelphia / Amen and faithful and true witness / Smyrna and Philadelphia",
+      "Philadelphia / Morning star and key of David / Ephesus and Pergamum",
+      "Sardis / Amen and faithful and true witness / Ephesus and Pergamum",
+      "Sardis / Morning star and key of David / Smyrna and Philadelphia"
+    ],
+    "reference": "Revelation 3:7-13; Revelation 3:14; Revelation 2:1-3:22"
+  },
+  {
+    "id": "x98",
+    "difficulty": "hard",
+    "question": "Which church was told to buy white clothing and eye salve after claiming to be rich? Which two churches in Revelation receive no explicit rebuke in their messages? Which two images in Revelation 5 identify the one worthy to open the scroll?",
+    "options": [
+      "Laodicea / Smyrna and Philadelphia / Lion of Judah and slain Lamb",
+      "Laodicea / Ephesus and Pergamum / Eagle and serpent",
+      "Thyatira / Smyrna and Philadelphia / Eagle and serpent",
+      "Thyatira / Ephesus and Pergamum / Lion of Judah and slain Lamb"
+    ],
+    "reference": "Revelation 3:14-18; Revelation 2:1-3:22; Revelation 5:5-10"
+  },
+  {
+    "id": "x99",
+    "difficulty": "hard",
+    "question": "Which church was named as the place where Antipas was a faithful witness? Which two churches in Revelation receive no explicit rebuke in their messages? On which island did John receive the Revelation?",
+    "options": [
+      "Pergamos / Smyrna and Philadelphia / Patmos",
+      "Pergamos / Ephesus and Pergamum / Crete",
+      "Smyrna / Smyrna and Philadelphia / Crete",
+      "Smyrna / Ephesus and Pergamum / Patmos"
+    ],
+    "reference": "Revelation 2:12-13; Revelation 2:1-3:22; Revelation 1:9"
+  },
+  {
+    "id": "x100",
+    "difficulty": "hard",
+    "question": "In Revelation 21, whose names were written on the city's twelve foundations? How does Revelation 21:12-14 distinguish the names on gates and foundations? In Revelation 5:5-6, what does John hear announced and then see?",
+    "options": [
+      "The twelve apostles of the Lamb / Gates bear the tribes of Israel; foundations bear the apostles / The Lion of Judah announced; a slain Lamb seen",
+      "The twelve apostles of the Lamb / Gates bear apostles; foundations bear tribes / A slain Lamb announced; a lion seen",
+      "The twelve tribes of Israel / Gates bear the tribes of Israel; foundations bear the apostles / A slain Lamb announced; a lion seen",
+      "The twelve tribes of Israel / Gates bear apostles; foundations bear tribes / The Lion of Judah announced; a slain Lamb seen"
+    ],
+    "reference": "Revelation 21:12-14; Revelation 5:5-6"
+  },
+  {
+    "id": "story-hard-7",
+    "difficulty": "apologist",
+    "question": "Which woman served as a judge and prophetess when Barak was called to battle? Which judge is named immediately after Ehud in Judges?",
+    "options": [
+      "Deborah / Shamgar",
+      "Deborah / Gideon",
+      "Huldah / Shamgar",
+      "Huldah / Gideon"
+    ],
+    "reference": "Judges 4:4-9; Judges 3:30-31"
+  },
+  {
+    "id": "story-hard-8",
+    "difficulty": "apologist",
+    "question": "Which king began ruling Judah at eight and later ordered repairs to the temple? Which priest found the Book of the Law and gave it to Shaphan?",
+    "options": [
+      "Josiah / Hilkiah",
+      "Josiah / Abiathar",
+      "Hezekiah / Hilkiah",
+      "Hezekiah / Abiathar"
+    ],
+    "reference": "2 Kings 22:1-7; 2 Kings 22:8-10"
+  },
+  {
+    "id": "story-hard-9",
+    "difficulty": "apologist",
+    "question": "Who found the Book of the Law during the temple repairs under Josiah? Which priest found the law during Josiah's repairs, and which scribe read it to the king?",
+    "options": [
+      "Hilkiah / Hilkiah; Shaphan",
+      "Hilkiah / Abiathar; Baruch",
+      "Shaphan / Hilkiah; Shaphan",
+      "Shaphan / Abiathar; Baruch"
+    ],
+    "reference": "2 Kings 22:8-10; 2 Kings 22:3-10"
+  },
+  {
+    "id": "story-hard-10",
+    "difficulty": "apologist",
+    "question": "Which prophet was sent to confront David after his sin involving Bathsheba? Which son of David rebelled, and which adviser joined him after leaving David?",
+    "options": [
+      "Nathan / Absalom; Ahithophel",
+      "Nathan / Adonijah; Hushai",
+      "Gad / Absalom; Ahithophel",
+      "Gad / Adonijah; Hushai"
+    ],
+    "reference": "2 Samuel 12:1-13; 2 Samuel 15:1-12"
+  },
+  {
+    "id": "story-hard-11",
+    "difficulty": "apologist",
+    "question": "What illness did Publius's father have when Paul healed him on Malta? Which two people on Malta feature in the account of Paul's stay?",
+    "options": [
+      "Fever and dysentery / Publius and his father",
+      "Fever and dysentery / Sergius Paulus and Bar-Jesus",
+      "Blindness / Publius and his father",
+      "Blindness / Sergius Paulus and Bar-Jesus"
+    ],
+    "reference": "Acts 28:7-8; Acts 28:1-10"
+  },
+  {
+    "id": "story-hard-12",
+    "difficulty": "apologist",
+    "question": "Which governor heard Paul's appeal to Caesar? Which two rulers heard Paul's defense after his appeal process in Caesarea?",
+    "options": [
+      "Festus / Festus and Agrippa",
+      "Festus / Felix and Gallio",
+      "Felix / Festus and Agrippa",
+      "Felix / Felix and Gallio"
+    ],
+    "reference": "Acts 25:6-12; Acts 25:13-26:32"
+  },
+  {
+    "id": "story-hard-13",
+    "difficulty": "apologist",
+    "question": "Which king of northern Israel set up golden calves at Bethel and Dan? Which two kings are contrasted by the response to the young counselors in 1 Kings 12?",
+    "options": [
+      "Jeroboam / Rehoboam and Jeroboam",
+      "Jeroboam / David and Saul",
+      "Rehoboam / Rehoboam and Jeroboam",
+      "Rehoboam / David and Saul"
+    ],
+    "reference": "1 Kings 12:26-30; 1 Kings 12:1-20"
+  },
+  {
+    "id": "story-hard-14",
+    "difficulty": "apologist",
+    "question": "Which prophet anointed Jehu through a member of the prophetic company? What did Naaman do seven times to be cleansed?",
+    "options": [
+      "Elisha / Dipped in the Jordan",
+      "Elisha / Walked around Jericho",
+      "Elijah / Dipped in the Jordan",
+      "Elijah / Walked around Jericho"
+    ],
+    "reference": "2 Kings 9:1-6; 2 Kings 5:10-14"
+  },
+  {
+    "id": "story-hard-15",
+    "difficulty": "apologist",
+    "question": "Who was Timothy's grandmother, named alongside his mother Eunice? In 2 Timothy 2:11-13, what two paired conditions follow dying with Christ?",
+    "options": [
+      "Lois / Enduring leads to reigning; denying Him leads to being denied",
+      "Lois / Enduring leads to exile; denying Him leads to reigning",
+      "Lydia / Enduring leads to reigning; denying Him leads to being denied",
+      "Lydia / Enduring leads to exile; denying Him leads to reigning"
+    ],
+    "reference": "2 Timothy 1:5; 2 Timothy 2:11-13"
+  },
+  {
+    "id": "story-hard-16",
+    "difficulty": "apologist",
+    "question": "What baptism did Apollos know before Priscilla and Aquila instructed him further? Which two teachers instructed Apollos more accurately, and what limitation had Acts noted?",
+    "options": [
+      "John's baptism / Priscilla and Aquila; he knew only John's baptism",
+      "John's baptism / Paul and Silas; he knew only the law",
+      "The baptism of Cornelius / Priscilla and Aquila; he knew only John's baptism",
+      "The baptism of Cornelius / Paul and Silas; he knew only the law"
+    ],
+    "reference": "Acts 18:24-26; Acts 18:24-28"
+  },
+  {
+    "id": "story-hard-17",
+    "difficulty": "apologist",
+    "question": "Which judge asked God for a sign involving a wet fleece? Which woman served as a judge and prophetess when Barak was called to battle?",
+    "options": [
+      "Gideon / Deborah",
+      "Gideon / Huldah",
+      "Jephthah / Deborah",
+      "Jephthah / Huldah"
+    ],
+    "reference": "Judges 6:36-40; Judges 4:4-9"
+  },
+  {
+    "id": "story-hard-19",
+    "difficulty": "apologist",
+    "question": "Which high priest advised that one man should die for the people? Which friend did Jesus call out of the tomb after four days?",
+    "options": [
+      "Caiaphas / Lazarus",
+      "Caiaphas / Jairus",
+      "Zadok / Lazarus",
+      "Zadok / Jairus"
+    ],
+    "reference": "John 11:49-52; John 11:17, 43-44"
+  },
+  {
+    "id": "story-hard-20",
+    "difficulty": "apologist",
+    "question": "Which king spread the threatening letter from Sennacherib before the Lord? Who read the newly found book of the law to King Josiah?",
+    "options": [
+      "Hezekiah / Shaphan",
+      "Hezekiah / Hilkiah",
+      "Josiah / Shaphan",
+      "Josiah / Hilkiah"
+    ],
+    "reference": "2 Kings 19:14-19; 2 Kings 22:8-10"
+  },
+  {
+    "id": "story-hard-23",
+    "difficulty": "apologist",
+    "question": "Which two spies urged Israel to enter the land despite the fearful report? Which tribe did Gaddi son of Susi represent among the scouts?",
+    "options": [
+      "Joshua and Caleb / Manasseh",
+      "Joshua and Caleb / Ephraim",
+      "Aaron and Moses / Manasseh",
+      "Aaron and Moses / Ephraim"
+    ],
+    "reference": "Numbers 14:6-9; Numbers 13:11"
+  },
+  {
+    "id": "story-hard-24",
+    "difficulty": "apologist",
+    "question": "What did Jacob do when blessing Joseph's sons? In Genesis 48, which son received Jacob's right hand, and which was the firstborn?",
+    "options": [
+      "Placed his right hand on Ephraim / Ephraim; Manasseh",
+      "Placed his right hand on Ephraim / Manasseh; Ephraim",
+      "Placed his right hand on Manasseh / Ephraim; Manasseh",
+      "Placed his right hand on Manasseh / Manasseh; Ephraim"
+    ],
+    "reference": "Genesis 48:13-20"
+  },
+  {
+    "id": "story-hard-25",
+    "difficulty": "apologist",
+    "question": "Which prophet spoke to David about building a house for the Lord? How many sons and servants did Ziba have when David assigned him the land?",
+    "options": [
+      "Nathan / Fifteen sons and twenty servants",
+      "Nathan / Twenty sons and fifteen servants",
+      "Gad / Fifteen sons and twenty servants",
+      "Gad / Twenty sons and fifteen servants"
+    ],
+    "reference": "2 Samuel 7:1-17; 2 Samuel 9:9-10"
+  },
+  {
+    "id": "story-expert-7",
+    "difficulty": "hard",
+    "question": "Who did Paul send with Onesimus to carry news to the Colossians? In Colossians 4, whose relative is Mark identified as being? Which two descriptions of the written debt appear in Colossians 2:13-15?",
+    "options": [
+      "Tychicus / Barnabas's / It stood against us; God canceled it by nailing it to the cross",
+      "Tychicus / Luke's / It was owed to angels; God wrote it on stone",
+      "Epaphras / Barnabas's / It was owed to angels; God wrote it on stone",
+      "Epaphras / Luke's / It stood against us; God canceled it by nailing it to the cross"
+    ],
+    "reference": "Colossians 4:7-9; Colossians 4:10; Colossians 2:13-15"
+  },
+  {
+    "id": "story-expert-8",
+    "difficulty": "hard",
+    "question": "Which couple had a church meeting in their house and were called Paul's coworkers? Which church does Paul associate with Phoebe when commending her to the Romans? Which host sends greetings in Romans 16 as host of Paul and the whole church?",
+    "options": [
+      "Prisca and Aquila / Cenchreae / Gaius",
+      "Prisca and Aquila / Philippi / Jason",
+      "Andronicus and Junia / Cenchreae / Jason",
+      "Andronicus and Junia / Philippi / Gaius"
+    ],
+    "reference": "Romans 16:3-5; Romans 16:1-2; Romans 16:23"
+  },
+  {
+    "id": "story-expert-9",
+    "difficulty": "hard",
+    "question": "Who identifies himself as the person who wrote down Paul's letter to the Romans? Which couple had a church meeting in their house and were called Paul's coworkers? Which church does Paul associate with Phoebe when commending her to the Romans?",
+    "options": [
+      "Tertius / Prisca and Aquila / Cenchreae",
+      "Tertius / Andronicus and Junia / Philippi",
+      "Quartus / Prisca and Aquila / Philippi",
+      "Quartus / Andronicus and Junia / Cenchreae"
+    ],
+    "reference": "Romans 16:22-23; Romans 16:3-5; Romans 16:1-2"
+  },
+  {
+    "id": "story-expert-10",
+    "difficulty": "hard",
+    "question": "Where did Paul ask Timothy to collect his cloak from Carpus? Where did Paul say Titus had gone while Crescens went to Galatia? What was the name of Timothy's grandmother?",
+    "options": [
+      "Troas / Dalmatia / Lois",
+      "Troas / Nicopolis / Eunice",
+      "Ephesus / Dalmatia / Eunice",
+      "Ephesus / Nicopolis / Lois"
+    ],
+    "reference": "2 Timothy 4:13; 2 Timothy 4:10; 2 Timothy 1:5"
+  },
+  {
+    "id": "story-expert-11",
+    "difficulty": "hard",
+    "question": "Which evangelist in Caesarea had four unmarried daughters who prophesied? Which two people warned Paul of trouble in Jerusalem in Acts 21? What did Agabus bind with Paul's belt, and what did he predict?",
+    "options": [
+      "Philip / Agabus and the disciples at Tyre / His own hands and feet; Paul would be bound",
+      "Philip / Gamaliel and Cornelius / Paul's hands; the ship would sink",
+      "Stephen / Agabus and the disciples at Tyre / Paul's hands; the ship would sink",
+      "Stephen / Gamaliel and Cornelius / His own hands and feet; Paul would be bound"
+    ],
+    "reference": "Acts 21:8-9; Acts 21:4-14; Acts 21:10-11"
+  },
+  {
+    "id": "story-expert-12",
+    "difficulty": "hard",
+    "question": "Which Roman official welcomed Paul and his companions on Malta? Which two people on Malta feature in the account of Paul's stay? Which centurion and first port are named on Paul's voyage to Italy?",
+    "options": [
+      "Publius / Publius and his father / Julius — Sidon",
+      "Publius / Sergius Paulus and Bar-Jesus / Cornelius — Myra",
+      "Julius / Publius and his father / Cornelius — Myra",
+      "Julius / Sergius Paulus and Bar-Jesus / Julius — Sidon"
+    ],
+    "reference": "Acts 28:7-10; Acts 28:1-10; Acts 27:1-3"
+  },
+  {
+    "id": "story-expert-13",
+    "difficulty": "hard",
+    "question": "Which church does Paul associate with Phoebe when commending her to the Romans? Who identifies himself as the writer of the Romans letter in its closing greetings? Which two coworkers risked their lives for Paul and hosted a church in their house?",
+    "options": [
+      "Cenchreae / Tertius / Prisca and Aquila",
+      "Cenchreae / Quartus / Andronicus and Junia",
+      "Philippi / Tertius / Andronicus and Junia",
+      "Philippi / Quartus / Prisca and Aquila"
+    ],
+    "reference": "Romans 16:1-2; Romans 16:21-23; Romans 16:3-5"
+  },
+  {
+    "id": "story-expert-14",
+    "difficulty": "hard",
+    "question": "Who did Paul ask Titus to help on their journey, making sure they lacked nothing? Where did Paul plan to spend the winter when asking Titus to come? Which two acts does Titus 3:4-7 say are not the basis and the means of salvation respectively?",
+    "options": [
+      "Zenas and Apollos / Nicopolis / Righteous works are not the basis; renewal by the Spirit is the means described",
+      "Zenas and Apollos / Dalmatia / Faith is not the basis; temple sacrifice is the means",
+      "Artemas and Tychicus / Nicopolis / Faith is not the basis; temple sacrifice is the means",
+      "Artemas and Tychicus / Dalmatia / Righteous works are not the basis; renewal by the Spirit is the means described"
+    ],
+    "reference": "Titus 3:12-13; Titus 3:12; Titus 3:4-7"
+  },
+  {
+    "id": "story-expert-15",
+    "difficulty": "hard",
+    "question": "What two titles does Hebrews associate with Melchizedek? What two changes does Hebrews 7 explicitly connect when discussing a different priest? In Hebrews 7:4-10, why does the writer say Levi paid a tithe through Abraham?",
+    "options": [
+      "King of righteousness and king of peace / A change of priesthood and a change of law / Levi was still in his ancestor when Melchizedek met Abraham",
+      "King of righteousness and king of peace / A change of king and a change of land / Levi personally gave Melchizedek a tenth",
+      "King of Judah and priest of Levi / A change of priesthood and a change of law / Levi personally gave Melchizedek a tenth",
+      "King of Judah and priest of Levi / A change of king and a change of land / Levi was still in his ancestor when Melchizedek met Abraham"
+    ],
+    "reference": "Hebrews 7:1-2; Hebrews 7:11-14; Hebrews 7:4-10"
+  },
+  {
+    "id": "story-expert-17",
+    "difficulty": "hard",
+    "question": "Which church in Revelation was told it had little strength but had kept Christ's word? Which two images identify Jesus in the message to Laodicea? What two details connect the scroll's seals to the Lamb's worthiness in Revelation 5?",
+    "options": [
+      "Philadelphia / Amen and faithful and true witness / No one could open it at first; the Lamb is praised for being slain",
+      "Philadelphia / Morning star and key of David / An angel opened it first; the Lamb sealed it again",
+      "Sardis / Amen and faithful and true witness / An angel opened it first; the Lamb sealed it again",
+      "Sardis / Morning star and key of David / No one could open it at first; the Lamb is praised for being slain"
+    ],
+    "reference": "Revelation 3:7-13; Revelation 3:14; Revelation 5:1-10"
+  },
+  {
+    "id": "story-expert-18",
+    "difficulty": "hard",
+    "question": "Which church in Revelation was warned about being lukewarm? Which two churches in Revelation receive no explicit rebuke in their messages? Which two images in Revelation 5 identify the one worthy to open the scroll?",
+    "options": [
+      "Laodicea / Smyrna and Philadelphia / Lion of Judah and slain Lamb",
+      "Laodicea / Ephesus and Pergamum / Eagle and serpent",
+      "Smyrna / Smyrna and Philadelphia / Eagle and serpent",
+      "Smyrna / Ephesus and Pergamum / Lion of Judah and slain Lamb"
+    ],
+    "reference": "Revelation 3:14-19; Revelation 2:1-3:22; Revelation 5:5-10"
+  },
+  {
+    "id": "story-expert-19",
+    "difficulty": "hard",
+    "question": "What did the returned exiles rebuild under Nehemiah's leadership? Which three men opposed Nehemiah's rebuilding of Jerusalem's wall? Who was the Persian king who gave Nehemiah letters for safe passage?",
+    "options": [
+      "The wall of Jerusalem / Sanballat, Tobiah and Geshem / Artaxerxes",
+      "The wall of Jerusalem / Ezra, Haggai and Zechariah / Cyrus",
+      "The ark of the covenant / Sanballat, Tobiah and Geshem / Cyrus",
+      "The ark of the covenant / Ezra, Haggai and Zechariah / Artaxerxes"
+    ],
+    "reference": "Nehemiah 2:17-18; 6:15; Nehemiah 2:19; Nehemiah 2:1-9"
+  },
+  {
+    "id": "story-expert-20",
+    "difficulty": "hard",
+    "question": "Which scribe read the Law aloud to the people at the Water Gate? Which men opposed Nehemiah's work and mocked the wall in Nehemiah 4? Which two requests did Nehemiah make after the king noticed his sadness?",
+    "options": [
+      "Ezra / Sanballat and Tobiah / Leave to rebuild Jerusalem; letters for safe passage and timber",
+      "Ezra / Ezra and Eliashib / A priesthood; a scroll of Isaiah",
+      "Nehemiah / Sanballat and Tobiah / A priesthood; a scroll of Isaiah",
+      "Nehemiah / Ezra and Eliashib / Leave to rebuild Jerusalem; letters for safe passage and timber"
+    ],
+    "reference": "Nehemiah 8:1-8; Nehemiah 4:1-8; Nehemiah 2:1-9"
+  },
+  {
+    "id": "story-expert-21",
+    "difficulty": "hard",
+    "question": "Who did the Lord send to lay hands on Saul in Damascus? Who laid hands on Saul in Damascus, and what happened to his sight? What did Paul see on the road near Damascus?",
+    "options": [
+      "Ananias / Ananias; something like scales fell from his eyes / A light from heaven",
+      "Ananias / Barnabas; he saw a vision of Rome / A burning bush",
+      "Barnabas / Ananias; something like scales fell from his eyes / A burning bush",
+      "Barnabas / Barnabas; he saw a vision of Rome / A light from heaven"
+    ],
+    "reference": "Acts 9:10-18; Acts 9:3-4"
+  },
+  {
+    "id": "story-expert-22",
+    "difficulty": "hard",
+    "question": "Which couple took money from a property sale and misrepresented the amount to the apostles? What did the believers in Acts pray for after Peter and John were released? Which two figures did Stephen discuss immediately before Moses in his defense?",
+    "options": [
+      "Ananias and Sapphira / Boldness to speak God's word / Joseph and Pharaoh",
+      "Ananias and Sapphira / A new Roman governor / Abraham and Isaac",
+      "Priscilla and Aquila / Boldness to speak God's word / Abraham and Isaac",
+      "Priscilla and Aquila / A new Roman governor / Joseph and Pharaoh"
+    ],
+    "reference": "Acts 5:1-10; Acts 4:23-31; Acts 7:9-22"
+  },
+  {
+    "id": "story-expert-23",
+    "difficulty": "hard",
+    "question": "Which two members of Paul's traveling group were from Thessalonica? Which young man fell from a window while Paul was preaching? Which evangelist hosted Paul in Caesarea and had four prophesying daughters?",
+    "options": [
+      "Aristarchus and Secundus / Eutychus / Philip",
+      "Aristarchus and Secundus / Onesimus / Stephen",
+      "Tychicus and Trophimus / Eutychus / Stephen",
+      "Tychicus and Trophimus / Onesimus / Philip"
+    ],
+    "reference": "Acts 20:4; Acts 20:9; Acts 21:8-11"
+  },
+  {
+    "id": "story-expert-24",
+    "difficulty": "hard",
+    "question": "Which church in Revelation was praised for rejecting the teaching of the Nicolaitans? Which two churches in Revelation receive no explicit rebuke in their messages? How many churches are addressed in Revelation chapters 2 and 3?",
+    "options": [
+      "Ephesus / Smyrna and Philadelphia / 7",
+      "Ephesus / Ephesus and Pergamum / 12",
+      "Sardis / Smyrna and Philadelphia / 12",
+      "Sardis / Ephesus and Pergamum / 7"
+    ],
+    "reference": "Revelation 2:1-6; Revelation 2:1-3:22; Revelation 1:11"
+  },
+  {
+    "id": "story-expert-25",
+    "difficulty": "hard",
+    "question": "What did Paul say he had left with Carpus in Troas besides his cloak? Where did Paul say Titus had gone while Crescens went to Galatia? Who was Timothy's grandmother, named alongside his mother Eunice?",
+    "options": [
+      "Books, especially the parchments / Dalmatia / Lois",
+      "Books, especially the parchments / Nicopolis / Lydia",
+      "A purse and sandals / Dalmatia / Lydia",
+      "A purse and sandals / Nicopolis / Lois"
+    ],
+    "reference": "2 Timothy 4:13; 2 Timothy 4:10; 2 Timothy 1:5"
+  },
+  {
+    "id": "faith-hard-1",
+    "difficulty": "apologist",
+    "question": "According to Hebrews, why did Jesus share in humanity's flesh and blood? According to Hebrews, why is Jesus able to help those who are tempted?",
+    "options": [
+      "To deliver those held in slavery by fear of death / He suffered when He was tempted",
+      "To deliver those held in slavery by fear of death / He never experienced suffering",
+      "To establish a Roman kingdom / He suffered when He was tempted",
+      "To establish a Roman kingdom / He never experienced suffering"
+    ],
+    "reference": "Hebrews 2:14-18; Hebrews 2:17-18"
+  },
+  {
+    "id": "faith-hard-2",
+    "difficulty": "apologist",
+    "question": "In Romans 4, whose faith was counted as righteousness before he was circumcised? In Romans 4, which came first for Abraham, being counted righteous or circumcision?",
+    "options": [
+      "Abraham's / Being counted righteous",
+      "Abraham's / Circumcision",
+      "Moses' / Being counted righteous",
+      "Moses' / Circumcision"
+    ],
+    "reference": "Romans 4:9-12"
+  },
+  {
+    "id": "faith-hard-3",
+    "difficulty": "apologist",
+    "question": "What question led to the gathering of apostles and elders in Jerusalem? At the Jerusalem gathering, whose account of Gentiles receiving the Spirit did Peter describe?",
+    "options": [
+      "Whether Gentile believers must be circumcised / His own experience with Gentiles",
+      "Whether Gentile believers must be circumcised / Paul's experience in Rome",
+      "Whether Paul could visit Rome / His own experience with Gentiles",
+      "Whether Paul could visit Rome / Paul's experience in Rome"
+    ],
+    "reference": "Acts 15:1-6; Acts 15:7-9; 10:44-48"
+  },
+  {
+    "id": "faith-hard-4",
+    "difficulty": "apologist",
+    "question": "Who reported signs and wonders among the Gentiles at the Jerusalem gathering? Which prophet did James cite at the Jerusalem council regarding Gentiles?",
+    "options": [
+      "Paul and Barnabas / Amos",
+      "Paul and Barnabas / Isaiah",
+      "Peter and John / Amos",
+      "Peter and John / Isaiah"
+    ],
+    "reference": "Acts 15:12; Acts 15:13-18; Amos 9:11-12"
+  },
+  {
+    "id": "faith-hard-5",
+    "difficulty": "apologist",
+    "question": "According to Philippians 2, what form did Christ take when He humbled Himself? What two movements structure Paul's description of Christ in Philippians 2:6-11?",
+    "options": [
+      "The form of a servant / Humbling to death; exaltation by God",
+      "The form of a servant / Exaltation to death; humiliation by God",
+      "The form of a Roman ruler / Humbling to death; exaltation by God",
+      "The form of a Roman ruler / Exaltation to death; humiliation by God"
+    ],
+    "reference": "Philippians 2:5-8; Philippians 2:6-11"
+  },
+  {
+    "id": "faith-hard-6",
+    "difficulty": "apologist",
+    "question": "What does Paul say the one man's obedience brings in contrast to Adam's disobedience? What two contrasts does Romans 5:15-19 draw between Adam and Christ?",
+    "options": [
+      "Righteousness for many / One trespass brought condemnation; one righteous act brings justification",
+      "Righteousness for many / One trespass brought justification; one righteous act brought condemnation",
+      "An earthly kingdom / One trespass brought condemnation; one righteous act brings justification",
+      "An earthly kingdom / One trespass brought justification; one righteous act brought condemnation"
+    ],
+    "reference": "Romans 5:18-19; Romans 5:12-19"
+  },
+  {
+    "id": "faith-expert-1",
+    "difficulty": "hard",
+    "question": "According to Hebrews, why is Jesus able to help those who are tempted? According to Hebrews, why did Jesus share in humanity's flesh and blood? Which two wilderness failures does Hebrews 4 connect to the promise of entering rest?",
+    "options": [
+      "He suffered when He was tempted / To deliver those held in slavery by fear of death / Unbelief in the wilderness; failure to enter rest",
+      "He suffered when He was tempted / To establish a Roman kingdom / Lack of food; failure to build the ark",
+      "He never experienced suffering / To deliver those held in slavery by fear of death / Lack of food; failure to build the ark",
+      "He never experienced suffering / To establish a Roman kingdom / Unbelief in the wilderness; failure to enter rest"
+    ],
+    "reference": "Hebrews 2:17-18; Hebrews 2:14-18; Hebrews 3:16-4:3"
+  },
+  {
+    "id": "faith-expert-2",
+    "difficulty": "hard",
+    "question": "In 1 Corinthians 15, what does Paul say follows Christ's resurrection for those who belong to Him? What two bodies does Paul contrast in the seed illustration in 1 Corinthians 15? Which two stages of resurrection does Paul order in 1 Corinthians 15:23?",
+    "options": [
+      "Their resurrection at His coming / A natural body and a spiritual body / Christ the firstfruits; those belonging to Him at His coming",
+      "Their resurrection at His coming / A priestly body and a royal body / Believers first; Christ after the judgment",
+      "A return to the law of Moses / A natural body and a spiritual body / Believers first; Christ after the judgment",
+      "A return to the law of Moses / A priestly body and a royal body / Christ the firstfruits; those belonging to Him at His coming"
+    ],
+    "reference": "1 Corinthians 15:20-23; 1 Corinthians 15:35-49; 1 Corinthians 15:20-28"
+  },
+  {
+    "id": "faith-expert-3",
+    "difficulty": "hard",
+    "question": "At the Jerusalem gathering, whose account of Gentiles receiving the Spirit did Peter describe? Who reported signs and wonders among the Gentiles at the Jerusalem gathering? What question led to the gathering of apostles and elders in Jerusalem?",
+    "options": [
+      "His own experience with Gentiles / Paul and Barnabas / Whether Gentile believers must be circumcised",
+      "His own experience with Gentiles / Peter and John / Whether Paul could visit Rome",
+      "Paul's experience in Rome / Paul and Barnabas / Whether Paul could visit Rome",
+      "Paul's experience in Rome / Peter and John / Whether Gentile believers must be circumcised"
+    ],
+    "reference": "Acts 15:7-9; 10:44-48; Acts 15:12; Acts 15:1-6"
+  },
+  {
+    "id": "faith-expert-4",
+    "difficulty": "hard",
+    "question": "Which prophet did James cite when speaking about Gentiles seeking the Lord at the Jerusalem gathering? Which two delegates carried the Jerusalem letter with Paul and Barnabas? Which two questions were settled or addressed by the Jerusalem letter in Acts 15?",
+    "options": [
+      "Amos / Judas Barsabas and Silas / Circumcision for salvation; abstention from specified practices",
+      "Amos / Timothy and Titus / The date of Passover; the location of the temple",
+      "Isaiah / Judas Barsabas and Silas / The date of Passover; the location of the temple",
+      "Isaiah / Timothy and Titus / Circumcision for salvation; abstention from specified practices"
+    ],
+    "reference": "Acts 15:13-18; Amos 9:11-12; Acts 15:22-32; Acts 15:1-29"
+  },
+  {
+    "id": "faith-expert-5",
+    "difficulty": "hard",
+    "question": "According to Romans 6, what does baptism into Christ's death point toward for believers? Which two chapters in Romans link baptism into Christ's death with the hope of bodily resurrection? What two outcomes does Paul contrast as wages and gift in Romans 6?",
+    "options": [
+      "Walking in newness of life / Romans 6 and Romans 8 / Death; eternal life in Christ",
+      "Walking in newness of life / Romans 2 and Romans 4 / Poverty; earthly wealth",
+      "Becoming members of Levi / Romans 6 and Romans 8 / Poverty; earthly wealth",
+      "Becoming members of Levi / Romans 2 and Romans 4 / Death; eternal life in Christ"
+    ],
+    "reference": "Romans 6:3-4; Romans 6:3-11; 8:11,23; Romans 6:20-23"
+  },
+  {
+    "id": "faith-expert-6",
+    "difficulty": "hard",
+    "question": "In Colossians 1, how does Paul say God made peace through Christ? How does Colossians 1:19-22 relate cosmic reconciliation to the readers' experience? Which coworker did Paul send with Onesimus to report news to Colossae?",
+    "options": [
+      "Through the blood of His cross / Peace through the cross is followed by reconciliation of formerly alienated readers / Tychicus",
+      "Through the blood of His cross / Peace through the law makes the readers earthly kings / Epaphras",
+      "Through the rebuilding of the temple / Peace through the cross is followed by reconciliation of formerly alienated readers / Epaphras",
+      "Through the rebuilding of the temple / Peace through the law makes the readers earthly kings / Tychicus"
+    ],
+    "reference": "Colossians 1:19-20; Colossians 1:19-22; Colossians 4:7-9"
+  }
+]

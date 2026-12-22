@@ -63,7 +63,7 @@ export default function ShareInvite({ profile, onProfileChange }: {
         <button type="button" onClick={() => dialog.current?.close()} aria-label="Close invite" className="close-invite">×</button>
       </div>
       {!id ? <form className="mt-4 grid gap-3" onSubmit={e => { e.preventDefault(); void create(); }}>
-        <p className="text-sm">Invite a friend from another church to play the same five questions.</p>
+        <p className="text-sm">Invite a friend to play the same five questions.</p>
         <label className="admin-filter">Your player name
           <input className="admin-input" value={name} maxLength={40} required placeholder="Name your friend will see" onChange={e => setName(e.target.value)} />
         </label>

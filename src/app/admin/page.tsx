@@ -8,6 +8,7 @@ import SocialGraphics from "@/components/SocialGraphics";
 import QuestionManager from "@/components/QuestionManager";
 import AdminProgression from "@/components/AdminProgression";
 import AdminReferrals from "@/components/AdminReferrals";
+import AdminWeeklyMonitor from "@/components/AdminWeeklyMonitor";
 import SectionArt from "@/components/SectionArt";
 import { ActivityLog, CommunityInsights, LiveDetails, TableTotal, useTableInsight } from "@/components/AdminInsights";
 import { COUNTRIES } from "@/lib/locations";
@@ -109,6 +110,7 @@ const sections = [
   { key: "logs", label: "Activity log", description: "Recent platform events", icon: "list" },
   { key: "activities", label: "Activities", description: "Review game records", icon: "list" },
   { key: "leaderboard", label: "Leaderboard", description: "Church standings", icon: "trophy" },
+  { key: "weekly", label: "Weekly monitor", description: "Cycles and player leaders", icon: "pulse" },
   { key: "questions", label: "Question bank", description: "Manage quiz questions", icon: "list" },
   { key: "graphics", label: "Social graphics", description: "Create shareable stats", icon: "chart" },
   { key: "visitors", label: "Visitors", description: "Traffic and browser IDs", icon: "visitors" },
@@ -229,6 +231,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
     {tab === "stats" && <GameStatsPanel refresh={refresh} />}
     {tab === "activities" && <ActivityTable refresh={refresh} />}
     {tab === "leaderboard" && <LeaderboardTable refresh={refresh} />}
+    {tab === "weekly" && <AdminWeeklyMonitor refresh={refresh} />}
     {tab === "graphics" && <SocialGraphics refresh={refresh} />}
     {tab === "questions" && <QuestionManager refresh={refresh} />}
     {tab === "visitors" && <section className="admin-panel grid gap-3">
@@ -348,7 +351,7 @@ function ActivityTable({ refresh }: { refresh: number }) {
       </label>
       <label className="admin-filter">Level
         <select className="admin-input" value={level} onChange={e => { setLevel(e.target.value); reset(); }}>
-          <option value="">All levels</option>{insight.data?.levels.map(v => <option key={v} value={v}>{{ easy: "Beginner", medium: "Enthusiast", hard: "Theologian", expert: "Elder", legacy: "Legacy" }[v] ?? v}</option>)}
+          <option value="">All levels</option>{insight.data?.levels.map(v => <option key={v} value={v}>{{ easy: "Beginner", medium: "Enthusiast", apologist: "Apologist", hard: "Theologian", expert: "Elder", legacy: "Legacy" }[v] ?? v}</option>)}
         </select>
       </label>
       <CountryFilter value={country} countries={insight.data?.countries ?? []} onChange={(value) => { setCountry(value); reset(); }} />
@@ -395,7 +398,7 @@ function CountryFilter({ value, onChange, countries }: { value: string; onChange
 
 const boardLabels: Record<StandingKey, string> = {
   all: "All time", solo: "Solo", battle: "Challenges", easy: "Beginner",
-  medium: "Enthusiast", hard: "Theologian", expert: "Elder",
+  medium: "Enthusiast", apologist: "Apologist", hard: "Theologian", expert: "Elder",
 };
 const boardKeys = Object.keys(boardLabels) as StandingKey[];
 
@@ -503,7 +506,7 @@ function ActivityModal({ row, onClose, onSave }: { row: Activity; onClose: () =>
           </select>
         </label>
         <label className="admin-filter">Points
-          <input className="admin-input" type="number" required min={0} max={row.scoringVersion === 5 ? 5 * (({ easy: 1, medium: 2, hard: 3, expert: 4 } as Record<string, number>)[row.level ?? "easy"] ?? 1) : row.scoringVersion === 4 ? 25 : row.scoringVersion >= 2 ? 5 : row.mode === "solo" ? 950 : 1050}
+          <input className="admin-input" type="number" required min={0} max={row.scoringVersion >= 6 ? 5 * (({ easy: 1, medium: 2, apologist: 3, hard: 4, expert: 5 } as Record<string, number>)[row.level ?? "easy"] ?? 1) : row.scoringVersion === 5 ? 5 * (({ easy: 1, medium: 2, hard: 3, expert: 4 } as Record<string, number>)[row.level ?? "easy"] ?? 1) : row.scoringVersion === 4 ? 25 : row.scoringVersion >= 2 ? 5 : row.mode === "solo" ? 950 : 1050}
             value={draft.points} onChange={(e) => setDraft({ ...draft, points: Number(e.target.value) })} />
         </label>
         {row.mode === "battle" && <label><input type="checkbox" checked={draft.won} onChange={(e) => setDraft({ ...draft, won: e.target.checked })} /> Battle win</label>}

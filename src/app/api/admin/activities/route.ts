@@ -18,7 +18,7 @@ export async function GET(request: Request) {
     const search = (params.get("search") ?? "").trim().slice(0, 100);
     if (!ACTIVITY_SORTS.includes(sort as ActivitySort) || !["asc", "desc"].includes(direction)
       || !["", "solo", "battle"].includes(filter) || !["", "active", "voided"].includes(status)
-      || !["", "easy", "medium", "hard", "expert", "legacy"].includes(level)
+      || !["", "easy", "medium", "apologist", "hard", "expert", "legacy"].includes(level)
       || country.length > 80) {
       return NextResponse.json({ error: "Invalid table options." }, { status: 400, headers });
     }
