@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import TopBar from "@/components/TopBar";
 import FeatureBanner from "@/components/FeatureBanner";
+import SectionArt from "@/components/SectionArt";
 
 type Church = { key: string; name: string; points: number };
 type Board = { week: string; endsAt: string; churches: Church[]; previous: { week: string; leaders: Church[] } };
@@ -35,14 +36,15 @@ export default function LeaderboardPage() {
     {error && <p role="alert" className="admin-error">{error} <button className="underline" onClick={() => setRefresh(n => n + 1)}>Retry</button></p>}
     {!board && !error && <p role="status">Loading standings…</p>}
     {board && <>
-      <section className="standing-summary">
+      {board.previous.leaders.length > 0 && <section className="standing-summary">
+        <SectionArt kind="standing" />
         <div className="standing-copy"><p className="standing-label">Last week’s leader</p>
-          <strong>{board.previous.leaders.map(c => c.name).join(", ") || "No scores recorded"}</strong>
+          <strong>{board.previous.leaders.map(c => c.name).join(", ")}</strong>
           {board.previous.leaders.length > 0 && <p>{board.previous.leaders[0].points.toLocaleString()} points · Week of {board.previous.week}</p>}
         </div>
-      </section>
+      </section>}
       <section className="admin-panel grid gap-3">
-        <h3 className="text-xl font-black">Top 10 this week</h3>
+        <div className="section-title"><SectionArt kind="standing" /><h3 className="text-xl font-black">Top 10 this week</h3></div>
         <p className="admin-note">Next reset {new Date(board.endsAt).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}</p>
         {!board.churches.length && <p>No church scores yet. Play a game to get started.</p>}
         {board.churches.slice(0, 10).map(c => {

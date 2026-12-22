@@ -9,6 +9,9 @@ import SectionArt from "./SectionArt";
 export default function MyDenominationRank({ profile }: { profile: Profile }) {
   const [standing, setStanding] = useState<{ rank: number; points: number } | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [weekly, setWeekly] = useState<{ rank: number; points: number; leading: boolean } | null>(null);
+  const [endsAt, setEndsAt] = useState(0);
+  const [now, setNow] = useState(0);
   useEffect(() => {
     if (!firebaseConfigured) return;
     let active = true;
@@ -24,6 +27,25 @@ export default function MyDenominationRank({ profile }: { profile: Profile }) {
     window.addEventListener("focus", load);
     return () => { active = false; clearInterval(timer); window.removeEventListener("focus", load); };
   }, [profile]);
+  useEffect(() => {
+    if (!firebaseConfigured) return;
+    let active = true;
+    const load = async () => {
+      try {
+        const res = await fetch("/api/weekly-leaderboard?church=" + encodeURIComponent(profile.denomKey), { cache: "no-store" });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        if (active) { setWeekly(data.churchStanding ?? null); setEndsAt(Date.parse(data.endsAt)); setNow(Date.now()); }
+      } catch { if (active) { setWeekly(null); setEndsAt(0); } }
+    };
+    void load();
+    const refresh = setInterval(load, 60_000);
+    const clock = setInterval(() => setNow(Date.now()), 15_000);
+    window.addEventListener("focus", load);
+    return () => { active = false; clearInterval(refresh); clearInterval(clock); window.removeEventListener("focus", load); };
+  }, [profile.denomKey]);
+  const minutes = Math.max(0, Math.ceil((endsAt - now) / 60_000));
+  const remaining = `${Math.floor(minutes / 1440)}d ${Math.floor(minutes % 1440 / 60)}h ${minutes % 60}m`;
   return <section className="standing-summary" aria-label="All-time church standing">
     <SectionArt kind="standing" />
     <div className="standing-copy"><p className="standing-label">All-time church standing</p>
@@ -32,5 +54,11 @@ export default function MyDenominationRank({ profile }: { profile: Profile }) {
         status === "error" ? "Rank temporarily unavailable" : standing ? standing.points.toLocaleString() + " points" : "Play a round to earn a rank"}</p>
     </div>
     {standing && status === "ready" && <span className="standing-rank">#{standing.rank.toLocaleString()}</span>}
+    {endsAt > now && <div className="weekly-race">
+      <div><strong>{weekly?.leading ? "Leading this week!" : weekly ? `Weekly rank #${weekly.rank}` : "This week’s race"}</strong>
+        <p>{weekly?.leading ? "Keep your church on top before the week ends."
+          : weekly ? "Play to move your church up the standings." : "Play a scored round to join the weekly standings."}</p></div>
+      <span className="race-clock" aria-label="Time left this week">{remaining} left</span>
+    </div>}
   </section>;
 }

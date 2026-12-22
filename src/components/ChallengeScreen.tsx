@@ -14,6 +14,7 @@ import { LEVEL_INFO } from "@/lib/questions";
 import { DIFFICULTY_UNLOCK } from "@/lib/game-unlocks";
 import { usePlayerLevel } from "@/lib/use-player-level";
 import GameMenuLink from "./GameMenuLink";
+import SectionArt from "./SectionArt";
 
 export default function ChallengeScreen({ id }: { id: string }) {
   const router = useRouter();
@@ -80,7 +81,7 @@ export default function ChallengeScreen({ id }: { id: string }) {
     {!firebaseConfigured && <p role="alert">Online challenges are unavailable until Firebase is configured.</p>}
     {valid && loaded && !profile && <section className="admin-panel grid gap-3">
       <h2 className="text-xl font-black">Set up your player profile</h2>
-      <p>Choose your church to join your friend’s challenge.</p>
+      <div className="section-title"><SectionArt kind="profile" /><p>Choose your church to join your friend’s challenge.</p></div>
       <Link className="invite-action" href={`/?challenge=${id}`}>Set up and continue</Link>
     </section>}
     {error && <p className="admin-error" role="alert">{error}</p>}
@@ -89,7 +90,8 @@ export default function ChallengeScreen({ id }: { id: string }) {
       <h2 className="text-2xl font-black">{uid === challenge.hostUid ? "Your friend challenge" : `${challenge.host.displayName} challenged you`}</h2>
     </FeatureBanner>}
     {challenge && <section className="admin-panel grid gap-4">
-      <p>{challenge.host.denomName} · {LEVEL_INFO[challenge.level]?.name} · 5 questions</p>
+      <div className="section-title"><SectionArt kind="quiz" />
+        <p>{challenge.host.denomName} · {LEVEL_INFO[challenge.level]?.name} · 5 questions</p></div>
       {challenge.kind === "friendly" && <p className="admin-note">Both players confirm before the quiz starts. Friendly duels do not change church rankings.</p>}
       {challenge.status === "cancelled" || expired ? <p>This challenge is no longer available.</p>
         : challenge.status === "active" ? <p>This challenge has already started.</p>

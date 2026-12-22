@@ -1193,3 +1193,133 @@ details > summary:focus-visible { outline: 2px solid var(--accent); outline-offs
 @media (max-width: 850px) {
   .admin-navigation { position: static; height: auto; }
 }
+
+/* Shared page headers and illustrated difficulty choices */
+.app-topbar {
+  min-height: 62px;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.app-topbar h1 { letter-spacing: -.025em; }
+.admin-topbar {
+  margin: 8px 12px 12px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+}
+.difficulty-picker {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.difficulty-picker legend {
+  padding: 0 7px;
+  color: var(--ink);
+  background: var(--surface);
+  border-radius: 8px;
+}
+.difficulty-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.difficulty-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  min-height: 76px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--soft);
+  color: var(--ink);
+  cursor: pointer;
+}
+.difficulty-card input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.difficulty-card:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px; }
+.difficulty-card[data-selected="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--violet-tint);
+  color: var(--violet-ink);
+}
+.difficulty-card[data-locked="true"] { cursor: default; background: var(--surface); }
+.difficulty-art { width: clamp(38px, 9vw, 66px); flex-shrink: 0; }
+.difficulty-copy { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.difficulty-copy strong { font-size: .95rem; font-weight: 900; line-height: 1.2; }
+.difficulty-copy small { font-size: .72rem; font-weight: 700; color: var(--muted); }
+.difficulty-copy .difficulty-lock { color: var(--accent); }
+.difficulty-indicator {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-size: .7rem;
+  font-weight: 900;
+  color: var(--muted);
+}
+.difficulty-card[data-selected="true"] .difficulty-indicator {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+}
+.round-summary {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 10px 24px -18px var(--shadow-color);
+}
+.weekly-race {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  padding-top: 9px;
+  border-top: 1px solid var(--gold-edge);
+}
+.weekly-race strong { font-size: .9rem; font-weight: 900; }
+.weekly-race p { font-size: .78rem; }
+.race-clock {
+  padding: 5px 9px;
+  border: 1px solid var(--gold-edge);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: .75rem;
+  font-weight: 850;
+  white-space: nowrap;
+}
+.standing-summary:has(.weekly-race) { flex-wrap: wrap; padding: 14px; }
+@media (max-width: 560px) {
+  .app-topbar { padding: 12px; border-radius: 18px; min-height: 54px; }
+  .difficulty-picker { padding: 10px; border-radius: 18px; }
+  .difficulty-grid { gap: 7px; }
+  .difficulty-card { gap: 5px; padding: 8px 6px; min-height: 70px; }
+  .difficulty-indicator { width: 15px; height: 15px; }
+  .difficulty-copy strong { font-size: .82rem; }
+  .difficulty-copy small { font-size: .66rem; }
+}
+@media (max-width: 360px) {
+  .difficulty-grid { grid-template-columns: 1fr; }
+}

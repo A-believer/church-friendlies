@@ -49,6 +49,24 @@ async function firestore(path, init) {
 }
 const weekly = load("src/lib/weekly-leaderboard.ts", { "./admin-firestore": { firestore }, "./weekly-season": season });
 async function main() {
+  let calls = [];
+  const current = { week: season.weekId(), churches: [
+    { key: "one", name: "One", points: 10 }, { key: "two", name: "Two", points: 10 },
+    { key: "three", name: "Three", points: 5 },
+  ] };
+  const route = load("src/app/api/weekly-leaderboard/route.ts", {
+    "@/lib/weekly-season": season,
+    "@/lib/weekly-leaderboard": { weeklyReport: async week => {
+      calls.push(week); return week ? { week, churches: [] } : current;
+    } },
+  });
+  const standing = async key => (await route.GET(new Request("https://example.test/api/weekly-leaderboard?church=" + key))).json();
+  assert.deepEqual((await standing("two")).churchStanding, { rank: 1, points: 10, leading: true });
+  assert.deepEqual((await standing("three")).churchStanding, { rank: 3, points: 5, leading: false });
+  assert.equal((await standing("missing")).churchStanding, null);
+  assert.ok(calls.every(week => week === undefined));
+  const board = await (await route.GET(new Request("https://example.test/api/weekly-leaderboard"))).json();
+  assert.deepEqual(board.previous.leaders, []);
   const live = await weekly.calculateWeek(week);
   assert.equal(live.metrics.games, 301);
   assert.equal(live.metrics.penalizedGames, 1);
