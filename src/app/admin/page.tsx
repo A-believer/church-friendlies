@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import BrandMark from "@/components/BrandMark";
+import { DonateButton } from "@/components/AppSupport";
 import GameStatsPanel from "@/components/GameStatsPanel";
 import SocialGraphics from "@/components/SocialGraphics";
 import QuestionManager from "@/components/QuestionManager";
@@ -87,6 +88,7 @@ export default function AdminPage() {
     <header className="admin-topbar">
       <Link href="/" className="admin-brand"><BrandMark size={34} /><span>Church Friendlies</span></Link>
       <span className="admin-topbar-label">Administration</span>
+      <DonateButton />
     </header>
     {error && <p role="alert" className="admin-error">{error}</p>}
     {auth === "checking" && <p role="status">Checking session…</p>}

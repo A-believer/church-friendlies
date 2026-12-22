@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import BrandMark from "./BrandMark";
+import { DonateButton } from "./AppSupport";
 
 export default function HomeHero() {
   const art = useRef<SVGSVGElement>(null);
@@ -23,7 +24,10 @@ export default function HomeHero() {
 
   return <section className="home-hero">
     <div className="hero-copy">
-      <p className="hero-brand"><BrandMark size={36} /> Church Friendlies</p>
+      <div className="hero-brand-row">
+        <p className="hero-brand"><BrandMark size={36} /> Church Friendlies</p>
+        <DonateButton />
+      </div>
       <h1>Play the Word together.</h1>
       <p className="hero-description">A quick Bible quiz. A friendly challenge. A way to play for your church.</p>
     </div>

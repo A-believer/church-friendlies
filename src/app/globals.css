@@ -1330,23 +1330,12 @@ details > summary:focus-visible { outline: 2px solid var(--accent); outline-offs
   color: var(--support-text, #35234f);
   padding: 1rem 1.25rem;
 }
-.site-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .75rem;
-  margin-bottom: 1rem;
-  padding-bottom: .75rem;
-  border-bottom: 1px solid #a68fc34d;
-}
-.site-header-brand, .header-donate {
+.header-donate {
   display: inline-flex;
   align-items: center;
   gap: .5rem;
   font-weight: 800;
-}
-.site-header-brand { font-size: 1rem; }
-.header-donate {
+  flex-shrink: 0;
   border-radius: 999px;
   background: #673ab2;
   color: white;
@@ -1355,9 +1344,21 @@ details > summary:focus-visible { outline: 2px solid var(--accent); outline-offs
   text-decoration: none;
 }
 .header-donate:hover { background: #512a95; }
-.header-donate:focus-visible, .site-header-brand:focus-visible {
+.header-donate:focus-visible {
   outline: 3px solid #a878ee;
   outline-offset: 3px;
+}
+.hero-brand-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+.home-brand .header-donate { margin-left: .25rem; }
+.app-topbar h1 { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .home-brand .header-donate { margin-left: auto; }
+  .header-donate { padding: .45rem .75rem; min-height: 2.25rem; font-size: .85rem; }
 }
 .support-card {
   display: flex;

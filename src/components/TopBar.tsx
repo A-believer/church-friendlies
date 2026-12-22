@@ -1,6 +1,7 @@
 import Link from "next/link";
 import BrandMark from "./BrandMark";
 import ControlIcon from "./ControlIcon";
+import { DonateButton } from "./AppSupport";
 
 export default function TopBar({ title, backHref = "/" }: { title: string; backHref?: string }) {
   return (
@@ -14,6 +15,7 @@ export default function TopBar({ title, backHref = "/" }: { title: string; backH
         <ControlIcon name="back" />
       </Link>
       <h1 className="flex-1 text-lg font-extrabold text-slate-800">{title}</h1>
+      <DonateButton />
       <BrandMark size={34} />
     </header>
   );

@@ -12,6 +12,7 @@ import { trackEvent } from "@/lib/analytics";
 import { motion, useReducedMotion } from "framer-motion";
 import type { Profile } from "@/lib/profile";
 import BrandMark from "./BrandMark";
+import { DonateButton } from "./AppSupport";
 import { openReferrals } from "./ReferralCenter";
 import { acknowledgeSimplifiedId, initializeProfileId, resumeWithProfileId, rotateRecoveryKey } from "@/lib/profile-id";
 import { normalizeGamerId, validGamerId } from "@/lib/gamer-id";
@@ -44,7 +45,7 @@ export function PlayerCard({ profile, onEdit }: { profile: Profile; onEdit: () =
     action();
   }
   return <header className="home-header">
-    <div className="home-brand"><BrandMark size={30} /><h1>Church Friendlies</h1></div>
+    <div className="home-brand"><BrandMark size={30} /><h1>Church Friendlies</h1><DonateButton /></div>
     <div className="home-player">
       <div className="player-badge" aria-hidden>✦</div>
       <div className="player-details">
