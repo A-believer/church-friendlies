@@ -57,7 +57,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <NavigationLoader />
         <Suspense fallback={null}><VisitTracker /></Suspense>
         <ProgressSync />
-        <AccountCenter />
+        <Suspense fallback={null}><AccountCenter /></Suspense>
         <XpCelebration />
         <ReferralCenter />
         <ProgressSharePrompt />
