@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { onAuthStateChanged, type OAuthCredential } from "firebase/auth";
 import { doc, onSnapshot } from "firebase/firestore";
 import { ensureSignedIn, firebaseConfigured, getFirebase } from "@/lib/firebase";
@@ -75,6 +76,7 @@ export function PlayerCard({ profile, onEdit }: { profile: Profile; onEdit: () =
 }
 
 export default function AccountCenter() {
+  const pathname = usePathname();
   const { profile, loaded, setProfile } = useProfile();
   const dialog = useRef<HTMLDialogElement>(null);
   const [name, setName] = useState("");
@@ -222,7 +224,7 @@ export default function AccountCenter() {
     setNotice("");
   }
   return <>
-  {notice && <div className="referral-banner" role="status">
+  {notice && !pathname.startsWith("/story/book/") && <div className="referral-banner" role="status">
     <span>{notice}</span>
     <button className="account-button" onClick={() => { dismissNotice(); openAccount(); }}>Player profile</button>
     <button className="account-button" onClick={dismissNotice} aria-label="Dismiss profile notice">×</button>

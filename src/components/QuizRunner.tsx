@@ -7,7 +7,7 @@ import { LEVEL_INFO, QUESTIONS_PER_GAME, TIME_LIMIT, type Difficulty, type Quest
 import type { Profile } from "@/lib/profile";
 import { BATTLE_REVEAL_MS } from "@/lib/battle-timing";
 import { roundXp, dailyRoundXp } from "@/lib/player-xp";
-import SectionArt from "./SectionArt";
+import { QuizQuestionCard, QuizOption } from "./QuizVisuals";
 import GameMenuLink from "./GameMenuLink";
 
 const SOLO_REVEAL_MS = 2_500;
@@ -32,7 +32,7 @@ type Props = {
   waitingSlot?: React.ReactNode;
 };
 
-function Clock({ deadline, offset, level, revealed }: { deadline: number; offset: number; level: Difficulty; revealed: boolean }) {
+export function Clock({ deadline, offset, level, revealed }: { deadline: number; offset: number; level: Difficulty; revealed: boolean }) {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     if (revealed) return;
@@ -225,23 +225,14 @@ export default function QuizRunner({ level, profile, matchId, daily, opponent, o
     <AnimatePresence mode="wait" initial={false}>
       <motion.div key={q.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0 }} transition={{ duration: 0.16 }} className="flex flex-col gap-5">
-        <div className="quiz-question rounded-3xl p-6 shadow-sm md:p-8">
-          <div className="section-title"><SectionArt kind="quiz" />
-            <span className="text-xs font-bold">{LEVEL_INFO[q.difficulty].name} · {LEVEL_INFO[q.difficulty].weight} pts</span></div>
-          <h2 ref={questionHeading} tabIndex={-1} className="mt-5 text-xl font-extrabold leading-relaxed focus:outline-none md:text-2xl">{q.question}</h2>
-        </div>
+        <QuizQuestionCard level={q.difficulty} headingRef={questionHeading}>{q.question}</QuizQuestionCard>
         <div className="grid gap-4">
           {q.options.map((opt, i) => {
             const correct = reveal?.question.options[0] === opt;
             const chosen = reveal?.chosen === opt;
-            const cls = correct ? "bg-emerald-500 ring-emerald-500 text-white" : chosen ? "bg-rose-500 ring-rose-500 text-white" : "bg-white ring-slate-200 text-slate-800";
-            return <motion.button key={opt} whileTap={{ scale: 0.985 }} disabled={busy || Boolean(reveal)}
-              onClick={() => void submit(opt)}
-              className={`flex min-h-14 items-center gap-3 rounded-2xl px-4 py-3 text-left text-base font-semibold ring-2 ${cls}`}>
-              <span className="font-black">{correct ? "✓" : chosen ? "✗" : "ABCD"[i]}</span>
-              <span className="flex-1">{opt}</span>
-              {reveal && opponentChoice === opt && opponent && <span className="rounded-full bg-indigo-700 px-2 py-1 text-xs text-white">{opponent.name}</span>}
-            </motion.button>;
+            return <QuizOption key={opt} index={i} state={correct ? "correct" : chosen ? "wrong" : "default"}
+              disabled={busy || Boolean(reveal)} onClick={() => void submit(opt)}
+              extra={reveal && opponentChoice === opt && opponent ? <span className="rounded-full bg-indigo-700 px-2 py-1 text-xs text-white">{opponent.name}</span> : undefined}>{opt}</QuizOption>;
           })}
         </div>
       </motion.div>

@@ -11,6 +11,7 @@
     "test:game-security": "node scripts/validate-game-security.cjs",
     "test:weekly": "node scripts/validate-weekly-leaderboard.cjs",
     "test:quiz-ux": "node scripts/validate-quiz-ux.cjs",
+    "test:story-challenge": "node scripts/validate-story-challenge.cjs",
     "start": "next start",
     "lint": "eslint",
     "test:questions": "node scripts/validate-questions.cjs",
@@ -21,7 +22,8 @@
     "check:firebase-admin": "node scripts/check-firebase-admin.cjs",
     "render:promos": "node scripts/render-promos.cjs",
     "render:vertical": "node scripts/render-vertical-promos.cjs",
-    "render:brand": "node scripts/render-brand.cjs"
+    "render:brand": "node scripts/render-brand.cjs",
+    "render:scripture-flyer": "node scripts/render-scripture-trails-flyer.cjs"
   },
   "dependencies": {
     "firebase": "^13.5.1",

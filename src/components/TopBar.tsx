@@ -3,11 +3,12 @@ import BrandMark from "./BrandMark";
 import ControlIcon from "./ControlIcon";
 import { DonateButton } from "./AppSupport";
 
-export default function TopBar({ title, backHref = "/" }: { title: string; backHref?: string }) {
+export default function TopBar({ title, backHref = "/", onBack }: { title: string; backHref?: string; onBack?: () => void }) {
   return (
     <header className="app-topbar mb-4 flex items-center gap-3">
       <Link
         href={backHref}
+        onClick={onBack ? e => { e.preventDefault(); onBack(); } : undefined}
         aria-label="Back"
         title="Back"
         className="compact-button icon-button"

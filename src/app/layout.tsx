@@ -15,6 +15,7 @@ import ProgressSharePrompt from "@/components/ProgressShare";
 import SupportPrompt from "@/components/AppSupport";
 import Link from "next/link";
 import "./globals.css";
+import "./story-mode.css";
 
 const nunito = Nunito({ variable: "--font-nunito", subsets: ["latin"] });
 

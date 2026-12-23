@@ -13,6 +13,18 @@ export default function MusicPlayer() {
   const [quiz, setQuiz] = useState(false);
   const context = useRef<AudioContext | null>(null);
   const master = useRef<GainNode | null>(null);
+  const storyAudio = useRef(false);
+  const musicEnabled = useRef(false);
+  useEffect(() => {
+    const change = (event: Event) => {
+      storyAudio.current = Boolean((event as CustomEvent<boolean>).detail);
+      if (context.current && master.current) {
+        master.current.gain.setTargetAtTime(musicEnabled.current && !storyAudio.current ? 0.3 : 0, context.current.currentTime, 0.04);
+      }
+    };
+    window.addEventListener("story-audio", change);
+    return () => window.removeEventListener("story-audio", change);
+  }, []);
   useEffect(() => {
     const change = (e: Event) => setQuiz(Boolean((e as CustomEvent).detail));
     window.addEventListener("quiz-music", change);
@@ -56,6 +68,7 @@ export default function MusicPlayer() {
   useEffect(() => () => { void context.current?.close(); context.current = null; }, []);
   async function toggle() {
     if (enabled) {
+      musicEnabled.current = false;
       master.current?.gain.setTargetAtTime(0, context.current!.currentTime, 0.03);
       setEnabled(false);
       return;
@@ -68,7 +81,8 @@ export default function MusicPlayer() {
         master.current.connect(context.current.destination);
       }
       await context.current.resume();
-      master.current!.gain.setTargetAtTime(0.3, context.current.currentTime, 0.04);
+      musicEnabled.current = true;
+      master.current!.gain.setTargetAtTime(storyAudio.current ? 0 : 0.3, context.current.currentTime, 0.04);
       setEnabled(true);
     } catch { setEnabled(false); }
   }
