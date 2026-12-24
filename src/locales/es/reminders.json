@@ -1,0 +1,14 @@
+{
+  "daily": {
+    "title": "Tu desafío diario está listo",
+    "body": "Cinco preguntas de la Biblia te están esperando."
+  },
+  "weekly": {
+    "title": "Nuevos desafíos semanales",
+    "body": "Explore los objetivos de aprendizaje de esta semana y comience a jugar."
+  },
+  "encouragement": {
+    "title": "¿Tiempo para una pequeña trivia bíblica?",
+    "body": "Tome un paseo en Solo y mantenga su hábito de aprender."
+  }
+}

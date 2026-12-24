@@ -14,6 +14,7 @@ import ReferralCenter from "@/components/ReferralCenter";
 import ProgressSharePrompt from "@/components/ProgressShare";
 import SupportPrompt from "@/components/AppSupport";
 import AppReminders from "@/components/AppReminders";
+import { LanguageProvider } from "@/components/LanguageProvider";
 import Link from "next/link";
 import "./globals.css";
 import "./story-mode.css";
@@ -55,6 +56,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem('churchfriendlies.theme');document.documentElement.dataset.theme=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch(e){}` }} />
       </head>
       <body className="min-h-full font-sans">
+        <Suspense fallback={children}>
+        <LanguageProvider>
         <NavigationLoader />
         <Suspense fallback={null}><VisitTracker /></Suspense>
         <ProgressSync />
@@ -71,6 +74,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <div className="flex items-center gap-3"><AppReminders /><MusicPlayer /><Preferences /></div>
           </footer>
         </main>
+        </LanguageProvider>
+        </Suspense>
       </body>
     </html>
   );

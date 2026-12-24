@@ -1,5 +1,7 @@
 import { accessToken, firestore } from "./admin-firestore";
-import { reminderSlot, tokenId, type ReminderPreferences } from "./push-reminders";
+import { reminderSlot, tokenId, type ReminderLanguage, type ReminderPreferences } from "./push-reminders";
+import esReminders from "@/locales/es/reminders.json";
+import frReminders from "@/locales/fr/reminders.json";
 
 type Field = { stringValue?: string; booleanValue?: boolean };
 type PushDoc = { name: string; updateTime: string; fields: Record<string, Field> };
@@ -10,9 +12,9 @@ const pathFor = (token: string) => `${collection}/${tokenId(token)}`;
 const headers = { "Cache-Control": "no-store" };
 export { headers as pushHeaders };
 
-export async function saveSubscription(uid: string, token: string, timeZone: string, prefs: ReminderPreferences) {
+export async function saveSubscription(uid: string, token: string, timeZone: string, prefs: ReminderPreferences, language: ReminderLanguage) {
   const fields = { uid: str(uid), token: str(token), timeZone: str(timeZone),
-    daily: bool(prefs.daily), weekly: bool(prefs.weekly), encouragement: bool(prefs.encouragement) };
+    daily: bool(prefs.daily), weekly: bool(prefs.weekly), encouragement: bool(prefs.encouragement), language: str(language) };
   const mask = new URLSearchParams();
   for (const key of Object.keys(fields)) mask.append("updateMask.fieldPaths", key);
   await firestore(`${pathFor(token)}?${mask}`, { method: "PATCH", body: JSON.stringify({ fields }) });
@@ -49,8 +51,14 @@ async function processSubscription(doc: PushDoc, now: Date) {
   if (!token || !zone) return "skipped";
   let slot: ReturnType<typeof reminderSlot>;
   try {
+    const language = (f.language?.stringValue === "es" || f.language?.stringValue === "fr" ? f.language.stringValue : "en") as ReminderLanguage;
     slot = reminderSlot(now, zone, { daily: !!f.daily?.booleanValue, weekly: !!f.weekly?.booleanValue,
       encouragement: !!f.encouragement?.booleanValue });
+    if (slot && language !== "en") {
+      const localized = language === "es" ? esReminders : frReminders;
+      slot.title = localized[slot.kind].title;
+      slot.body = localized[slot.kind].body;
+    }
   } catch { return "skipped"; }
   if (!slot || f.lastSlot?.stringValue === slot.key) return "skipped";
   const path = `${collection}/${doc.name.split("/").at(-1)}`;

@@ -1,0 +1,1463 @@
+[
+  {
+    "id": "genesis",
+    "title": "Génesis",
+    "region": "Ley (Pentateuch / Torah)",
+    "theme": "Inicio, pacto y familia",
+    "chapters": [
+      {
+        "id": "genesis-1",
+        "title": "Creación, Edén y la caída",
+        "start": 1,
+        "end": 3,
+        "theme": "La vocación humana en Edén da paso al exilio después de la desobediencia.",
+        "scenes": [
+          {
+            "chapter": 1,
+            "title": "Creación",
+            "passage": "Dios crea los cielos y la tierra, ordena los días, y crea la humanidad a su imagen.",
+            "insight": "La vocación de la humanidad para cuidar la creación se deriva de ser hecha a imagen de Dios."
+          },
+          {
+            "chapter": 2,
+            "title": "Eden",
+            "passage": "Dios forma al humano del polvo, lo coloca en Edén, y forma a la mujer de su lado.",
+            "insight": "La cuenta del jardín conecta el trabajo humano, la relación y la responsabilidad."
+          },
+          {
+            "chapter": 3,
+            "title": "La caída",
+            "passage": "La serpiente cuestiona el mandamiento de Dios. Los humanos comen el fruto prohibido y abandonan el Edén.",
+            "insight": "La cuenta vincula la desobediencia con las relaciones fracturadas y el exilio."
+          }
+        ],
+        "scene": "pasture"
+      },
+      {
+        "id": "genesis-4",
+        "title": "Caín, Abel y los descendientes de Adán",
+        "start": 4,
+        "end": 5,
+        "theme": "El registro familiar continúa en medio de violencia y muerte.",
+        "scenes": [
+          {
+            "chapter": 4,
+            "title": "Caín y Abel",
+            "passage": "Caín mata a Abel después de sus ofrendas. Dios pregunta a Caín, que luego deja la tierra.",
+            "insight": "La respuesta de Caín a Dios expone el colapso de la responsabilidad hacia su hermano."
+          },
+          {
+            "chapter": 5,
+            "title": "De Adán a Noé",
+            "passage": "Una genealogía traza generaciones de Adán a Noé, registrando nacimientos y muertes.",
+            "insight": "Las repetidas muertes contrastan con la línea familiar continua."
+          }
+        ],
+        "scene": "valley"
+      },
+      {
+        "id": "genesis-6",
+        "title": "Noah, el Arca y el Arco Iris",
+        "start": 6,
+        "end": 9,
+        "theme": "El pacto después del diluvio se extiende a todos los seres vivientes.",
+        "scenes": [
+          {
+            "chapter": 6,
+            "title": "Noah construye el Arca",
+            "passage": "La violencia humana llena la tierra. Dios le dice a Noé que construya un arca para su familia y animales.",
+            "insight": "La obediencia de Noé está contra la corrupción que le rodea."
+          },
+          {
+            "chapter": 7,
+            "title": "El diluvio comienza",
+            "passage": "La casa de Noé y los animales entran en el arca. Las aguas inundadas suben sobre la tierra.",
+            "insight": "El arca conserva la vida a través de las aguas del juicio."
+          },
+          {
+            "chapter": 8,
+            "title": "Las Aguas Recede",
+            "passage": "Las aguas retroceden. Noé envía aves, deja el arca y construye un altar.",
+            "insight": "La ofrenda de Noé marca una respuesta de gratitud después de la supervivencia."
+          },
+          {
+            "chapter": 9,
+            "title": "The Rainbow Covenant",
+            "passage": "Dios hace un pacto con Noé y criaturas vivientes, con el arco iris como su signo. Noé luego planta una viña.",
+            "insight": "El pacto se extiende más allá de la familia de Noé a cada criatura viviente."
+          }
+        ],
+        "scene": "sea"
+      },
+      {
+        "id": "genesis-10",
+        "title": "Las Naciones y la Torre de Babel",
+        "start": 10,
+        "end": 11,
+        "theme": "Las naciones dispersas dan paso a una línea familiar que conduce a Abram.",
+        "scenes": [
+          {
+            "chapter": 10,
+            "title": "Las Naciones",
+            "passage": "Los descendientes de Sem, Cam y Jafet se enumeran según familias y tierras.",
+            "insight": "Las listas familiares conectan la propagación de naciones a la casa de Noé."
+          },
+          {
+            "chapter": 11,
+            "title": "Babel y la Línea de Abram",
+            "passage": "La gente construye una ciudad y una torre en Babel. Sus idiomas están confundidos. La genealogía entonces conduce a Abram.",
+            "insight": "El movimiento de naciones dispersas a la familia de Abram cambia el enfoque de la narrativa."
+          }
+        ],
+        "scene": "city"
+      },
+      {
+        "id": "genesis-12",
+        "title": "Viaje de Abram y elección de Lot",
+        "start": 12,
+        "end": 14,
+        "theme": "El viaje de Abram combina la promesa de bendición con opciones sobre la tierra y la riqueza.",
+        "scenes": [
+          {
+            "chapter": 12,
+            "title": "Llamamiento de Abram",
+            "passage": "Abram sale para Canaán después de que Dios lo llame. Un hambre más tarde lo lleva a él y Sarai a Egipto.",
+            "insight": "La promesa de bendición comienza un viaje marcado por la confianza y la incertidumbre."
+          },
+          {
+            "chapter": 13,
+            "title": "Abram y Lot Separar",
+            "passage": "Abram y Lot tienen grandes manadas. Se separan, y Lot elige la llanura del Jordán.",
+            "insight": "La voluntad de Abram de dejar a Lot elegir hace espacio para la paz entre sus hogares."
+          },
+          {
+            "chapter": 14,
+            "title": "Melchizedek",
+            "passage": "Abram rescata mucho después de una batalla. Melquisedek bendice a Abram, que le da una décima parte.",
+            "insight": "La negativa de Abram del rey de los bienes de Sodoma enfatiza su independencia de ese rey."
+          }
+        ],
+        "scene": "desert"
+      },
+      {
+        "id": "genesis-15",
+        "title": "El Pacto, Hagar e Ishmael",
+        "start": 15,
+        "end": 17,
+        "theme": "La promesa de los descendientes se desarrolla mediante el pacto, el conflicto familiar y los nuevos nombres.",
+        "scenes": [
+          {
+            "chapter": 15,
+            "title": "The Covenant Vision",
+            "passage": "Dios promete a Abram descendientes tan numerosos como las estrellas y hace un pacto con la tierra.",
+            "insight": "Abram confía en la promesa mientras su cumplimiento permanece en el futuro."
+          },
+          {
+            "chapter": 16,
+            "title": "Hagar e Ishmael",
+            "passage": "Sarai da Agar a Abram. Agar huye, encuentra a un mensajero y regresa. Ismael nace.",
+            "insight": "El encuentro en el desierto muestra atención a la angustia de Hagar."
+          },
+          {
+            "chapter": 17,
+            "title": "Nuevos nombres y el Pacto",
+            "passage": "Abram y Sarai reciben los nombres de Abraham y Sara. La circuncisión se da como signo de pacto, y Isaac es prometido.",
+            "insight": "Los nuevos nombres y el signo del pacto acompañan la promesa de un hijo a través de Sarah."
+          }
+        ],
+        "scene": "desert"
+      },
+      {
+        "id": "genesis-18",
+        "title": "Visitantes de Abraham y el destino de Sodoma",
+        "start": 18,
+        "end": 19,
+        "theme": "La intercesión de Abraham y la fuga de Lot sobre el juicio y la misericordia.",
+        "scenes": [
+          {
+            "chapter": 18,
+            "title": "Visitantes en Mamre",
+            "passage": "Tres visitantes vienen a Abraham. Sarah se ríe de la promesa de un hijo. Abraham apela a Sodoma.",
+            "insight": "La hospitalidad y la intercesión forman la respuesta de Abraham a los visitantes."
+          },
+          {
+            "chapter": 19,
+            "title": "Lot Leaves Sodom",
+            "passage": "Los Mensajeros advierten a Lot de salir de Sodoma. Las ciudades son destruidas, y la esposa de Lot mira hacia atrás. Las hijas de Lot más tarde llevan hijos.",
+            "insight": "La cuenta presenta opciones y consecuencias difíciles después de Sodoma."
+          }
+        ],
+        "scene": "desert"
+      },
+      {
+        "id": "genesis-20",
+        "title": "Abimelech, el nacimiento de Isaac y la salida de Hagar",
+        "start": 20,
+        "end": 21,
+        "theme": "El nacimiento prometido se produce junto con cuestiones difíciles de responsabilidad y cuidado de la familia.",
+        "scenes": [
+          {
+            "chapter": 20,
+            "title": "Abraham y Abimelech",
+            "passage": "Abraham le dice a Abimelec que Sara es su hermana. Dios advierte al rey, y Sara es devuelta.",
+            "insight": "El episodio plantea cuestiones de responsabilidad a pesar de los temores declarados de Abraham."
+          },
+          {
+            "chapter": 21,
+            "title": "Isaac nació",
+            "passage": "Sara lleva a Isaac. Hagar e Ismael dejar la casa de Abraham, y Dios proporciona agua en el desierto.",
+            "insight": "El nacimiento de Isaac y el cuidado de Ishmael ambos desarrollan el tema de la promesa."
+          }
+        ],
+        "scene": "desert"
+      },
+      {
+        "id": "genesis-22",
+        "title": "Abraham e Isaac en la montaña",
+        "start": 22,
+        "end": 22,
+        "theme": "La prueba de Abraham termina con un carnero proporcionado en el lugar de Isaac.",
+        "scenes": [
+          {
+            "chapter": 22,
+            "title": "Abraham e Isaac",
+            "passage": "Abraham es probado en la montaña. Un mensajero lo detiene, y un carnero se ofrece en el lugar de Isaac.",
+            "insight": "La narrativa enfatiza la prueba y la provisión de un sustituto."
+          }
+        ],
+        "scene": "desert"
+      },
+      {
+        "id": "genesis-23",
+        "title": "Entierro de Sarah y Rebekah en el pozo",
+        "start": 23,
+        "end": 24,
+        "theme": "Un lugar de entierro y un matrimonio conectan a la próxima generación con la tierra y la familia.",
+        "scenes": [
+          {
+            "chapter": 23,
+            "title": "Entierro de Sarah",
+            "passage": "Sarah muere. Abraham compra el campo y la cueva de Machpelah como lugar de entierro.",
+            "insight": "La compra establece un lugar de entierro familiar en la tierra de la promesa."
+          },
+          {
+            "chapter": 24,
+            "title": "Rebekah en el Well",
+            "passage": "El siervo de Abraham busca una esposa para Isaac. Rebeca ofrece agua, acepta viajar y se convierte en la esposa de Isaac.",
+            "insight": "La hospitalidad y el consentimiento de Rebekah son centrales para el viaje del sirviente."
+          }
+        ],
+        "scene": "desert"
+      },
+      {
+        "id": "genesis-25",
+        "title": "Los Wells de Esaú, Jacob e Isaac",
+        "start": 25,
+        "end": 26,
+        "theme": "El intercambio de derechos de nacimiento y las disputas sobre los pozos dan forma al futuro de la próxima generación.",
+        "scenes": [
+          {
+            "chapter": 25,
+            "title": "Esaú y Jacob",
+            "passage": "Abraham muere. Rebeca lleva gemelos, Esaú y Jacob. Esaú vende su derecho de nacimiento a Jacob para comer.",
+            "insight": "El intercambio contrasta con un deseo inmediato con el valor de la primogenitura."
+          },
+          {
+            "chapter": 26,
+            "title": "Isaac en Gerar",
+            "passage": "Isaac vive en Gerar, experimenta conflicto sobre pozos y finalmente hace un acuerdo con Abimelech.",
+            "insight": "Las repetidas controversias sobre pozos dan lugar a considerar la paz y la perseverancia."
+          }
+        ],
+        "scene": "desert"
+      },
+      {
+        "id": "genesis-27",
+        "title": "La bendición de Jacob y el sueño en Bethel",
+        "start": 27,
+        "end": 28,
+        "theme": "Jacob recibe la bendición a través del engaño, pero la promesa es renovada en Bethel.",
+        "scenes": [
+          {
+            "chapter": 27,
+            "title": "Bendición de Jacob",
+            "passage": "Rebeca ayuda a Jacob a recibir la bendición de Isaac destinada a Esaú. Jacob sale después de que la ira de Esaú crezca.",
+            "insight": "La bendición viene en medio del engaño y una ruptura en la familia."
+          },
+          {
+            "chapter": 28,
+            "title": "El sueño en Bethel",
+            "passage": "En el camino a Harán, Jacob sueña con una escalera que llega al cielo. Marca el lugar y lo llama Bethel.",
+            "insight": "La promesa de Dios a Jacob continúa las promesas anteriores a Abraham e Isaac."
+          }
+        ],
+        "scene": "mountain"
+      },
+      {
+        "id": "genesis-29",
+        "title": "Jacob, Rachel, Lea y sus hijos",
+        "start": 29,
+        "end": 30,
+        "theme": "El crecimiento de la casa de Jacob se desarrolla en medio de la rivalidad y el trato desigual.",
+        "scenes": [
+          {
+            "chapter": 29,
+            "title": "Jacob se reúne con Rachel",
+            "passage": "Jacob se encuentra con Rachel en un pozo. Laban más tarde da Lea a Jacob, y Jacob también se casa con Rachel después de más servicio.",
+            "insight": "La experiencia de Jacob con Laban hace eco del tema anterior del engaño."
+          },
+          {
+            "chapter": 30,
+            "title": "Los hijos de Jacob",
+            "passage": "Leah, Rachel, Bilhah y Zilpah llevan hijos mientras la rivalidad crece dentro de la casa de Jacob.",
+            "insight": "Las cuentas de nacimiento muestran tensiones familiares junto con el crecimiento de la casa de Jacob."
+          }
+        ],
+        "scene": "mountain"
+      },
+      {
+        "id": "genesis-31",
+        "title": "Retorno y Reunión de Jacob con Esaú",
+        "start": 31,
+        "end": 33,
+        "theme": "La partida, lucha y reunión de Jacob mueven la historia del miedo a la reconciliación.",
+        "scenes": [
+          {
+            "chapter": 31,
+            "title": "Las inundaciones de Jacob",
+            "passage": "Jacob y Laban negocian salarios. Los rebaños de Jacob aumentan, y se prepara para irse.",
+            "insight": "La cuenta desarrolla la tensión entre las obligaciones familiares y el regreso de Jacob a casa."
+          },
+          {
+            "chapter": 32,
+            "title": "El regreso de Haran",
+            "passage": "Jacob sale con su familia. Laban lo persigue, y los dos hacen un acuerdo a un montón de piedras.",
+            "insight": "El acuerdo establece un límite después de un largo período de conflicto."
+          },
+          {
+            "chapter": 33,
+            "title": "Jacob y Esaú Reunite",
+            "passage": "Jacob lucha por la noche y recibe el nombre de Israel. Esaú lo encuentra y lo abraza.",
+            "insight": "Los preparativos de Jacob y la reunión invitan a la comparación entre su miedo y la respuesta de Esaú."
+          }
+        ],
+        "scene": "mountain"
+      },
+      {
+        "id": "genesis-34",
+        "title": "Dinah, el regreso a Bethel y la familia de Esaú",
+        "start": 34,
+        "end": 36,
+        "theme": "La violencia en Shechem contrasta con el regreso a Bethel y los registros de las líneas familiares.",
+        "scenes": [
+          {
+            "chapter": 34,
+            "title": "Dinah y Shechem",
+            "passage": "Simeón y Levi toman represalias contra la ciudad, y Jacob teme las consecuencias.",
+            "insight": "La cuenta expone la violencia y sus consecuencias para la familia en general."
+          },
+          {
+            "chapter": 35,
+            "title": "Regresa a Bethel",
+            "passage": "Jacob vuelve a Bet-el y construye un altar. Raquel muere dando a luz a Benjamín; Isaac muere más tarde.",
+            "insight": "El regreso a Bethel conecta el viaje actual de Jacob con su encuentro anterior."
+          },
+          {
+            "chapter": 36,
+            "title": "La familia de Esaú",
+            "passage": "La genealogía registra los descendientes de Esaú, jefes y reyes en Edom.",
+            "insight": "El registro sigue a la familia de Esaú aparte de la historia continua de Jacob."
+          }
+        ],
+        "scene": "mountain"
+      },
+      {
+        "id": "genesis-37",
+        "title": "Sueños de José y Betrayal de Sus Hermanos",
+        "start": 37,
+        "end": 37,
+        "theme": "El engaño de los hermanos de Jacob sigue su resentimiento de la posición favorable de José.",
+        "scenes": [
+          {
+            "chapter": 37,
+            "title": "Los sueños de José",
+            "passage": "José recibe una túnica especial y le dice a sus hermanos sus sueños. Le venden, y su manto es traído a Jacob.",
+            "insight": "El favoritismo y los celos conducen las acciones de los hermanos y el engaño de Jacob."
+          }
+        ],
+        "scene": "desert"
+      },
+      {
+        "id": "genesis-38",
+        "title": "Judá y Tamar",
+        "start": 38,
+        "end": 38,
+        "theme": "El reconocimiento de su propia responsabilidad de Judá cambia la dirección moral de la cuenta.",
+        "scenes": [
+          {
+            "chapter": 38,
+            "title": "Judá y Tamar",
+            "passage": "Tamar busca la obligación familiar negada a ella. Judá reconoce más tarde su propia responsabilidad cuando produce sus artículos de identificación.",
+            "insight": "El reconocimiento de Judá invita la atención a la rendición de cuentas dentro de la familia."
+          }
+        ],
+        "scene": "desert"
+      },
+      {
+        "id": "genesis-39",
+        "title": "Joseph en la casa y prisión de Potiphar",
+        "start": 39,
+        "end": 40,
+        "theme": "La integridad de José y su interpretación de los sueños coexisten con una injusta prisión.",
+        "scenes": [
+          {
+            "chapter": 39,
+            "title": "Joseph en la casa de Potiphar",
+            "passage": "José sirve en la casa de Potiphar. Después de rechazar a la esposa de Potiphar, es falsamente acusado y encarcelado.",
+            "insight": "La integridad de José y su tratamiento injusto aparecen juntos en la cuenta."
+          },
+          {
+            "chapter": 40,
+            "title": "Dreams in Prison",
+            "passage": "José interpreta los sueños del becerro y panadero de Faraón. El becerro es restaurado pero olvida a José.",
+            "insight": "José atribuye interpretaciones a Dios mientras permanece en prisión."
+          }
+        ],
+        "scene": "prison"
+      },
+      {
+        "id": "genesis-41",
+        "title": "Los sueños del Faraón y el levantamiento de José",
+        "start": 41,
+        "end": 41,
+        "theme": "La interpretación de José conduce a un plan para almacenar alimentos antes del hambre.",
+        "scenes": [
+          {
+            "chapter": 41,
+            "title": "Sueños de Faraón",
+            "passage": "El Faraón sueña con vacas y granos. José explica la abundancia y el hambre venideros y es designado para preparar Egipto.",
+            "insight": "La interpretación conduce a la preparación práctica para una crisis futura."
+          }
+        ],
+        "scene": "palace"
+      },
+      {
+        "id": "genesis-42",
+        "title": "Viajes de los Hermanos y la Copa de Plata",
+        "start": 42,
+        "end": 44,
+        "theme": "La oferta de Judá para reemplazar a Benjamin contrasta con la venta anterior de José.",
+        "scenes": [
+          {
+            "chapter": 42,
+            "title": "Primera visita de los Hermanos",
+            "passage": "Los hermanos de José vienen a Egipto para grano. José los reconoce, detiene a Simeón y les pide que traigan a Benjamín.",
+            "insight": "La respuesta de los hermanos recuerda su tratamiento anterior de José."
+          },
+          {
+            "chapter": 43,
+            "title": "Benjamin viene a Egipto",
+            "passage": "Los hermanos vuelven con Benjamín. José los acoge en una comida y llora en privado cuando ve a Benjamín.",
+            "insight": "Las emociones ocultas de José contrastan con el escenario público de la comida."
+          },
+          {
+            "chapter": 44,
+            "title": "La Copa de Plata",
+            "passage": "La copa de José se coloca en el saco de Benjamín. Judá ofrece permanecer en el lugar de Benjamín.",
+            "insight": "La oferta de Judá contrasta con la voluntad anterior de los hermanos de vender a José."
+          }
+        ],
+        "scene": "palace"
+      },
+      {
+        "id": "genesis-45",
+        "title": "La revelación de José y el viaje a Goshen",
+        "start": 45,
+        "end": 47,
+        "theme": "La reconciliación de José con sus hermanos conduce al asentamiento de la familia en Egipto.",
+        "scenes": [
+          {
+            "chapter": 45,
+            "title": "Joseph se revela a sí mismo",
+            "passage": "José dice a sus hermanos quién es e invita a la familia a Egipto. Él habla de preservar la vida a través del hambre.",
+            "insight": "José interpreta el resultado a través de la preservación de la vida a pesar de las acciones de los hermanos."
+          },
+          {
+            "chapter": 46,
+            "title": "Jacob va a Egipto",
+            "passage": "Jacob viaja a Egipto con su casa. Una lista familiar registra a los que fueron, y José conoce a su padre.",
+            "insight": "El registro familiar traza la migración del hogar del pacto."
+          },
+          {
+            "chapter": 47,
+            "title": "Goshen y el hambre",
+            "passage": "La familia de Jacob se asienta en Gosén. José administra recursos durante el hambre, y Jacob bendice a Faraón.",
+            "insight": "El capítulo contrasta el acuerdo de la familia con la mayor dificultad en Egipto."
+          }
+        ],
+        "scene": "palace"
+      },
+      {
+        "id": "genesis-48",
+        "title": "Bendiciones de Jacob y la promesa final de José",
+        "start": 48,
+        "end": 50,
+        "theme": "Las bendiciones, el entierro y la petición final de José miran hacia el futuro de la familia en la tierra.",
+        "scenes": [
+          {
+            "chapter": 48,
+            "title": "Efraín y Manasés",
+            "passage": "Jacob bendice a los hijos de José, colocando su mano derecha sobre el menor Efraín a pesar de la objeción de José.",
+            "insight": "La bendición vuelve a inquietar las expectativas sobre el primogénito."
+          },
+          {
+            "chapter": 49,
+            "title": "Bendiciones finales de Jacob",
+            "passage": "Jacob habla a sus hijos acerca de sus futuros, da instrucciones de entierro y muere.",
+            "insight": "Las bendiciones reúnen las historias individuales de los hijos y sus líneas familiares."
+          },
+          {
+            "chapter": 50,
+            "title": "La promesa final de Joseph",
+            "passage": "José entierra a Jacob en Canaán y tranquiliza a sus hermanos. Antes de morir, pide que sus huesos sean llevados de Egipto.",
+            "insight": "Las palabras finales de José conectan el perdón y la esperanza para un futuro retorno."
+          }
+        ],
+        "scene": "palace"
+      }
+    ]
+  },
+  {
+    "id": "exodus",
+    "title": "Éxodo",
+    "region": "Ley (Pentateuch / Torah)",
+    "theme": "Israel sale de Egipto y recibe el pacto en Sinaí.",
+    "chapters": [
+      {
+        "id": "exodus-1",
+        "book": "Éxodo",
+        "title": "Moisés en el Nilo y en Midian",
+        "start": 1,
+        "end": 2,
+        "theme": "El futuro liberador comienza como un niño vulnerable y luego un fugitivo.",
+        "scene": "sea",
+        "scenes": [
+          {
+            "chapter": 1,
+            "title": "Moisés en el Nilo y en Midian",
+            "passage": "Faraón oprime a Israel. Moisés es rescatado del Nilo, crece en Egipto y huye a Madián después de matar a un egipcio.",
+            "insight": "El futuro liberador comienza como un niño vulnerable y luego un fugitivo."
+          }
+        ]
+      },
+      {
+        "id": "exodus-3",
+        "book": "Éxodo",
+        "title": "El Bush ardiente y el retorno",
+        "start": 3,
+        "end": 4,
+        "theme": "Las objeciones de Moisés se satisfacen con promesas de presencia divina y ayuda.",
+        "scene": "sea",
+        "scenes": [
+          {
+            "chapter": 3,
+            "title": "El Bush ardiente y el retorno",
+            "passage": "Dios llama a Moisés en el arbusto ardiente. Aarón se une a él, y los hermanos vuelven a los ancianos de Israel.",
+            "insight": "Las objeciones de Moisés se satisfacen con promesas de presencia divina y ayuda."
+          }
+        ]
+      },
+      {
+        "id": "exodus-5",
+        "book": "Éxodo",
+        "title": "Moisés Antes de Faraón",
+        "start": 5,
+        "end": 7,
+        "theme": "El trabajo que empeora expone la tensión entre la promesa y la experiencia de Israel.",
+        "scene": "sea",
+        "scenes": [
+          {
+            "chapter": 5,
+            "title": "Moisés Antes de Faraón",
+            "passage": "Faraón aumenta la carga de trabajo. Dios renueva la promesa de liberación, y Moisés y Aarón confrontan a Faraón.",
+            "insight": "El trabajo que empeora expone la tensión entre la promesa y la experiencia de Israel."
+          }
+        ]
+      },
+      {
+        "id": "exodus-8",
+        "book": "Éxodo",
+        "title": "Las llanuras en Egipto",
+        "start": 8,
+        "end": 10,
+        "theme": "Los repetidos enfrentamientos revelan los límites del poder del Faraón.",
+        "scene": "sea",
+        "scenes": [
+          {
+            "chapter": 8,
+            "title": "Las llanuras en Egipto",
+            "passage": "Las plagas golpean a Egipto, incluyendo ranas, moscas, granizo, langostas y oscuridad. Faraón repetidamente se niega a liberar a Israel.",
+            "insight": "Los repetidos enfrentamientos revelan los límites del poder del Faraón."
+          }
+        ]
+      },
+      {
+        "id": "exodus-11",
+        "book": "Éxodo",
+        "title": "La Pascua y el Salida",
+        "start": 11,
+        "end": 12,
+        "theme": "La comida se convierte en una manera de recordar la salida.",
+        "scene": "sea",
+        "scenes": [
+          {
+            "chapter": 11,
+            "title": "La Pascua y el Salida",
+            "passage": "Israel prepara la comida de Pascua. Después de la muerte del primogénito de Egipto, Faraón envía a los israelitas.",
+            "insight": "La comida se convierte en una manera de recordar la salida."
+          }
+        ]
+      },
+      {
+        "id": "exodus-13",
+        "book": "Éxodo",
+        "title": "A través del Mar",
+        "start": 13,
+        "end": 15,
+        "theme": "El cruce se recuerda en las canciones de Moisés y Miriam.",
+        "scene": "sea",
+        "scenes": [
+          {
+            "chapter": 13,
+            "title": "A través del Mar",
+            "passage": "Israel sigue la nube y el fuego. El pueblo cruza el mar en tierra firme y canta después de que las fuerzas egipcias estén abrumadas.",
+            "insight": "El cruce se recuerda en las canciones de Moisés y Miriam."
+          }
+        ]
+      },
+      {
+        "id": "exodus-16",
+        "book": "Éxodo",
+        "title": "Manna, Agua y Jethro",
+        "start": 16,
+        "end": 18,
+        "theme": "La provisión diaria y el liderazgo compartido sostienen a la comunidad itinerante.",
+        "scene": "sea",
+        "scenes": [
+          {
+            "chapter": 16,
+            "title": "Manna, Agua y Jethro",
+            "passage": "Israel recibe maná y agua en el desierto. Jethro aconseja a Moisés que comparta la carga de juzgar.",
+            "insight": "La provisión diaria y el liderazgo compartido sostienen a la comunidad itinerante."
+          }
+        ]
+      },
+      {
+        "id": "exodus-19",
+        "book": "Éxodo",
+        "title": "En el Monte Sinaí",
+        "start": 19,
+        "end": 20,
+        "theme": "Los mandamientos siguen el relato de la liberación de Egipto.",
+        "scene": "sea",
+        "scenes": [
+          {
+            "chapter": 19,
+            "title": "En el Monte Sinaí",
+            "passage": "Israel se reúne en Sinaí. Moisés asciende al monte, y Dios habla los mandamientos.",
+            "insight": "Los mandamientos siguen el relato de la liberación de Egipto."
+          }
+        ]
+      },
+      {
+        "id": "exodus-21",
+        "book": "Éxodo",
+        "title": "Ratificado el Pacto",
+        "start": 21,
+        "end": 24,
+        "theme": "El pacto conecta la adoración con obligaciones hacia los vecinos.",
+        "scene": "sea",
+        "scenes": [
+          {
+            "chapter": 21,
+            "title": "Ratificado el Pacto",
+            "passage": "Israel recibe leyes relativas a la justicia, la adoración y la vida comunitaria. Moisés lee el pacto, y el pueblo se asiente.",
+            "insight": "El pacto conecta la adoración con obligaciones hacia los vecinos."
+          }
+        ]
+      },
+      {
+        "id": "exodus-25",
+        "book": "Éxodo",
+        "title": "Instrucciones para el Tabernáculo",
+        "start": 25,
+        "end": 31,
+        "theme": "Las instrucciones detalladas organizan culto alrededor de una vivienda entre el pueblo.",
+        "scene": "sea",
+        "scenes": [
+          {
+            "chapter": 25,
+            "title": "Instrucciones para el Tabernáculo",
+            "passage": "Dios da instrucciones a Moisés para el santuario, sus muebles, sacerdotes y la observancia del sábado.",
+            "insight": "Las instrucciones detalladas organizan culto alrededor de una vivienda entre el pueblo."
+          }
+        ]
+      },
+      {
+        "id": "exodus-32",
+        "book": "Éxodo",
+        "title": "El becerro de oro y la renovación",
+        "start": 32,
+        "end": 34,
+        "theme": "La cuenta coloca la brecha del pacto junto con la intercesión y la renovación.",
+        "scene": "sea",
+        "scenes": [
+          {
+            "chapter": 32,
+            "title": "El becerro de oro y la renovación",
+            "passage": "Mientras Moisés está en el monte, el pueblo hace un becerro de oro. Moisés intercede, y el pacto es renovado.",
+            "insight": "La cuenta coloca la brecha del pacto junto con la intercesión y la renovación."
+          }
+        ]
+      },
+      {
+        "id": "exodus-35",
+        "book": "Éxodo",
+        "title": "Construyendo el Tabernáculo",
+        "start": 35,
+        "end": 40,
+        "theme": "La construcción sigue las instrucciones anteriores y se cierra con la presencia divina.",
+        "scene": "sea",
+        "scenes": [
+          {
+            "chapter": 35,
+            "title": "Construyendo el Tabernáculo",
+            "passage": "La gente aporta materiales y trabajos cualificados. El santuario está terminado, y la nube cubre la tienda.",
+            "insight": "La construcción sigue las instrucciones anteriores y se cierra con la presencia divina."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "leviticus",
+    "title": "Leviticus",
+    "region": "Ley (Pentateuch / Torah)",
+    "theme": "Las ofrendas de Israel, el sacerdocio, la santidad y la vida juntos.",
+    "chapters": [
+      {
+        "id": "leviticus-1",
+        "book": "Leviticus",
+        "title": "Ofertas de Burnt, Grain y Fellowship",
+        "start": 1,
+        "end": 3,
+        "theme": "Las diferentes ofertas tienen materiales y procedimientos distintos.",
+        "scene": "city",
+        "scenes": [
+          {
+            "chapter": 1,
+            "title": "Ofertas de Burnt, Grain y Fellowship",
+            "passage": "Las instrucciones de apertura describen quemaduras, granos y ofertas de becas y su preparación.",
+            "insight": "Las diferentes ofertas tienen materiales y procedimientos distintos."
+          }
+        ]
+      },
+      {
+        "id": "leviticus-4",
+        "book": "Leviticus",
+        "title": "Purificación y Reparación",
+        "start": 4,
+        "end": 5,
+        "theme": "Las leyes conectan el reconocimiento de la maldad con la reparación adecuada.",
+        "scene": "city",
+        "scenes": [
+          {
+            "chapter": 4,
+            "title": "Purificación y Reparación",
+            "passage": "Las instrucciones abordan la conducta indebida, la confesión y las ofrendas por culpa, incluida la restitución en ciertos casos.",
+            "insight": "Las leyes conectan el reconocimiento de la maldad con la reparación adecuada."
+          }
+        ]
+      },
+      {
+        "id": "leviticus-6",
+        "book": "Leviticus",
+        "title": "Porción de los sacerdotes",
+        "start": 6,
+        "end": 7,
+        "theme": "Estas instrucciones describen los deberes sacerdotales detrás de las ofrendas.",
+        "scene": "city",
+        "scenes": [
+          {
+            "chapter": 6,
+            "title": "Porción de los sacerdotes",
+            "passage": "Las instrucciones sacerdotales explican cómo se manejan las ofrendas y qué porciones se asignan a los sacerdotes.",
+            "insight": "Estas instrucciones describen los deberes sacerdotales detrás de las ofrendas."
+          }
+        ]
+      },
+      {
+        "id": "leviticus-8",
+        "book": "Leviticus",
+        "title": "Aarón y sus hijos ordenados",
+        "start": 8,
+        "end": 9,
+        "theme": "La ordenación prepara a los sacerdotes para servir en el santuario.",
+        "scene": "city",
+        "scenes": [
+          {
+            "chapter": 8,
+            "title": "Aarón y sus hijos ordenados",
+            "passage": "Moisés ordena a Aarón y a sus hijos. Aarón ofrece sacrificios ante el pueblo reunido.",
+            "insight": "La ordenación prepara a los sacerdotes para servir en el santuario."
+          }
+        ]
+      },
+      {
+        "id": "leviticus-10",
+        "book": "Leviticus",
+        "title": "Nadab y Abihu",
+        "start": 10,
+        "end": 10,
+        "theme": "La cuenta subraya la seriedad de la responsabilidad sacerdotal.",
+        "scene": "city",
+        "scenes": [
+          {
+            "chapter": 10,
+            "title": "Nadab y Abihu",
+            "passage": "Nadab y Abihu ofrecen fuego no autorizado y mueren. Moisés y Aarón hablan de los deberes de los sacerdotes.",
+            "insight": "La cuenta subraya la seriedad de la responsabilidad sacerdotal."
+          }
+        ]
+      },
+      {
+        "id": "leviticus-11",
+        "book": "Leviticus",
+        "title": "Limpio y sucio",
+        "start": 11,
+        "end": 15,
+        "theme": "Las leyes distinguen las condiciones rituales y describen caminos hacia la restauración.",
+        "scene": "city",
+        "scenes": [
+          {
+            "chapter": 11,
+            "title": "Limpio y sucio",
+            "passage": "Las instrucciones cubren los alimentos, el parto, las condiciones de la piel, las casas afectadas y las descargas corporales, con procedimientos de purificación.",
+            "insight": "Las leyes distinguen las condiciones rituales y describen caminos hacia la restauración."
+          }
+        ]
+      },
+      {
+        "id": "leviticus-16",
+        "book": "Leviticus",
+        "title": "El Día de la Expiación",
+        "start": 16,
+        "end": 16,
+        "theme": "El rito anual aborda el santuario y la impureza de la comunidad.",
+        "scene": "city",
+        "scenes": [
+          {
+            "chapter": 16,
+            "title": "El Día de la Expiación",
+            "passage": "Aarón recibe instrucciones para entrar en el santuario interior y para las dos cabras utilizadas en el día de la expiación.",
+            "insight": "El rito anual aborda el santuario y la impureza de la comunidad."
+          }
+        ]
+      },
+      {
+        "id": "leviticus-17",
+        "book": "Leviticus",
+        "title": "Santidad en la vida cotidiana",
+        "start": 17,
+        "end": 20,
+        "theme": "La santidad se expresa en la adoración y las relaciones dentro de la comunidad.",
+        "scene": "city",
+        "scenes": [
+          {
+            "chapter": 17,
+            "title": "Santidad en la vida cotidiana",
+            "passage": "Las leyes abordan el sacrificio, la sangre, la conducta sexual, la justicia, el cuidado de los vecinos y las consecuencias de las violaciones.",
+            "insight": "La santidad se expresa en la adoración y las relaciones dentro de la comunidad."
+          }
+        ]
+      },
+      {
+        "id": "leviticus-21",
+        "book": "Leviticus",
+        "title": "Sacerdotes y ofrendas sagradas",
+        "start": 21,
+        "end": 22,
+        "theme": "Las leyes distinguen los deberes de los sacerdotes y el cuidado de los dones sagrados.",
+        "scene": "city",
+        "scenes": [
+          {
+            "chapter": 21,
+            "title": "Sacerdotes y ofrendas sagradas",
+            "passage": "Las instrucciones establecen requisitos para sacerdotes y ofrendas presentadas en el santuario.",
+            "insight": "Las leyes distinguen los deberes de los sacerdotes y el cuidado de los dones sagrados."
+          }
+        ]
+      },
+      {
+        "id": "leviticus-23",
+        "book": "Leviticus",
+        "title": "Las Fiestas Nombradas",
+        "start": 23,
+        "end": 24,
+        "theme": "El calendario ordena la adoración comunal a través del año.",
+        "scene": "city",
+        "scenes": [
+          {
+            "chapter": 23,
+            "title": "Las Fiestas Nombradas",
+            "passage": "El calendario establece tiempos sagrados incluyendo la Pascua, Semanas y Tabernas. Otras instrucciones conciernen las lámparas, el pan y la justicia.",
+            "insight": "El calendario ordena la adoración comunal a través del año."
+          }
+        ]
+      },
+      {
+        "id": "leviticus-25",
+        "book": "Leviticus",
+        "title": "Años de reposo y jubileo",
+        "start": 25,
+        "end": 25,
+        "theme": "Las disposiciones del Jubileo conectan el terreno con la restauración.",
+        "scene": "city",
+        "scenes": [
+          {
+            "chapter": 25,
+            "title": "Años de reposo y jubileo",
+            "passage": "Israel es instruido sobre el descanso de la tierra, Jubileo, la redención de bienes y el servicio.",
+            "insight": "Las disposiciones del Jubileo conectan el terreno con la restauración."
+          }
+        ]
+      },
+      {
+        "id": "leviticus-26",
+        "book": "Leviticus",
+        "title": "Alianza Advertencias y Votos",
+        "start": 26,
+        "end": 27,
+        "theme": "El libro cierra con las consecuencias del pacto y las responsabilidades de los votos.",
+        "scene": "city",
+        "scenes": [
+          {
+            "chapter": 26,
+            "title": "Alianza Advertencias y Votos",
+            "passage": "Los capítulos de cierre describen bendiciones de pacto y advertencias, luego dan reglas para votos y propiedad dedicada.",
+            "insight": "El libro cierra con las consecuencias del pacto y las responsabilidades de los votos."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "numbers",
+    "title": "Números",
+    "region": "Ley (Pentateuch / Torah)",
+    "theme": "El censo del desierto, viajes y preparativos para la tierra.",
+    "chapters": [
+      {
+        "id": "numbers-1",
+        "book": "Números",
+        "title": "Contando y arreglando el campamento",
+        "start": 1,
+        "end": 4,
+        "theme": "El arreglo del campamento refleja el lugar central del santuario.",
+        "scene": "desert",
+        "scenes": [
+          {
+            "chapter": 1,
+            "title": "Contando y arreglando el campamento",
+            "passage": "Israel es contado por tribus. El campamento está organizado alrededor del santuario, y los levitas reciben deberes.",
+            "insight": "El arreglo del campamento refleja el lugar central del santuario."
+          }
+        ]
+      },
+      {
+        "id": "numbers-5",
+        "book": "Números",
+        "title": "Camp Duties y la bendición sacerdotal",
+        "start": 5,
+        "end": 6,
+        "theme": "La bendición concluye instrucciones para la vida en el campamento.",
+        "scene": "desert",
+        "scenes": [
+          {
+            "chapter": 5,
+            "title": "Camp Duties y la bendición sacerdotal",
+            "passage": "Las instrucciones abordan la pureza del campamento, la restitución, los votos y la bendición sacerdotal.",
+            "insight": "La bendición concluye instrucciones para la vida en el campamento."
+          }
+        ]
+      },
+      {
+        "id": "numbers-7",
+        "book": "Números",
+        "title": "Ofertas y la nube",
+        "start": 7,
+        "end": 9,
+        "theme": "El pueblo se prepara para moverse alrededor del santuario.",
+        "scene": "desert",
+        "scenes": [
+          {
+            "chapter": 7,
+            "title": "Ofertas y la nube",
+            "passage": "Los líderes traen ofrendas de dedicación. Los levitas se separan, la Pascua se observa, y la nube guía la salida.",
+            "insight": "El pueblo se prepara para moverse alrededor del santuario."
+          }
+        ]
+      },
+      {
+        "id": "numbers-10",
+        "book": "Números",
+        "title": "Saliendo Sinaí",
+        "start": 10,
+        "end": 12,
+        "theme": "El viaje expone tensiones en la comunidad y su liderazgo.",
+        "scene": "desert",
+        "scenes": [
+          {
+            "chapter": 10,
+            "title": "Saliendo Sinaí",
+            "passage": "Israel sale con trompetas de plata señalizando movimiento. Las quejas surgen sobre comida y liderazgo de Moisés.",
+            "insight": "El viaje expone tensiones en la comunidad y su liderazgo."
+          }
+        ]
+      },
+      {
+        "id": "numbers-13",
+        "book": "Números",
+        "title": "Los exploradores y la naturaleza",
+        "start": 13,
+        "end": 14,
+        "theme": "Los informes contrastantes conducen a una crisis de confianza.",
+        "scene": "desert",
+        "scenes": [
+          {
+            "chapter": 13,
+            "title": "Los exploradores y la naturaleza",
+            "passage": "Los exploradores exploran Canaan. La gente teme entrar en la tierra, y una generación se enfrenta a años en el desierto.",
+            "insight": "Los informes contrastantes conducen a una crisis de confianza."
+          }
+        ]
+      },
+      {
+        "id": "numbers-15",
+        "book": "Números",
+        "title": "Ofertas y Tassels",
+        "start": 15,
+        "end": 15,
+        "theme": "Los recordatorios enmarcan la obediencia durante los años del desierto.",
+        "scene": "desert",
+        "scenes": [
+          {
+            "chapter": 15,
+            "title": "Ofertas y Tassels",
+            "passage": "Las instrucciones cubren ofrendas, involuntarias y borlas como recordatorios de los mandamientos.",
+            "insight": "Los recordatorios enmarcan la obediencia durante los años del desierto."
+          }
+        ]
+      },
+      {
+        "id": "numbers-16",
+        "book": "Números",
+        "title": "La rebelión de Korah y el personal de Aaron",
+        "start": 16,
+        "end": 17,
+        "theme": "El personal en ciernes confirma el papel sacerdotal de Aarón dentro de la narración.",
+        "scene": "desert",
+        "scenes": [
+          {
+            "chapter": 16,
+            "title": "La rebelión de Korah y el personal de Aaron",
+            "passage": "Coré y otros desafian a Moisés y Aarón. El juicio sigue, y los amigos del personal de Aarón.",
+            "insight": "El personal en ciernes confirma el papel sacerdotal de Aarón dentro de la narración."
+          }
+        ]
+      },
+      {
+        "id": "numbers-18",
+        "book": "Números",
+        "title": "Funciones sacerdotales y purificación",
+        "start": 18,
+        "end": 19,
+        "theme": "Las instrucciones aclaran las responsabilidades por el servicio y la pureza del santuario.",
+        "scene": "desert",
+        "scenes": [
+          {
+            "chapter": 18,
+            "title": "Funciones sacerdotales y purificación",
+            "passage": "Los deberes y el apoyo de los sacerdotes y levitas están establecidos, seguidos por el rito de purificación del heifer rojo.",
+            "insight": "Las instrucciones aclaran las responsabilidades por el servicio y la pureza del santuario."
+          }
+        ]
+      },
+      {
+        "id": "numbers-20",
+        "book": "Números",
+        "title": "Agua del Rock y la Serpiente de Bronce",
+        "start": 20,
+        "end": 21,
+        "theme": "El viaje trae tanto provisiones como consecuencias para la desobediencia.",
+        "scene": "desert",
+        "scenes": [
+          {
+            "chapter": 20,
+            "title": "Agua del Rock y la Serpiente de Bronce",
+            "passage": "Moisés golpea la roca en Meribah. Aarón muere, y el viaje del desierto incluye la serpiente de bronce y batallas al este del Jordán.",
+            "insight": "El viaje trae tanto provisiones como consecuencias para la desobediencia."
+          }
+        ]
+      },
+      {
+        "id": "numbers-22",
+        "book": "Números",
+        "title": "Balak y Balaam",
+        "start": 22,
+        "end": 24,
+        "theme": "El intento de maldición da paso a las bendiciones habladas.",
+        "scene": "desert",
+        "scenes": [
+          {
+            "chapter": 22,
+            "title": "Balak y Balaam",
+            "passage": "Balac llama a Balaam para maldecir a Israel. En el viaje un ángel confronta a Balaam, y sus oráculos bendecían a Israel.",
+            "insight": "El intento de maldición da paso a las bendiciones habladas."
+          }
+        ]
+      },
+      {
+        "id": "numbers-25",
+        "book": "Números",
+        "title": "Peor y el segundo censo",
+        "start": 25,
+        "end": 26,
+        "theme": "El segundo censo se prepara para la distribución de la tierra.",
+        "scene": "desert",
+        "scenes": [
+          {
+            "chapter": 25,
+            "title": "Peor y el segundo censo",
+            "passage": "La participación de Israel en Peor trae juicio. Un nuevo censo cuenta la generación que se prepara para entrar en la tierra.",
+            "insight": "El segundo censo se prepara para la distribución de la tierra."
+          }
+        ]
+      },
+      {
+        "id": "numbers-27",
+        "book": "Números",
+        "title": "Herencia, Josué y Votos",
+        "start": 27,
+        "end": 30,
+        "theme": "La comunidad se prepara para el liderazgo y la herencia más allá de Moisés.",
+        "scene": "desert",
+        "scenes": [
+          {
+            "chapter": 27,
+            "title": "Herencia, Josué y Votos",
+            "passage": "Las hijas de Zelophehad apelan a la herencia. Josué es nombrado para tener éxito a Moisés, y otras instrucciones rigen ofrendas y votos.",
+            "insight": "La comunidad se prepara para el liderazgo y la herencia más allá de Moisés."
+          }
+        ]
+      },
+      {
+        "id": "numbers-31",
+        "book": "Números",
+        "title": "Las Tribus Este del Jordán",
+        "start": 31,
+        "end": 32,
+        "theme": "El acuerdo sobre la tierra incluye obligaciones a la comunidad en general.",
+        "scene": "desert",
+        "scenes": [
+          {
+            "chapter": 31,
+            "title": "Las Tribus Este del Jordán",
+            "passage": "Después del conflicto con Midian, Rubén y Gad solicitan tierra al este del Jordán y prometen ayudar a las otras tribus.",
+            "insight": "El acuerdo sobre la tierra incluye obligaciones a la comunidad en general."
+          }
+        ]
+      },
+      {
+        "id": "numbers-33",
+        "book": "Números",
+        "title": "El viaje y las fronteras de la tierra",
+        "start": 33,
+        "end": 34,
+        "theme": "El itinerario une el camino del desierto a la herencia venidera.",
+        "scene": "desert",
+        "scenes": [
+          {
+            "chapter": 33,
+            "title": "El viaje y las fronteras de la tierra",
+            "passage": "Los lugares de parada están listados, y los límites de Canaan y líderes para su división están establecidos.",
+            "insight": "El itinerario une el camino del desierto a la herencia venidera."
+          }
+        ]
+      },
+      {
+        "id": "numbers-35",
+        "book": "Números",
+        "title": "Ciudades de refugio e herencia",
+        "start": 35,
+        "end": 36,
+        "theme": "Las disposiciones de clausura se refieren a la justicia y la preservación de las tierras familiares.",
+        "scene": "desert",
+        "scenes": [
+          {
+            "chapter": 35,
+            "title": "Ciudades de refugio e herencia",
+            "passage": "Los levitas reciben ciudades, incluyendo ciudades de refugio. Otras reglas abordan la herencia dentro de las tribus.",
+            "insight": "Las disposiciones de clausura se refieren a la justicia y la preservación de las tierras familiares."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "deuteronomy",
+    "title": "Deuteronomio",
+    "region": "Ley (Pentateuch / Torah)",
+    "theme": "Los discursos finales de Moisés renovan el pacto sobre las llanuras de Moab.",
+    "chapters": [
+      {
+        "id": "deuteronomy-1",
+        "book": "Deuteronomio",
+        "title": "Recordando la naturaleza",
+        "start": 1,
+        "end": 3,
+        "theme": "El retelling prepara a la nueva generación para entrar en la tierra.",
+        "scene": "desert",
+        "scenes": [
+          {
+            "chapter": 1,
+            "title": "Recordando la naturaleza",
+            "passage": "Moisés recuerda el viaje de Horeb, los exploradores, los viajes del desierto y las victorias al este del Jordán.",
+            "insight": "El retelling prepara a la nueva generación para entrar en la tierra."
+          }
+        ]
+      },
+      {
+        "id": "deuteronomy-4",
+        "book": "Deuteronomio",
+        "title": "Una llamada para escuchar y recordar",
+        "start": 4,
+        "end": 4,
+        "theme": "Recordando el encuentro en Horeb el llamado a la fidelidad.",
+        "scene": "desert",
+        "scenes": [
+          {
+            "chapter": 4,
+            "title": "Una llamada para escuchar y recordar",
+            "passage": "Moisés insta a Israel a mantener los mandamientos, advierte contra las imágenes y recuerda el pacto en Horeb.",
+            "insight": "Recordando el encuentro en Horeb el llamado a la fidelidad."
+          }
+        ]
+      },
+      {
+        "id": "deuteronomy-5",
+        "book": "Deuteronomio",
+        "title": "Los Diez Mandamientos Ensayaron",
+        "start": 5,
+        "end": 5,
+        "theme": "Los mandamientos están dirigidos a la generación reunida.",
+        "scene": "desert",
+        "scenes": [
+          {
+            "chapter": 5,
+            "title": "Los Diez Mandamientos Ensayaron",
+            "passage": "Moisés repite los mandamientos y recuerda la solicitud de mediación del pueblo.",
+            "insight": "Los mandamientos están dirigidos a la generación reunida."
+          }
+        ]
+      },
+      {
+        "id": "deuteronomy-6",
+        "book": "Deuteronomio",
+        "title": "Amor y Acuérdate del Señor",
+        "start": 6,
+        "end": 11,
+        "theme": "Los discursos conectan el amor, la memoria y la obediencia diaria.",
+        "scene": "desert",
+        "scenes": [
+          {
+            "chapter": 6,
+            "title": "Amor y Acuérdate del Señor",
+            "passage": "Moisés llama a Israel para amar a Dios de todo corazón, enseñar a los niños y recordar el desierto.",
+            "insight": "Los discursos conectan el amor, la memoria y la obediencia diaria."
+          }
+        ]
+      },
+      {
+        "id": "deuteronomy-12",
+        "book": "Deuteronomio",
+        "title": "La adoración y la vida santa",
+        "start": 12,
+        "end": 14,
+        "theme": "La adoración y las prácticas cotidianas marcan la vida del pacto de Israel.",
+        "scene": "desert",
+        "scenes": [
+          {
+            "chapter": 12,
+            "title": "La adoración y la vida santa",
+            "passage": "Las instrucciones cubren el lugar de adoración, advertencias sobre otros dioses, luto y alimentos permitidos.",
+            "insight": "La adoración y las prácticas cotidianas marcan la vida del pacto de Israel."
+          }
+        ]
+      },
+      {
+        "id": "deuteronomy-15",
+        "book": "Deuteronomio",
+        "title": "Lanzamiento y los Festivales",
+        "start": 15,
+        "end": 16,
+        "theme": "Las leyes se unen a cuidar de los vecinos con adoración compartida.",
+        "scene": "desert",
+        "scenes": [
+          {
+            "chapter": 15,
+            "title": "Lanzamiento y los Festivales",
+            "passage": "Las leyes abordan la liberación de la deuda, el servicio, animales primogénitos, festivales y el nombramiento de jueces.",
+            "insight": "Las leyes se unen a cuidar de los vecinos con adoración compartida."
+          }
+        ]
+      },
+      {
+        "id": "deuteronomy-17",
+        "book": "Deuteronomio",
+        "title": "Jueces, reyes, sacerdotes y profetas",
+        "start": 17,
+        "end": 18,
+        "theme": "El liderazgo está bajo la autoridad de la instrucción del pacto.",
+        "scene": "desert",
+        "scenes": [
+          {
+            "chapter": 17,
+            "title": "Jueces, reyes, sacerdotes y profetas",
+            "passage": "Moisés establece responsabilidades para jueces, reyes y sacerdotes, y habla de un profeta como él.",
+            "insight": "El liderazgo está bajo la autoridad de la instrucción del pacto."
+          }
+        ]
+      },
+      {
+        "id": "deuteronomy-19",
+        "book": "Deuteronomio",
+        "title": "Justicia en la Tierra",
+        "start": 19,
+        "end": 21,
+        "theme": "Las disposiciones abordan la justicia en situaciones de conflicto y daño.",
+        "scene": "desert",
+        "scenes": [
+          {
+            "chapter": 19,
+            "title": "Justicia en la Tierra",
+            "passage": "Las leyes abarcan ciudades de refugio, testigos, guerras y casos difíciles que afectan a hogares y comunidades.",
+            "insight": "Las disposiciones abordan la justicia en situaciones de conflicto y daño."
+          }
+        ]
+      },
+      {
+        "id": "deuteronomy-22",
+        "book": "Deuteronomio",
+        "title": "Derecho de vecinos y hogares",
+        "start": 22,
+        "end": 25,
+        "theme": "Muchas disposiciones protegen a los vecinos en la vida económica y familiar ordinaria.",
+        "scene": "desert",
+        "scenes": [
+          {
+            "chapter": 22,
+            "title": "Derecho de vecinos y hogares",
+            "passage": "Una serie de leyes aborda la propiedad, la vida familiar, los trabajadores, la deuda y el trato justo.",
+            "insight": "Muchas disposiciones protegen a los vecinos en la vida económica y familiar ordinaria."
+          }
+        ]
+      },
+      {
+        "id": "deuteronomy-26",
+        "book": "Deuteronomio",
+        "title": "Primeros frutos y confesiones",
+        "start": 26,
+        "end": 26,
+        "theme": "La ofrenda recuerda el viaje de Egipto a la tierra.",
+        "scene": "desert",
+        "scenes": [
+          {
+            "chapter": 26,
+            "title": "Primeros frutos y confesiones",
+            "passage": "Israel tiene instrucciones de traer primicias con un recital de la historia del pueblo y de proveer a los necesitados.",
+            "insight": "La ofrenda recuerda el viaje de Egipto a la tierra."
+          }
+        ]
+      },
+      {
+        "id": "deuteronomy-27",
+        "book": "Deuteronomio",
+        "title": "Bendiciones y maldicións",
+        "start": 27,
+        "end": 28,
+        "theme": "El discurso del pacto presenta las consecuencias de la obediencia y la desobediencia.",
+        "scene": "desert",
+        "scenes": [
+          {
+            "chapter": 27,
+            "title": "Bendiciones y maldicións",
+            "passage": "Moisés describe la ceremonia al entrar en la tierra y las bendiciones y maldiciones del pacto.",
+            "insight": "El discurso del pacto presenta las consecuencias de la obediencia y la desobediencia."
+          }
+        ]
+      },
+      {
+        "id": "deuteronomy-29",
+        "book": "Deuteronomio",
+        "title": "La Alianza Renovada en Moab",
+        "start": 29,
+        "end": 30,
+        "theme": "La apelación mira hacia el regreso y la renovación después del exilio.",
+        "scene": "desert",
+        "scenes": [
+          {
+            "chapter": 29,
+            "title": "La Alianza Renovada en Moab",
+            "passage": "Moisés llama al pueblo en alianza y pone ante ellos vida y muerte, bendición y maldición.",
+            "insight": "La apelación mira hacia el regreso y la renovación después del exilio."
+          }
+        ]
+      },
+      {
+        "id": "deuteronomy-31",
+        "book": "Deuteronomio",
+        "title": "Josué y la Canción de Moisés",
+        "start": 31,
+        "end": 32,
+        "theme": "La canción conserva la advertencia del pacto en forma memorable.",
+        "scene": "desert",
+        "scenes": [
+          {
+            "chapter": 31,
+            "title": "Josué y la Canción de Moisés",
+            "passage": "Josué es encargado. Moisés enseña una canción dando testimonio de la fidelidad de Dios y de los fracasos de Israel.",
+            "insight": "La canción conserva la advertencia del pacto en forma memorable."
+          }
+        ]
+      },
+      {
+        "id": "deuteronomy-33",
+        "book": "Deuteronomio",
+        "title": "Bendición y muerte de Moisés",
+        "start": 33,
+        "end": 34,
+        "theme": "El final pasa dirección a Josué mientras recuerda el ministerio distinto de Moisés.",
+        "scene": "desert",
+        "scenes": [
+          {
+            "chapter": 33,
+            "title": "Bendición y muerte de Moisés",
+            "passage": "Moisés bendice a las tribus, ve la tierra de Nebo y muere. Josué está lleno de sabiduría para el liderazgo.",
+            "insight": "El final pasa dirección a Josué mientras recuerda el ministerio distinto de Moisés."
+          }
+        ]
+      }
+    ]
+  }
+]

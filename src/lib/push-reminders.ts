@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 
 export type ReminderPreferences = { daily: boolean; weekly: boolean; encouragement: boolean };
+export type ReminderLanguage = "en" | "es" | "fr";
 export const defaultReminders: ReminderPreferences = { daily: true, weekly: true, encouragement: true };
 
 export function validTimeZone(value: unknown): value is string {
@@ -31,7 +32,7 @@ export function reminderSlot(at: Date, timeZone: string, preferences: ReminderPr
   const hour = Number(part("hour"));
   const day = part("weekday");
   // Two-hour windows allow a missed hourly run to be retried.
-  const kind = preferences.daily && hour >= 9 && hour < 11 ? "daily"
+  const kind: "daily" | "weekly" | "encouragement" | null = preferences.daily && hour >= 9 && hour < 11 ? "daily"
     : preferences.weekly && day === "Mon" && hour >= 12 && hour < 14 ? "weekly"
     : preferences.encouragement && ["Tue", "Thu", "Sat"].includes(day) && hour >= 17 && hour < 19 ? "encouragement" : null;
   if (!kind) return null;
@@ -40,5 +41,5 @@ export function reminderSlot(at: Date, timeZone: string, preferences: ReminderPr
     weekly: { title: "New weekly challenges", body: "Explore this week’s learning goals and start playing.", url: "/#weekly-challenges" },
     encouragement: { title: "Time for a little Bible trivia?", body: "Take a quick Solo Walk and keep your learning habit going.", url: "/solo" },
   }[kind];
-  return { key: `${date}:${kind}`, ...content };
+  return { key: `${date}:${kind}`, kind, ...content };
 }

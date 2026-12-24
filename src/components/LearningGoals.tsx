@@ -8,8 +8,10 @@ import { weeklyPlan, weeklyValue } from "@/lib/weekly-quests";
 import { firebaseConfigured } from "@/lib/firebase";
 import { ShareMyProgress, ShareProgressButton } from "./ProgressShare";
 import { utcWeek } from "@/lib/learning-retention";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export default function LearningGoals() {
+  const { language, t } = useLanguage();
   const [data, setData] = useState<Retention | null>(null);
   const [error, setError] = useState(false);
   function refresh() {
@@ -36,11 +38,11 @@ export default function LearningGoals() {
     ctx.fillStyle = "#382956"; ctx.fillRect(0, 0, 1080, 1080);
     ctx.fillStyle = "#e4d7ff"; ctx.fillRect(32, 32, 1016, 1016);
     ctx.strokeStyle = "#b9a1e9"; ctx.lineWidth = 8; ctx.strokeRect(54, 54, 972, 972);
-    ctx.fillStyle = "#362451"; ctx.font = "bold 40px sans-serif"; ctx.fillText("CHURCH FRIENDLIES", 90, 140);
+    ctx.fillStyle = "#362451"; ctx.font = "bold 40px sans-serif"; ctx.fillText(t("CHURCH FRIENDLIES"), 90, 140);
     ctx.fillStyle = "#ffe2c4"; ctx.beginPath(); ctx.arc(540, 355, 130, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#7045a0"; ctx.font = "bold 90px Georgia"; ctx.textAlign = "center"; ctx.fillText("★", 540, 385);
-    ctx.fillStyle = "#362451"; ctx.font = "bold 68px Georgia"; ctx.fillText(label, 540, 640, 860);
-    ctx.font = "36px sans-serif"; ctx.fillText("Keep learning with us", 540, 750);
+    ctx.fillStyle = "#362451"; ctx.font = "bold 68px Georgia"; ctx.fillText(t(label), 540, 640, 860);
+    ctx.font = "36px sans-serif"; ctx.fillText(t("Keep learning with us"), 540, 750);
     const a = document.createElement("a"); a.download = "church-friendlies-achievement.png";
     a.href = canvas.toDataURL("image/png"); a.click();
   }
@@ -52,7 +54,7 @@ export default function LearningGoals() {
   const monday = data.week || utcWeek(new Date().toISOString().slice(0, 10));
   const days = Array.from({ length: 7 }, (_, i) => {
     const date = new Date(Date.parse(monday + "T00:00:00Z") + i * 86400000);
-    return { id: date.toISOString().slice(0, 10), label: date.toLocaleDateString("en", { weekday: "short", timeZone: "UTC" }) };
+    return { id: date.toISOString().slice(0, 10), label: date.toLocaleDateString(language, { weekday: "short", timeZone: "UTC" }) };
   });
   return <section aria-label="Learning goals" className="learning-goals">
     <article className="learning-card learning-streak streak-card">

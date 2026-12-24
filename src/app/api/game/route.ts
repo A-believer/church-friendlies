@@ -44,7 +44,7 @@ export async function POST(request: Request) {
     else if (body.action === "friendly-review") result = await friendlyReview(uid, body.matchId);
     else if (body.action === "battle-consent") result = await battleConsent(uid, body.matchId, body.decision);
     else if (body.action === "battle-rematch") result = await battleRematch(uid, body.matchId, body.decision);
-    else if (body.action === "start") result = await startRound(uid, body.level, body.matchId, body.profile, body.daily === true);
+    else if (body.action === "start") result = await startRound(uid, body.level, body.matchId, body.profile, body.daily === true, body.language);
     else if (body.action === "resume") result = await resumeRound(uid, body.roundId);
     else if (body.action === "answer") result = await answerRound(uid, body.roundId, body.index, body.choice);
     else if (body.action === "finish") result = await finishRound(uid, body.roundId);

@@ -1,0 +1,1959 @@
+id,source,translation
+ui-0001,--font-nunito,--font-nunito
+ui-0002,. Both players must agree.,. Les deux joueurs doivent être d'accord.
+ui-0003,. Both players must confirm. Church rankings stay unchanged.,. Les deux joueurs doivent confirmer. Le classement de l'église reste inchangé.
+ui-0004,". For each question you both miss, your denomination loses",". Pour chaque question que vous manquez, votre dénomination perd"
+ui-0005,. Level,Niveau
+ui-0006,. Your name and church will be shown to your opponent.,Votre nom et votre église seront montrés à votre adversaire.
+ui-0007,./AccountCenter,./AccountCenter
+ui-0008,./AnswerReview,./Réponse
+ui-0009,./AppSupport,./Appsupport
+ui-0010,./BiblePassage,./BiblePassage
+ui-0011,./BrandMark,./Marque
+ui-0012,./ControlIcon,./Contrôle
+ui-0013,./DifficultyArt,./DifficultéArt
+ui-0014,./DuelCard,./DuelCard
+ui-0015,./FeatureBanner,./Bannage de caractéristiques
+ui-0016,./GameMenuLink,./GameMenuLink
+ui-0017,./GameModeArt,./GameModeArt
+ui-0018,./globals.css,./globaux.css
+ui-0019,./InfoButton,./InfoButton
+ui-0020,./LevelExperience,./niveau Expérience
+ui-0021,./ProgressShare,./Part des progrès
+ui-0022,./questions,./questions
+ui-0023,./QuizRunner,./QuizRunner
+ui-0024,./QuizVisuals,./QuizVisuels
+ui-0025,./ReferralCenter,./ReferralCentre
+ui-0026,./SectionArt,./SectionArt
+ui-0027,./story-mode.css,./mode-histoire.css
+ui-0028,./StoryChallenge,./StoryChallenge
+ui-0029,./StoryDialog,./StoryDialog
+ui-0030,./StoryHeader,./En-tête de série
+ui-0031,./StoryNavigation,./StoryNavigation
+ui-0032,./TopBar,./TopBar
+ui-0033,./TrailArt,./TrailArt
+ui-0034,.glass-light,.lumière-verre
+ui-0035,.glass-spark,.glass-spark
+ui-0036,.glass-window,.verre
+ui-0037,· 5 questions,· 5 questions
+ui-0038,· Church ranking,· Classement des églises
+ui-0039,· Current,· Actuellement
+ui-0040,· ID suspended,· Numéro d'identification suspendu
+ui-0041,· Level,· Niveau
+ui-0042,· Lv {1},· Lv {1}
+ui-0043,· Max level,· Niveau maximal
+ui-0044,· Next question coming up…,· Prochaine question à venir...
+ui-0045,· NKJV,· NLS
+ui-0046,· Refresh from the dashboard header.,· Rafraîchir depuis l'en-tête du tableau de bord.
+ui-0047,· Resets at the end of Saturday,· Réinitialise fin samedi
+ui-0048,· Round reflection,· Réflexion ronde
+ui-0049,· You:,· Vous :
+ui-0050,([\s\S]+?),([\s\S]+?)
+ui-0051,(display-mode: standalone),(mode d'affichage: autonome)
+ui-0052,(prefers-color-scheme: dark),(préfère le schéma de couleur : sombre)
+ui-0053,(prefers-color-scheme: light),(préfère-couleur-régime: lumière)
+ui-0054,(prefers-reduced-motion: no-preference),(profession réduite : pas de préférence)
+ui-0055,(prefers-reduced-motion: reduce),(réduction de préférence : réduction)
+ui-0056,(see README).,(voir PRÊT).
+ui-0057,) to finish…,) pour finir...
+ui-0058,[data-scroll-reveal],[Data-scroll-revel]
+ui-0059,{1} · {2} pts · {3} wins · {4} games · {5} XP,{1} · {2} pts · {3} gagne · {4} jeux · {5} XP
+ui-0060,{1} · 5 questions,{1} · 5 questions
+ui-0061,"{1} {2}px system-ui, sans-serif","{1} {2}px system-ui, sans-serif"
+ui-0062,{1} challenged you,{1} vous a défié
+ui-0063,{1} chapter {2},{1} chapitre {2}
+ui-0064,{1} h-full antialiased,{1} H-plein antialiasé
+ui-0065,{1} seconds per question,{1} secondes par question
+ui-0066,{1} seconds remaining,{1} secondes restantes
+ui-0067,{1}’s Bible challenge,Défi biblique de {1}
+ui-0068,{1}{2} from {3} challenges you to a Bible quiz on Church Friendlies! {4},{1}{2} de {3} vous défie à un quiz biblique sur les Amis de l'Église! {4}
+ui-0069,{1}/5 vs {2}/5 · Friendly duel,{1}/5 vs {2}/5 · Duel amical
+ui-0070,{1}d {2}h {3}m,{1}d {2}h {3}m
+ui-0071,{1}glow,{1}glow
+ui-0072,{1}ground,{1} sol
+ui-0073,{1}sky,{1}sky
+ui-0074,#game-modes,#modes de jeu
+ui-0075,#weekly-challenges,# Défis hebdomadaires
+ui-0076,← Game mode menu,← Menu mode jeu
+ui-0077,+ New question,+ Nouvelle question
+ui-0078,+ Use “,+ Utilisation
+ui-0079,✓ Completed,✓ Terminé
+ui-0080,✓ Selected:,✓ Sélectionné :
+ui-0081,1 Kings,1 Rois
+ui-0082,1 Samuel,1 Samuel
+ui-0083,192x192,192x192
+ui-0084,2 Kings,2 Rois
+ui-0085,2 Samuel,2 Samuel
+ui-0086,2d,2d
+ui-0087,36px sans-serif,36px sans-serif
+ui-0088,512x512,512x512
+ui-0089,A friend invited you to play for,Un ami vous a invité à jouer pour
+ui-0090,A quick Bible quiz. A friendly challenge. A way to play for your church.,Un quiz biblique rapide. Un défi amical. Un moyen de jouer pour votre église.
+ui-0091,a[href],[Href]
+ui-0092,ABCD,ABORD
+ui-0093,AbortError,Avorter
+ui-0094,About,À propos
+ui-0095,absolute inset-0 h-full w-full -rotate-90,absolue inset-0 h-full w-full -rotate-90
+ui-0096,absolute z-10 mt-1 max-h-72 w-full overflow-auto rounded-2xl bg-white p-1 shadow-lg ring-1 ring-slate-200,absolue z-10 mt-1 max-h-72 w-plein débordement-auto arrondi-2xl bg-blanc p-1 ombre-lg anneau-1 ardoise-200
+ui-0097,accept,accepter
+ui-0098,Accept challenge,Accepter le défi
+ui-0099,Accept rematch,Accepter le recoupement
+ui-0100,account-button,bouton de compte
+ui-0101,account-dialog,compte-dialogue
+ui-0102,account-name,nom du compte
+ui-0103,Achievement requirements,Réalisations requises
+ui-0104,Action,Décision
+ui-0105,Actions,Actions
+ui-0106,active,actif
+ui-0107,Active,Activité
+ui-0108,Active player rounds,Tours de joueurs actifs
+ui-0109,Active players · last 7 days,Joueurs actifs · derniers 7 jours
+ui-0110,Active questions,Questions actives
+ui-0111,Active rounds,Cycles actifs
+ui-0112,"Active rounds are tracked after the latest update and expire after their activity window. The view includes up to 100 rounds and queue entries, and 50 recent matches.","Les tours actifs sont suivis après la dernière mise à jour et expirent après leur fenêtre d'activité. La vue comprend jusqu'à 100 tours et entrées de file, et 50 matchs récents."
+ui-0113,activities,Activités
+ui-0114,Acts and the Church,Actes et Église
+ui-0115,Add a church or denomination not listed,Ajouter une église ou une dénomination non répertoriée
+ui-0116,Add Church Friendlies to your Home Screen for an app-like experience.,Ajoutez Church Friendlies à votre écran d'accueil pour une expérience similaire à une application.
+ui-0117,Add to Home Screen,Ajouter à l'écran d'accueil
+ui-0118,admin,administrateur
+ui-0119,Admin audit log,Registre d'audit administratif
+ui-0120,admin-button,bouton administratif
+ui-0121,admin-button justify-self-start,bouton d'administration justifier auto-démarrage
+ui-0122,admin-button question-delete,administrateur-bouton question-supprimer
+ui-0123,admin-error,Erreur administrative
+ui-0124,admin-eyebrow,d'administration
+ui-0125,admin-filter,filtre administratif
+ui-0126,admin-heading,Désignation des marchandises
+ui-0127,admin-input,Administration-input
+ui-0128,admin-loading,chargement administratif
+ui-0129,admin-note,Note administrative
+ui-0130,admin-note flex items-center gap-2,admin-note flex items-center gap-2
+ui-0131,admin-note mb-2 font-bold,police-bold admin-note mb-2
+ui-0132,admin-pager,administrateur-pager
+ui-0133,admin-panel grid gap-2,tableau d'administration gap-2
+ui-0134,admin-panel grid gap-3,gap 3 de la grille administrative
+ui-0135,admin-panel grid gap-4,gap 4 de la grille administrative
+ui-0136,admin-panel grid gap-5,tableau administratif écart de grille 5
+ui-0137,admin-primary,Administration primaire
+ui-0138,admin-stat,admin-stat
+ui-0139,admin-stats,États administratifs
+ui-0140,admin-stats audience-stats,admin-stats public-stats
+ui-0141,admin-table,tableau administratif
+ui-0142,admin-table-total,Total administratif
+ui-0143,admin-table-wrap,tableau d'administration
+ui-0144,advanced,avancé
+ui-0145,advancedPerfectDays,AdvancedPerfectDays
+ui-0146,advancedRounds,Rounds avancés
+ui-0147,alert,Alerte
+ui-0148,all,Tous
+ui-0149,All dates,Toutes les dates
+ui-0150,All levels,Tous niveaux
+ui-0151,All time,Tous les temps
+ui-0152,All-time church standing,Toujours debout à l'église
+ui-0153,All-time participation,Participation permanente
+ui-0154,All-time tracked browsers that opened the support link. Repeat clicks from the same browser count once. This does not measure contributions.,Toujours suivi navigateurs qui ont ouvert le lien de support. Répéter les clics à partir du même navigateur compter une fois. Cela ne mesure pas les contributions.
+ui-0155,allLevelsDays,Tous niveauxJournées
+ui-0156,alphabetic,alphabétique
+ui-0157,alt,Autres
+ui-0158,altar,autel
+ui-0159,Analytics,Analyse
+ui-0160,and player menu,et le menu lecteur
+ui-0161,animate-fade-in w-full rounded-3xl p-5 shadow-md {1},animate-fade-in w-plein arrondi-3xl p-5 ombre-md {1}
+ui-0162,animate-pop inline-block text-2xl text-indigo-600,anime-pop inline-block text-2xl text-indigo-600
+ui-0163,animate-pop rounded-3xl bg-indigo-600 p-5 text-center text-white shadow-lg shadow-indigo-200,anime-pop arrondi-3xl bg-indigo-600 p-5 text-center text-white shadow-lg shadow-indigo-200
+ui-0164,animate-pop rounded-3xl bg-indigo-600 p-6 text-center text-white shadow-lg shadow-indigo-200,anime-pop arrondi-3xl bg-indigo-600 p-6 text-center text-white shadow-lg shadow-indigo-200
+ui-0165,animate-pop text-5xl font-black text-amber-500,animate-pop text-5xl font-noir text-amber-500
+ui-0166,answer,réponse
+ui-0167,Answer ·,Réponse
+ui-0168,Answer {1} Apologist questions correctly,Réponse {1} Questions des apologistes correctement
+ui-0169,"Answer {1} Apologist, Theologian or Elder questions correctly","Réponse {1} Questions correctes des apologistes, des théologues ou des anciens"
+ui-0170,Answer {1} Beginner questions correctly,Réponse {1} Questions du débutant correctement
+ui-0171,Answer {1} Elder questions correctly,Réponse {1} Questions des aînés correctement
+ui-0172,Answer {1} Enthusiast questions correctly,Réponse {1} Questions enthousiastes correctement
+ui-0173,Answer {1} questions correctly,Répondre correctement aux questions {1}
+ui-0174,Answer {1} Theologian questions correctly,Réponse {1} Les questions théologiques correctement
+ui-0175,Answer all 5 correctly,Répondre correctement aux 5
+ui-0176,Answer all five difficulties correctly on {1} different days,Répondre correctement aux cinq difficultés sur {1} jours différents
+ui-0177,"Answer one question from each difficulty, from Beginner to Elder, and review the Scripture references afterward.","Répondez à une question de chaque difficulté, de Débutant à Aîné, et examinez ensuite les références des Écritures."
+ui-0178,Answer questions from at least 3 difficulties correctly on {1} different days,Répondre aux questions d'au moins 3 difficultés correctement sur {1} jours différents
+ui-0179,Answer revealed,Réponse révélée
+ui-0180,Answer review,Revue des réponses
+ui-0181,Answer:,Réponse
+ui-0182,Answers · the correct answer is shuffled during play,Réponses · la bonne réponse est mélangée pendant le jeu
+ui-0183,any,une
+ui-0184,Apocalyptic / Prophecy,Apocalyptique / Prophétie
+ui-0185,apologist,apologiste
+ui-0186,Apologist,Apologiste
+ui-0187,App & reminders,App & rappels
+ui-0188,App support,Support de l'application
+ui-0189,app-topbar mb-4 flex items-center gap-3,app-topbar mb-4 flex items-center gap-3
+ui-0190,appinstalled,appinstallé
+ui-0191,application/json,Demande/json
+ui-0192,Apply referral,Faire une demande de renvoi
+ui-0193,approve,approuver
+ui-0194,Approve,Approuver
+ui-0195,aria-description,aria-description
+ui-0196,aria-label,Label aria
+ui-0197,aria-roledescription,aria-roledescription
+ui-0198,aria-valuetext,aria-valeurtexte
+ui-0199,ark,arche
+ui-0200,arrow,flèche
+ui-0201,attributes,attributs
+ui-0202,audit entries total,Nombre total d ' audits
+ui-0203,auditToken,audit
+ui-0204,back,arrière
+ui-0205,Back,Précédent
+ui-0206,Back home,Retour à la maison
+ui-0207,Back to,Retour à
+ui-0208,Back to battles,Retour aux batailles
+ui-0209,Back to home,Retour à la maison
+ui-0210,Back to profile,Retour au profil
+ui-0211,basket,Panier
+ui-0212,battle,bataille
+ui-0213,Battle ended,Fin de la bataille
+ui-0214,Battle entries,Entrées de bataille
+ui-0215,Battle results,Résultats de la bataille
+ui-0216,Battle results · last 7 days,Résultats de la bataille · 7 derniers jours
+ui-0217,battle-consent,Accord de bataille
+ui-0218,battle-consent-actions,combat-consentement-actions
+ui-0219,battle-consent-art,combat-consentement-art
+ui-0220,battle-consent-card,carte de combat-consentement-
+ui-0221,battle-option-actions,combat-option-actions
+ui-0222,battle-options,options de combat
+ui-0223,battle-rematch,bataille-remplacement
+ui-0224,battleDays,Jours de bataille
+ui-0225,Battles in progress,Batailles en cours
+ui-0226,Bearer {1},Au porteur {1}
+ui-0227,beforeinstallprompt,avant l'installation
+ui-0228,Beginner,Débutant
+ui-0229,Best,Meilleur
+ui-0230,Best player,Meilleur joueur
+ui-0231,Best player overall,Meilleur joueur au total
+ui-0232,Best players by game mode,Meilleurs joueurs par mode de jeu
+ui-0233,bg-amber-400 text-indigo-950,bg-amber-400 texte-indigo-950
+ui-0234,bg-amber-500,bg-ambre-500
+ui-0235,bg-emerald-500 ring-emerald-500 text-white,bg-emerald-500 ring-emerald-500 text-white
+ui-0236,bg-indigo-600 text-white,bg-indigo-600 blanc texte
+ui-0237,bg-rose-500 ring-rose-500 text-white,bg-rose-500 anneau-rose-500 texte-blanc
+ui-0238,bg-slate-200,bg-slate-200
+ui-0239,bg-white ring-slate-200 text-slate-800,bg-white ring-slate-200 text-slate-800
+ui-0240,Bible Champion,Champion de la Bible
+ui-0241,Bible learning • Church Friendlies,L'apprentissage de la Bible • Les amis de l'Église
+ui-0242,Bible passage,Le passage biblique
+ui-0243,Bible reference,Référence biblique
+ui-0244,bible-loader,chargeuse bible
+ui-0245,bible-loader-art,bible-loader-art
+ui-0246,bible-loader-book,bible-loader-book
+ui-0247,bible-loader-brand,bible-chargeur-marque
+ui-0248,bible-loader-caption,bible-loader-caption
+ui-0249,bible-loader-content,bible-loader-contenu
+ui-0250,bible-loader-dots,bible-chargeur-points
+ui-0251,bible-loader-flip,bible-chargeur-flip
+ui-0252,bible-loader-glow,bible-chargeur-glow
+ui-0253,bible-loader-left,bible-chargeur-gauche
+ui-0254,bible-loader-right,bible-chargeur-droit
+ui-0255,bible-loader-sparks,bible-chargeur-sparks
+ui-0256,Body required.,Corps requis.
+ui-0257,bold 100px Georgia,bold 100px Géorgie
+ui-0258,bold 30px sans-serif,gras 30px sans-serif
+ui-0259,bold 40px sans-serif,gras 40px sans-serif
+ui-0260,bold 68px Georgia,gras 68px Géorgie
+ui-0261,bold 70px Georgia,gras 70px Géorgie
+ui-0262,bold 90px Georgia,gras 90px Géorgie
+ui-0263,book,livre
+ui-0264,Book,Livre
+ui-0265,Book overview,Aperçu du livre
+ui-0266,books,livres
+ui-0267,books ·,livres ·
+ui-0268,Both players confirm before the quiz starts. Friendly duels do not change church rankings.,Les deux joueurs confirment avant le quiz. Les duels amis ne changent pas le classement de l'église.
+ui-0269,Breadcrumb,Fil d’Ariane
+ui-0270,bush,buisson
+ui-0271,button,bouton
+ui-0272,calendar,calendrier
+ui-0273,camp,camp
+ui-0274,Cancel,Annuler
+ui-0275,Cancel challenge,Annuler le défi
+ui-0276,Cancel request,Annuler la demande
+ui-0277,Cancel search,Annuler la recherche
+ui-0278,cancelled,annulé
+ui-0279,canvas,toile
+ui-0280,Caption copied.,Caption copiée.
+ui-0281,card,carte
+ui-0282,Card downloaded.,Carte téléchargée.
+ui-0283,Card downloaded. Upload it to your favorite social app.,Carte téléchargée. Téléchargez-la dans votre application sociale préférée.
+ui-0284,center,centre
+ui-0285,challenge,défi
+ui-0286,Challenge a friend,Défier un ami
+ui-0287,Challenge a friend or find a player.,Défier un ami ou trouver un joueur.
+ui-0288,Challenge a player,Défier un joueur
+ui-0289,Challenge link,Lien de défi
+ui-0290,Challenge link copied.,Le lien de défi a été copié.
+ui-0291,challenges,défis
+ui-0292,Challenges,Défis
+ui-0293,change,changement
+ui-0294,Change denomination,Modifier la dénomination
+ui-0295,Change difficulty,Difficulté de changement
+ui-0296,Changes apply to future rewards. Pausing holds pending referrals until a qualifying round after resumption.,Les changements s'appliquent aux récompenses futures. L'arrêt tient en attente jusqu'à un tour de qualification après la reprise.
+ui-0297,Chapter,Chapitre
+ui-0298,characterData,caractèreDonnées
+ui-0299,check,contrôle
+ui-0300,checkbox,case à cocher
+ui-0301,Choose a game,Choisir un jeu
+ui-0302,Choose a game mode →,Choisissez un mode de jeu →
+ui-0303,Choose a level. Higher difficulties earn more XP per correct answer.,Choisissez un niveau. Les difficultés plus élevées gagnent plus XP par réponse correcte.
+ui-0304,"Choose a listed denomination or enter your own church. If you allow location access, a location service will find your country. You can decline and still play.","Choisissez une dénomination répertoriée ou entrez votre propre église. Si vous autorisez l'accès à l'emplacement, un service d'emplacement trouvera votre pays."
+ui-0305,Choose a section to explore its books.,Choisissez une section pour explorer ses livres.
+ui-0306,Choose difficulty,Choisir la difficulté
+ui-0307,Choose matchmaking or invite a friend.,Choisissez le matchmaking ou inviter un ami.
+ui-0308,Choose theme,Choisir le thème
+ui-0309,Choose what you receive. Times follow your device’s time zone.,Choisissez ce que vous recevez.
+ui-0310,Choose your church to join your friend’s challenge.,Choisissez votre église pour rejoindre le défi de votre ami.
+ui-0311,church,église
+ui-0312,Church and location,Église et emplacement
+ui-0313,Church battle,Combat religieux
+ui-0314,Church Battle,La bataille de l'Église
+ui-0315,Church Friendlies,Amis de l'Église
+ui-0316,CHURCH FRIENDLIES,LES FRIENDES DE L'ÉCRAN
+ui-0317,Church Friendlies — Bible Quiz Games,Amis de l'Église — Jeux bibliques
+ui-0318,Church Friendlies — Play the Word,Les amis de l'Église — Jouer la Parole
+ui-0319,Church Friendlies · Daily,Church Friendlies · Quotidien
+ui-0320,Church Friendlies Battle,Bataille Church Friendlies
+ui-0321,Church Friendlies Battle — Results,La bataille des amis de l'Église — Résultats
+ui-0322,Church Friendlies Bible quiz artwork with a stained-glass book,Church Friendlies Bible quiz artwork avec un livre de vitraux
+ui-0323,Church Friendlies challenge,L'Église Défi Amis
+ui-0324,Church Friendlies is installed.,Église Amis est installé.
+ui-0325,Church Friendlies stats,Église Statistiques amis
+ui-0326,Church or denomination,Église ou confession
+ui-0327,church points,points d'église
+ui-0328,Church ranking is offline.,Le classement de l'église est hors ligne.
+ui-0329,Church standings,Classement de l'Église
+ui-0330,Church standings start fresh at the end of every Saturday.,Le classement de l'église commence à la fin de chaque samedi.
+ui-0331,church-friendlies-{1}.png,église amis-{1}.png
+ui-0332,church-friendlies-duel-{1}.png,église-amis-duel-{1}.png
+ui-0333,church-name,Nom de l'église
+ui-0334,churchfriendlies.accountName,église amis.compteNom
+ui-0335,churchfriendlies.discoveryShown,amis de l'église.découverteAffiché
+ui-0336,churchfriendlies.language,les amis de l'église.langue
+ui-0337,churchfriendlies.noTracking,les amis de l'église.nonTraquer
+ui-0338,churchfriendlies.profileIdNotified.,Les amis de l'église.ProfilIdNotifié.
+ui-0339,churchfriendlies.push,les amis de l'église.push
+ui-0340,churchfriendlies.shareProgress.,Les amis de l'église.PartagerProgress.
+ui-0341,churchfriendlies.supportPromptAt,les amis de l'église.support
+ui-0342,churchfriendlies.theme,amis de l'église.theme
+ui-0343,churchfriendlies.visitDay,les amis de l'église.visiteJour
+ui-0344,churchfriendlies.visitor,amis de l'église.visiteur
+ui-0345,churchfriendlies.visitSession,les amis de l'église.visites
+ui-0346,city,ville
+ui-0347,claim,réclamation
+ui-0348,click,cliquer
+ui-0349,Click could not be recorded.,Le clic n'a pas pu être enregistré.
+ui-0350,Clipboard unavailable. Select the link to copy it.,Clipboard indisponible. Sélectionnez le lien pour le copier.
+ui-0351,Close dialog,Fermer la boîte de dialogue
+ui-0352,Close invite,Fermer invite
+ui-0353,Close profile,Fermer le profil
+ui-0354,Close referrals,Renvois rapprochés
+ui-0355,Close settings,Fermer les paramètres
+ui-0356,close-invite,à proximité
+ui-0357,Cloud progress could not sync. Check your connection and reload before playing more.,Les progrès dans le cloud ne peuvent pas se synchroniser. Vérifiez votre connexion et rechargez avant de jouer plus.
+ui-0358,coat,manteau
+ui-0359,CODE,CODE
+ui-0360,Come back tomorrow for a new challenge.,Revenez demain pour un nouveau défi.
+ui-0361,Comeback,Retour
+ui-0362,Coming soon,Bientôt
+ui-0363,Coming soon · Browse,Prochainement · Parcourir
+ui-0364,community,communautaire
+ui-0365,Community,Communauté
+ui-0366,Community reach,Portée communautaire
+ui-0367,Community stats,Statistiques communautaires
+ui-0368,compact-actions,action compacte
+ui-0369,compact-button,bouton compact
+ui-0370,compact-button compact-primary,Bouton compact-primaire
+ui-0371,compact-button compact-primary mt-4,bouton compact mt-4
+ui-0372,compact-button icon-button,bouton-icône compact
+ui-0373,compact-button icon-button music-control,bouton compact icon-bouton music-control
+ui-0374,compact-button self-start,auto-démarrage à bouton compact
+ui-0375,Compare answers and Scripture,Comparer les réponses et les Écritures
+ui-0376,compass,boussole
+ui-0377,Complete 20 friendly duels,Compléter 20 duels amis
+ui-0378,Complete a friend challenge to start your history.,Complétez un défi ami pour commencer votre histoire.
+ui-0379,Complete a friendly duel,Compléter un duel amical
+ui-0380,Complete a round on this device to share progress.,Terminez un tour sur cet appareil pour partager les progrès.
+ui-0381,Complete a round with a correct answer each day. Reach 7 days to earn protection.,Remplir un tour avec une réponse correcte chaque jour. Atteindre 7 jours pour gagner la protection.
+ui-0382,Complete the previous story to unlock this one.,Compléter l'histoire précédente pour débloquer celle-ci.
+ui-0383,completed,achevé
+ui-0384,Completed,Achevé
+ui-0385,Completed player results,Résultats du joueur complétés
+ui-0386,Completed player results · Battle results count per player,Résultats du joueur terminés · Nombre de résultats de bataille par joueur
+ui-0387,Completed plays · all time,Lectures terminées · tout le temps
+ui-0388,Completed plays · today,Lectures terminées · aujourd'hui
+ui-0389,Confirm,Confirmer
+ui-0390,Confirm change,Confirmer le changement
+ui-0391,Confirm delete,Confirmer la suppression
+ui-0392,Confirm question deletion,Confirmer la suppression de la question
+ui-0393,Connect passages and explain biblical arguments,Relier les passages et expliquer les arguments bibliques
+ui-0394,Connected to Google,Connecté à Google
+ui-0395,Connection interrupted.,Connexion interrompue.
+ui-0396,Connection interrupted. Reconnecting…,Connexion interrompue.
+ui-0397,Connection problem. Please try again.,Problème de connexion. Veuillez réessayer.
+ui-0398,consent,consentement
+ui-0399,Content,Contenu
+ui-0400,Content-Type,Type de contenu
+ui-0401,Continue battle,Continuer la bataille
+ui-0402,Continue with Google,Continuer avec Google
+ui-0403,Continuing…,En cours...
+ui-0404,Copy caption,Copier la légende
+ui-0405,Copy link,Copier le lien
+ui-0406,Copy message,Copier le message
+ui-0407,Copy profile ID and recovery key,Copier l'ID du profil et la clé de récupération
+ui-0408,Copy the challenge link from the invite panel.,Copiez le lien de défi depuis le panneau d'invitation.
+ui-0409,correct,correct
+ui-0410,Correct,Corrigé
+ui-0411,Correct answer,Réponse correcte
+ui-0412,Correct answer ·,Réponse correcte
+ui-0413,Correct answers ·,Réponses correctes
+ui-0414,Correct answers earn XP at the,Les réponses correctes gagnent XP au
+ui-0415,Correct!,C'est exact !
+ui-0416,Could not cancel the challenge.,Impossible d'annuler le défi.
+ui-0417,Could not check the match.,Impossible de vérifier la correspondance.
+ui-0418,Could not check the rematch.,Je n'ai pas pu vérifier la correspondance.
+ui-0419,Could not connect to the challenge.,Impossible de se connecter au défi.
+ui-0420,Could not create a recovery key. Please try again.,Impossible de créer une clé de récupération. Veuillez réessayer.
+ui-0421,Could not create the challenge. Check your connection and try again.,Impossible de créer le défi. Vérifiez votre connexion et essayez à nouveau.
+ui-0422,Could not enable reminders.,Impossible d'activer les rappels.
+ui-0423,Could not export the image. Try downloading it.,Impossible d'exporter l'image. Essayez de la télécharger.
+ui-0424,Could not join the challenge.,Impossible de se joindre au défi.
+ui-0425,Could not link referral.,Impossible de lier le renvoi.
+ui-0426,Could not load dashboard data.,Impossible de charger les données du tableau de bord.
+ui-0427,Could not load more.,Impossible de charger plus.
+ui-0428,Could not load progression.,Impossible de charger la progression.
+ui-0429,Could not load questions.,Impossible de charger les questions.
+ui-0430,Could not load referrals.,Impossible de charger les références.
+ui-0431,Could not load stats.,Impossible de charger les statistiques.
+ui-0432,Could not load this challenge. Check your connection.,Impossible de charger ce défi. Vérifiez votre connexion.
+ui-0433,Could not load weekly monitoring.,Impossible de charger la surveillance hebdomadaire.
+ui-0434,Could not load your gamer ID. Please reopen to retry.,Impossible de charger votre ID de joueur. Veuillez rouvrir pour réessayer.
+ui-0435,Could not open the challenge.,Impossible de relever le défi.
+ui-0436,Could not record play.,Impossible d'enregistrer le jeu.
+ui-0437,Could not resume your profile.,Impossible de reprendre votre profil.
+ui-0438,Could not save reminder preferences. Please try again.,Impossible d'enregistrer les préférences de rappel. Veuillez réessayer.
+ui-0439,Could not save reminder settings. Please try again.,Impossible d'enregistrer les paramètres de rappel. Veuillez réessayer.
+ui-0440,Could not save the question.,Impossible de sauver la question.
+ui-0441,Could not save your name. Please try again.,Je n'ai pas pu enregistrer votre nom.
+ui-0442,Could not save.,Impossible de sauver.
+ui-0443,Could not share. Copy the link below.,Impossible de partager. Copiez le lien ci-dessous.
+ui-0444,Could not sign in for this challenge.,Impossible de se connecter à ce défi.
+ui-0445,Could not start the challenge. Check your connection and retry.,Impossible de lancer le défi. Vérifiez votre connexion et réessayez.
+ui-0446,Could not start the challenge. Please retry.,Je n'ai pas pu lancer le défi.
+ui-0447,Could not submit answer.,Impossible de répondre.
+ui-0448,Could not switch accounts. Please try again.,Je n'ai pas pu changer de compte.
+ui-0449,Could not sync your player profile.,Impossible de synchroniser votre profil de lecteur.
+ui-0450,Could not sync your profile ID. Please try again.,Impossible de synchroniser votre ID de profil. Veuillez réessayer.
+ui-0451,Could not turn off reminders on the server. Please try again.,Impossible d'éteindre les rappels sur le serveur. Veuillez réessayer.
+ui-0452,Could not update reminders. Please try again.,Impossible de mettre à jour les rappels. Veuillez réessayer.
+ui-0453,Could not update the match.,Impossible de mettre à jour le match.
+ui-0454,Could not update the rematch.,Impossible de mettre à jour le rematch.
+ui-0455,Couldn’t copy the caption.,J'ai pu copier la légende.
+ui-0456,Couldn’t download the card. Please try again.,Impossible de télécharger la carte. Veuillez réessayer.
+ui-0457,Couldn’t join matchmaking. Check your connection and Firebase setup.,Vérifie votre connexion et la configuration de Firebase.
+ui-0458,Couldn’t load the shared review.,Impossible de charger l'examen partagé.
+ui-0459,Couldn’t load your duels.,Je ne pouvais pas charger vos duels.
+ui-0460,Couldn’t share the card. Please try again.,J'ai pu partager la carte.
+ui-0461,Couldn’t verify or save this round.,Je ne pouvais pas vérifier ou sauver ce tour.
+ui-0462,Counts exclude voided results. Each battle contributes one result per player. Players are distinct account IDs within the selected period. The last 7 and 30 days are rolling windows.,Les nombres excluent les résultats annulés. Chaque bataille contribue à un résultat par joueur. Les joueurs sont des ID de compte distincts dans la période sélectionnée. Les 7 et 30 derniers jours sont des fenêtres roulantes.
+ui-0463,Counts include accounts with an XP record. Level unlocks use lifetime XP. Data may be cached for up to 30 seconds.,Les comptes incluent des comptes avec un enregistrement XP. Les déverrouillages de niveau utilisent la durée de vie XP. Les données peuvent être mises en cache pendant 30 secondes.
+ui-0464,Covenants in Context,Pactes dans leur contexte
+ui-0465,cradle,berceau
+ui-0466,create,créer
+ui-0467,Create a vertical 1080 × 1920 PNG from live dashboard data.,Créez un PNG vertical 1080 × 1920 à partir de données de tableau de bord en direct.
+ui-0468,Create another challenge,Créer un autre défi
+ui-0469,Create challenge link,Créer un lien de défi
+ui-0470,Create question,Créer une question
+ui-0471,Create recovery key,Créer la clé de récupération
+ui-0472,Creating…,Création...
+ui-0473,crown,couronne
+ui-0474,cup,tasse
+ui-0475,current-password,mot de passe courant
+ui-0476,currentColor,Couleur actuelle
+ui-0477,cursor-pointer px-4 py-3 font-bold text-slate-700,curseur-pointeur px-4 py-3 font-bold text-slate-700
+ui-0478,daily,quotidiennement
+ui-0479,Daily challenge,Défi quotidien
+ui-0480,Daily challenge · 9 am,Défi quotidien · 9h
+ui-0481,Daily challenge results,Résultats quotidiens des défis
+ui-0482,Daily Faith Challenge,Défi quotidien de foi
+ui-0483,Daily habit,Habitude quotidienne
+ui-0484,Daily results · last 7 days,Résultats quotidiens · 7 derniers jours
+ui-0485,Daily scoring,Note quotidienne
+ui-0486,dailyDays,Jours quotidiens
+ui-0487,dark,sombre
+ui-0488,data-theme,thème des données
+ui-0489,Date,Date
+ui-0490,day,jour
+ui-0491,days,jours
+ui-0492,decline,déclin
+ui-0493,Decline,Déclin
+ui-0494,default,par défaut
+ui-0495,delete,supprimer
+ui-0496,Delete,Supprimer
+ui-0497,Delete this question?,Supprimer cette question?
+ui-0498,deleted,supprimé
+ui-0499,Deleted,Supprimé
+ui-0500,Deleted questions,Questions supprimées
+ui-0501,Denomination,Dénomination
+ui-0502,Denomination leaderboard,Tableau de classement de la dénomination
+ui-0503,Details,Détails
+ui-0504,Deuteronomy,Deutéronome
+ui-0505,Device saving failed. Keep this page open.,L'enregistrement du périphérique a échoué.
+ui-0506,device-width,largeur du dispositif
+ui-0507,dialog[open],dialogue[ouvrir]
+ui-0508,difficulty,difficulté
+ui-0509,Difficulty,Difficulté
+ui-0510,Difficulty and mastery,Difficulté et maîtrise
+ui-0511,difficulty rate.,taux de difficulté.
+ui-0512,difficulty-art,difficulté-art
+ui-0513,difficulty-card,carte de difficulté
+ui-0514,difficulty-copy,Copie de difficulté
+ui-0515,difficulty-grid,grille de difficulté
+ui-0516,difficulty-indicator,indicateur de difficulté
+ui-0517,difficulty-lock,difficulté-blocage
+ui-0518,difficulty-picker,difficulté-picker
+ui-0519,disable,désactiver
+ui-0520,Dismiss,Rejet
+ui-0521,Dismiss profile notice,Avis de rejet de profil
+ui-0522,Dismiss referral message,Rejeter le message de renvoi
+ui-0523,Dismiss support prompt,Rejeter le soutien rapidement
+ui-0524,Dismiss XP reward,Remise de la récompense XP
+ui-0525,display-name,nom d'affichage
+ui-0526,Donate,Faire un don
+ui-0527,done,Fait
+ui-0528,download,télécharger
+ui-0529,Download,Télécharger
+ui-0530,Download PNG,Télécharger PNG
+ui-0531,Download quest card,Télécharger la carte de quête
+ui-0532,draw,tirage
+ui-0533,Duel saved to your history. Church rankings are unchanged.,Duel sauvé à votre histoire. Les classements de l'église sont inchangés.
+ui-0534,Duel Veteran,Vétéran des duels
+ui-0535,duel-badges,de duels
+ui-0536,duel-card-actions,action-carte de duel
+ui-0537,duel-card-status,duel-carte-status
+ui-0538,duel-history,duel-histoire
+ui-0539,duel-history duel-review,duel-histoire duo-examen
+ui-0540,duel-history-heading,Duel-histoire-tête
+ui-0541,duel-history-list,Liste du duel-histoire
+ui-0542,duel-history-summary,duel-histoire-résumé
+ui-0543,duel-result-card,carte-résultats du duel
+ui-0544,duel-review-item,d ' examen du duel
+ui-0545,duel-setup,Mise en place du duel
+ui-0546,e.g. John 3:16,Par exemple Jean 3:16
+ui-0547,e.g. MINT-DOVE-482,"Par exemple, MINT-DOVE-482"
+ui-0548,"e.g. RCCG, Winners, Deeper Life, Catholic…","Par exemple RCCG, Gagnants, Deeper Life, Catholique..."
+ui-0549,Earn {1} XP when a new friend joins with your gamer ID and completes a scored round with a correct answer.,Gagnez {1} XP quand un nouvel ami se joint à votre ID de joueur et termine un tour marqué avec une réponse correcte.
+ui-0550,easeOut,Soulagement
+ui-0551,easy,facile
+ui-0552,edit,Modifier
+ui-0553,Edit,Modifier
+ui-0554,Edit question,Modifier la question
+ui-0555,Elder,Ancien
+ui-0556,Elder rank earned. Keep defending your knowledge.,Le grade d'aîné gagné.
+ui-0557,en,en
+ui-0558,en-GB,en-GB
+ui-0559,en-US,États-Unis d'Amérique
+ui-0560,Enable push reminders,Activer les rappels de poussée
+ui-0561,Enable referrals and automatic rewards,Activer les renvois et les récompenses automatiques
+ui-0562,Enabled,Activé
+ui-0563,encouragement,encouragement
+ui-0564,English,changements climatiques
+ui-0565,Enjoying Church Friendlies?,Vous aimez les amitiés de l'Église?
+ui-0566,"Enter a question, reference and four distinct answers.","Saisissez une question, une référence et quatre réponses distinctes."
+ui-0567,"Enter the name above, then save to use it for your games.","Saisissez le nom ci-dessus, puis enregistrez pour l'utiliser pour vos jeux."
+ui-0568,Enter your profile ID and private recovery key to open your saved progress on this device. Your current profile will be left behind.,Saisissez votre ID de profil et la clé de récupération privée pour ouvrir vos progrès enregistrés sur cet appareil. Votre profil actuel sera laissé derrière.
+ui-0569,Enthusiast,Passionné
+ui-0570,Entry count loading…,Chargement du compte d'entrée...
+ui-0571,error,erreur
+ui-0572,es,es
+ui-0573,Escape,Évasion
+ui-0574,Español,Espagne
+ui-0575,Even the Bereans checked the text. Time for a little more chapter and verse.,Même les Beréens ont vérifié le texte. Temps pour un peu plus de chapitre et de vers.
+ui-0576,Exodus,Exode
+ui-0577,expert,expert
+ui-0578,Expert unlocked,Expert débloqué
+ui-0579,Explore,Explorer
+ui-0580,Explore churches near you?,Explorez les églises près de chez vous ?
+ui-0581,Explore illustrated Bible stories and unlock your next lesson.,Explorez des histoires bibliques illustrées et débloquez votre prochaine leçon.
+ui-0582,"Explore the Bible, discover its stories, and test your knowledge.","Explorez la Bible, découvrez ses histoires et testez vos connaissances."
+ui-0583,Explore the books of the {1} in order.,Explorez les livres du {1} dans l'ordre.
+ui-0584,Explore this week’s learning goals and start playing.,Explorez cette semaine les objectifs d'apprentissage et commencez à jouer.
+ui-0585,failed,échoué
+ui-0586,Faithful Witnesses,Témoins fidèles
+ui-0587,false,faux
+ui-0588,Familiar Bible stories and foundations,Histoires bibliques familières et fondements
+ui-0589,family,famille
+ui-0590,feature-banner feature-{1},fonctionnalité-bannière-{1}
+ui-0591,feature-banner-copy,une copie des caractéristiques
+ui-0592,feature-chip,puce de fonctionnalité
+ui-0593,feature-eyebrow,Caractère oculaire
+ui-0594,Finalized weekly results,Résultats hebdomadaires finaux
+ui-0595,Find a battle,Trouvez une bataille
+ui-0596,Find another opponent,Trouver un autre adversaire
+ui-0597,Finding your opponent,Trouver votre adversaire
+ui-0598,Finish {1} rounds with at least one correct answer,Terminer {1} tours avec au moins une réponse correcte
+ui-0599,Finish story →,Terminer l'histoire →
+ui-0600,firebase/auth,base/auth
+ui-0601,firebase/firestore,base/foyer
+ui-0602,firebase/messaging,base/messagerie
+ui-0603,First Duel,Premier duel
+ui-0604,fish,poissons
+ui-0605,Five Bible questions are waiting for you.,Cinq questions bibliques vous attendent.
+ui-0606,Five questions. One daily challenge.,"Cinq questions, un défi quotidien."
+ui-0607,Five questions. One friendly challenge.,"Cinq questions, un défi amical."
+ui-0608,Five questions. One friendly challenge. Test your Bible knowledge and help your church rise.,Cinq questions. Un défi amical. Testez votre connaissance de la Bible et aidez votre église à monter.
+ui-0609,flame,flamme
+ui-0610,flex flex-1 flex-col,flex flex-1 flex-col
+ui-0611,flex flex-1 flex-col items-center justify-center gap-4 text-center,flex flex-1 flex-col items-center justifier-center gap-4 text-center
+ui-0612,flex flex-1 flex-col items-center justify-center gap-5 text-center,flex flex-1 flex-col items-center justifier-center gap-5 text-center
+ui-0613,flex flex-1 flex-col items-center justify-center gap-6 text-center,flex flex-1 flex-col items-center justifier-center gap-6 text-center
+ui-0614,flex flex-col gap-4,flex-col gap-4
+ui-0615,flex flex-col gap-5,flex-col gap-5
+ui-0616,flex flex-wrap gap-1,flex flex-wrap gap-1
+ui-0617,flex flex-wrap gap-2,flex flex-wrap gap-2
+ui-0618,flex items-center gap-2,flex items-center gap-2
+ui-0619,flex items-center gap-2 {1} font-black tracking-tight,flex items-center gap-2 {1} font-noir tracking-tight
+ui-0620,flex items-center gap-2 font-bold,flex items-center gap-2 font-bold
+ui-0621,flex items-center gap-3,flex items-center gap-3
+ui-0622,flex items-center justify-between,flex items-center justifie-entre
+ui-0623,flex items-center justify-between gap-3,flex items-center justifier-entre gap-3
+ui-0624,flex items-center justify-between text-sm font-semibold text-slate-500,flex items-center justifie-entre text-sm font-semibold text-slate-500
+ui-0625,flex items-start gap-2,flex items-start gap-2
+ui-0626,flex items-start justify-between gap-4,flex items-start justifier-entre gap-4
+ui-0627,flex min-h-14 items-center gap-3 rounded-2xl px-4 py-3 text-left text-base font-semibold ring-2 {1},flex min-h-14 items-center gap-3 roundd-2xl px-4 py-3 text-left text-base font-semibold ring-2 {1}
+ui-0628,flex w-full flex-col rounded-xl px-3 py-2 text-left hover:bg-indigo-50,flex w-plein flex-col arrondi-xl px-3 py-2 text-left hover:bg-indigo-50
+ui-0629,flex-1,flex-1
+ui-0630,flex-1 text-lg font-extrabold text-slate-800,flex-1 text-lg font-extrabold text-slate-800
+ui-0631,focus,focalisation
+ui-0632,font-black,police-noir
+ui-0633,font-black text-amber-600,police-noir texte-ambre-600
+ui-0634,font-bold,caractères gras
+ui-0635,font-bold text-amber-600,police-bold text-amber-600
+ui-0636,font-bold text-slate-800,police-bold text-slate-800
+ui-0637,font-bold underline,police-bold souligné
+ui-0638,font-semibold text-slate-700,police-semibold text-slate-700
+ui-0639,For our regular players,Pour nos joueurs réguliers
+ui-0640,Forbidden.,Interdit.
+ui-0641,Foundations,Fondations
+ui-0642,fr,fr
+ui-0643,framer-motion,framer-motion
+ui-0644,Français,Français
+ui-0645,Friend ·,Ami
+ui-0646,Friend challenge,Défi ami
+ui-0647,Friend’s church · optional,L'église d'ami · facultatif
+ui-0648,Friend’s name · optional,Nom de l'ami · optionnel
+ui-0649,Friendlies,Amis
+ui-0650,friendly,amical
+ui-0651,Friendly duel,Duel amical
+ui-0652,Friendly duel history,Historique du duel amical
+ui-0653,friendly-history,histoire amicale
+ui-0654,friendly-review,une révision amicale
+ui-0655,Friends,Amis
+ui-0656,from {1},de {1}
+ui-0657,Game activity,Activité de jeu
+ui-0658,Game mode leaders,Chefs de mode de jeu
+ui-0659,Game modes,Modes de jeu
+ui-0660,Game participation,Participation aux jeux
+ui-0661,Game service unavailable. Please try again.,Service de jeu indisponible. Veuillez réessayer.
+ui-0662,game-heading,tête de jeu
+ui-0663,game-mode-art,jeu-mode-art
+ui-0664,game-modes,modes de jeu
+ui-0665,game-tile-copy,game-tile-copie
+ui-0666,"Gamer ID, player UID or status","ID du joueur, UID du joueur ou statut"
+ui-0667,games,jeux
+ui-0668,Games,Jeux
+ui-0669,garden,jardin
+ui-0670,Genesis,Genèse
+ui-0671,get,obtenir
+ui-0672,Get 5/5 with at least three advanced answers on {1} different days,Obtenez 5/5 avec au moins trois réponses avancées sur {1} jours différents
+ui-0673,Get a perfect 5/5 on {1} different days,Obtenez un 5/5 parfait sur {1} jours différents
+ui-0674,Get at least three advanced questions right in each of {1} rounds,Obtenez au moins trois questions avancées dans chacun des {1} tours
+ui-0675,Get three answers in a row correct in {1} rounds,Obtenez trois réponses dans une rangée correcte dans {1} tours
+ui-0676,glass-clip,pince-verre
+ui-0677,glass-light,lumière de verre
+ui-0678,glass-spark,verre-spark
+ui-0679,glass-window,fenêtre en verre
+ui-0680,global,mondial
+ui-0681,Good progress. A little more study could turn those misses into a clean sweep.,Un peu plus d'étude pourrait transformer ces ratés en un balayage propre.
+ui-0682,Google sign-in could not be completed. Check your connection and sign-in settings.,Google connexion n'a pas pu être terminée. Vérifiez votre connexion et les paramètres de connexion.
+ui-0683,google.com,google.com
+ui-0684,gospel,évangile
+ui-0685,Got it,Compris.
+ui-0686,grain,grains
+ui-0687,granted,accordée
+ui-0688,Graphic preview,Aperçu graphique
+ui-0689,Graphic type,Type graphique
+ui-0690,grid content-start gap-3,grid content-start gap-3
+ui-0691,grid gap-1 text-sm,maille gap-1 texte-sm
+ui-0692,grid gap-2,écart de grille 2
+ui-0693,grid gap-3,écart de grille 3
+ui-0694,grid gap-3 rounded-xl border p-4,écart de grille 3 bordure xl arrondie p-4
+ui-0695,grid gap-4,écart de grille 4
+ui-0696,grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-center,grille grille-cols-[1fr auto 1fr] items-center gap-3 text-center
+ui-0697,group,Groupe
+ui-0698,gsap,gsap
+ui-0699,h-1.5 flex-1 rounded-full {1},"h-1,5 flex-1 arrondi plein {1}"
+ui-0700,h-12 flex-[2] rounded-2xl bg-indigo-600 font-extrabold text-white shadow-md shadow-indigo-200 disabled:opacity-40 active:scale-[0.98],"h-12 flex-[2] round-2xl bg-indigo-600 font-extrabold text-white shadow-md shadow-indigo-200 désactivé:opacity-40 active:scale-[0,98]"
+ui-0701,h-12 flex-1 rounded-2xl bg-slate-100 font-bold text-slate-600,h-12 flex-1 rounded-2xl bg-slate-100 font-bold text-slate-600
+ui-0702,h-12 w-full rounded-2xl border-2 border-slate-200 bg-white px-4 text-base outline-none focus:border-indigo-500,h-12 w-plein arrondi-2xl border-2 border-slate-200 bg-white px-4 texte-base contour-aucun focus:border-indigo-500
+ui-0703,h-4 w-4 rounded-full border-2 border-indigo-200 border-t-indigo-600,h-4 w-4 frontière pleine et arrondie-2 frontière-indigo-200 frontière-t-indigo-600
+ui-0704,handshake,poignée de main
+ui-0705,hard,dur
+ui-0706,Hard unlocked,Déverrouillé
+ui-0707,harp,harpe
+ui-0708,Have a friend’s gamer ID?,Vous avez une carte d'identité d'ami ?
+ui-0709,Head home to choose a game.,Rendez-vous chez vous pour choisir un jeu.
+ui-0710,Head to head,Tête à tête
+ui-0711,header-donate,header-donate
+ui-0712,Help keep the app running and support future challenges and features.,Aidez à maintenir l'application en marche et de soutenir les défis et fonctionnalités futures.
+ui-0713,Help keep the game going,Aide à maintenir le jeu
+ui-0714,hero-art,héros-art
+ui-0715,hero-brand,héro-marque
+ui-0716,hero-brand-row,héro-marque
+ui-0717,hero-copy,Héros-copie
+ui-0718,hero-description,héro-description
+ui-0719,Hi {1}{2}!,Bonjour {1}{2} !
+ui-0720,Hide,Masquer
+ui-0721,"Higher difficulties give more church points and XP per correct answer, with more time to read the complex passages at higher levels.","Des difficultés plus élevées donnent plus de points d'église et XP par réponse correcte, avec plus de temps pour lire les passages complexes aux niveaux supérieurs."
+ui-0722,home,chez soi
+ui-0723,home-brand,marque maison
+ui-0724,home-game-grid,chaîne de jeu à domicile
+ui-0725,home-game-tile tile-{1},home-game-tile carrelage-{1}
+ui-0726,home-games,jeux à domicile
+ui-0727,home-header,en-tête d'accueil
+ui-0728,home-hero,maison-héros
+ui-0729,home-page,page d'accueil
+ui-0730,home-player,Joueur à domicile
+ui-0731,I’m not part of a church,Je ne fais pas partie d'une église
+ui-0732,identities total,identités totales
+ui-0733,idle,inactif
+ui-0734,"If you enable reminders, we store a Firebase messaging token, your player ID, time zone and reminder choices to deliver notifications. Turn reminders off in App & reminders to remove the subscription.","Si vous activez les rappels, nous stockons un jeton de messagerie Firebase, votre ID de lecteur, le fuseau horaire et les choix de rappel pour livrer les notifications."
+ui-0735,"Illustrated biblical landscape, {1}","Paysage biblique illustré, {1}"
+ui-0736,Image export failed.,L'exportation d'images a échoué.
+ui-0737,Image unavailable.,Image non disponible.
+ui-0738,image/png,image/png
+ui-0739,img,Montant
+ui-0740,Include their church in the greeting,Inclure leur église dans la salutation
+ui-0741,Incorrect,Incorrect
+ui-0742,Incorrect answer {1},Réponse incorrecte {1}
+ui-0743,Individual practice,Pratique individuelle
+ui-0744,info-button,bouton info
+ui-0745,Install on your phone,Installez sur votre téléphone
+ui-0746,Install the app on your Home Screen and open it there to enable reminders.,Installez l'application sur votre écran d'accueil et ouvrez-la là pour activer les rappels.
+ui-0747,Integrate precise details across biblical passages,Intégrer des détails précis dans les passages bibliques
+ui-0748,IntersectionObserver,IntersectionObservateur
+ui-0749,intro,intro
+ui-0750,Invalid action.,Action non valide.
+ui-0751,Invalid browser ID.,ID de navigateur non valide.
+ui-0752,Invalid JSON.,JSON invalide.
+ui-0753,Invalid request.,Demande non valable.
+ui-0754,Invalid session.,Séance non valide.
+ui-0755,Invalid settings.,Paramètres non valides.
+ui-0756,Invalid subscription.,Abonnement non valide.
+ui-0757,Invalid visit.,Visite non valide.
+ui-0758,invite,inviter
+ui-0759,Invite & earn,Inviter & gagner
+ui-0760,Invite a friend,Inviter un ami
+ui-0761,Invite a friend to the same five questions. Friends from any church can join. The first three friendly duels each day can earn XP. Church rankings stay unchanged.,Invitez un ami aux mêmes cinq questions. Les amis de n'importe quelle église peuvent se joindre. Les trois premiers duels sympathiques chaque jour peuvent gagner XP.
+ui-0762,Invite link,Inviter un lien
+ui-0763,Invite link copied.,Inviter le lien copié.
+ui-0764,Invite message copied.,Inviter le message copié.
+ui-0765,invite-action,sur l ' invitation
+ui-0766,invite-link,lien d'invitation
+ui-0767,invite-notice,avis d'invitation
+ui-0768,invite-trigger,Déclencheur invité
+ui-0769,Inviter ID,ID de l'invité
+ui-0770,Inviter UID,ID du parrain
+ui-0771,It’s a draw!,C'est un dessin !
+ui-0772,Join Church Friendlies for Bible quizzes. My gamer ID is,Rejoignez les Amis de l'Église pour les jeux bibliques.
+ui-0773,JSON required.,JSON requis.
+ui-0774,Keep learning with us,Continuez à apprendre avec nous
+ui-0775,Keep playing to help your church rise!,Continuez à jouer pour aider votre église à se lever!
+ui-0776,Keep your church on top before the week ends.,Gardez votre église sur le dessus avant la fin de la semaine.
+ui-0777,keydown,keydown
+ui-0778,King James Version,Version King James
+ui-0779,"Know the Word? Put your Bible knowledge to the test with quick quizzes and friendly church vs church challenges. Play, discover, and help your church rise.",Vous connaissez la Parole? Mettez à l'épreuve votre connaissance de la Bible avec des quiz rapides et des défis amicales de l'église contre l'église.
+ui-0780,ladder,échelle
+ui-0781,lamp,feu
+ui-0782,Language,Langue
+ui-0783,Last 30 days,30 derniers jours
+ui-0784,Last 7 days,7 derniers jours
+ui-0785,Last week’s leader,La semaine dernière
+ui-0786,latin,Latin
+ui-0787,Law (Pentateuch / Torah),Loi (Pentateuch / Torah)
+ui-0788,layers,couches
+ui-0789,leaderboard,tableau de bord
+ui-0790,Leaderboard,Classement
+ui-0791,Leaderboard monitor,Moniteur Leaderboard
+ui-0792,Leading denomination,Dénomination principale
+ui-0793,Leading this week!,Mener cette semaine !
+ui-0794,Learn on {1} different days,Apprendre sur {1} différents jours
+ui-0795,Learning goals,Objectifs d'apprentissage
+ui-0796,Learning goals couldn’t load.,Les objectifs d'apprentissage ne pouvaient pas se charger.
+ui-0797,Learning streak,Apprentissage
+ui-0798,learning-action,apprentissage-action
+ui-0799,learning-actions,actions d'apprentissage
+ui-0800,learning-art,apprentissage-art
+ui-0801,learning-badges,malformation
+ui-0802,learning-card learning-quests,fiche d'apprentissage demande d'apprentissage
+ui-0803,learning-card learning-streak streak-card,carte d'apprentissage carte d'apprentissage
+ui-0804,learning-card-heading,en-tête d'apprentissage-carte
+ui-0805,learning-complete,apprentissage complet
+ui-0806,learning-description,apprentissage-description
+ui-0807,learning-dropdown-status,learning-dropdown-status
+ui-0808,learning-error,apprentissage-erreur
+ui-0809,learning-eyebrow,l'apprentissage et le sourcil
+ui-0810,learning-goals,objectifs d'apprentissage
+ui-0811,learning-progress,apprentissage-progrès
+ui-0812,learning-quest,l'apprentissage-question
+ui-0813,learning-quest-dropdown,apprentissage-questionnement-goutte
+ui-0814,learning-quest-label,learning-quest-label
+ui-0815,learning-quest-list,liste d'apprentissage
+ui-0816,learning-quest-title,learning-quest-title
+ui-0817,learning-stats,les statistiques de l'apprentissage
+ui-0818,Leave this round and return to the game menu?,Quitter cette ronde et revenir au menu du jeu ?
+ui-0819,left,gauche
+ui-0820,letter,Lettre
+ui-0821,Letters (Epistles),Lettres (Épîtres)
+ui-0822,Letters and Arguments,Lettres et arguments
+ui-0823,Level,Niveau
+ui-0824,Level 100 achieved,Niveau 100 atteint
+ui-0825,Level distribution,Répartition par niveau
+ui-0826,Level progress,Progrès réalisés
+ui-0827,Level up!,Niveau !
+ui-0828,level-chip,puce de niveau
+ui-0829,level-chips,puces de niveau
+ui-0830,level-progress,niveau-progrès
+ui-0831,Leviticus,Lévitique
+ui-0832,lg,Eng
+ui-0833,Lifetime XP,XP cumulés
+ui-0834,light,Lumière
+ui-0835,linear,linéaire
+ui-0836,Live activity,Activité vivante
+ui-0837,Live battle scores,Des victoires en direct
+ui-0838,Live data unavailable.,Données réelles non disponibles.
+ui-0839,Live standings · refreshes every minute,Statues vivantes · rafraîchit chaque minute
+ui-0840,Load more players,Charger plus de joueurs
+ui-0841,Load older changes,Charger les changements plus anciens
+ui-0842,loaded entries ·,entrées chargées ·
+ui-0843,loaded matching entries ·,entrées correspondantes chargées ·
+ui-0844,loading,chargement
+ui-0845,Loading activity…,Chargement de l'activité...
+ui-0846,Loading challenge…,Chargement du défi...
+ui-0847,Loading preview…,Chargement de l'aperçu...
+ui-0848,Loading progression…,Chargement de la progression...
+ui-0849,Loading questions…,Chargement des questions...
+ui-0850,Loading rank…,Chargement du grade...
+ui-0851,Loading referral data…,Chargement des données de référence...
+ui-0852,Loading review…,Chargement de la revue...
+ui-0853,Loading secure round…,Chargement sécurisé...
+ui-0854,Loading standings…,Chargement du classement...
+ui-0855,Loading stories…,Chargement d'histoires...
+ui-0856,Loading weekly results…,Chargement des résultats hebdomadaires...
+ui-0857,Loading your duels…,Chargement de vos duels...
+ui-0858,Loading…,Chargement...
+ui-0859,Location,Lieu
+ui-0860,Locked,Verrouillé
+ui-0861,long,longue
+ui-0862,Looking for a,Recherche d'une
+ui-0863,lose,perdre
+ui-0864,loss,perte
+ui-0865,Louis Segond 1910,Louis Segond 1910
+ui-0866,M-23 60q8-21 29-13 13-18 27 0 22-9 33 13Z,M-23 60q8-21 29-13 13-18 27 0 22-9 33 13Z
+ui-0867,M-6 62q-4 6 1 9l6-5m40-6q7 4 3 9l-8-5,M-6 62q-4 6 1 916-5m40-6q7 4 3 9l-8-5
+ui-0868,M-7 7v7m12-7v7,M-7 7v7m12-7v7
+ui-0869,M-9 54q-12-14-5-28 11 15 18 10Q3 14 17 5q-1 19 10 31 10-6 16-17 11 22-4 36Z,M-9 54q-12-14-5-28 11 15 18 10Q3 14 17 5q-1 19 10 31 10-6 16-17 11 22-4 36Z
+ui-0870,"m-auto w-[min(90vw,24rem)] rounded-3xl bg-white p-6 text-center shadow-xl","m-auto w-[min(90vw,24rem)] arrondi-3xl bg-blanc p-6 text-center ombre-xl"
+ui-0871,M{1} {2}q65-12 130 0m{3} 0q65-12 130 0,M{1} {2}q65-12 130 0m{3} 0q65-12 130 0
+ui-0872,M{1} 136h17v6h-17Zm0 62h17v6h-17Z,M{1} 136h17v6h-17Zm0 62h17v6h-17Z
+ui-0873,M{1} 140h11v61h-11Z,M{1} 140h11v61h-11Z
+ui-0874,M{1} 380q-4-22-12-{2} 14 11 15 30 2-20 11-29-7 22-5 34Z,M{1} 380q-4-22-12-{2} 14 11 15 30 2-20 11-29-7 22-5 34Z
+ui-0875,M0 {1}h118m565 0h117,M0 {1}h118m565 0h117
+ui-0876,M0 0h118v380H0Zm683 0h117v380H683Z,M0 0h118v380H0Zm683 0h117v380H683Z
+ui-0877,M0 0h800v380H0Z,M0 0h800v380H0Z
+ui-0878,M0 18 24 7 51 18 28 28Z,M0 18 24 7 51 18 28 28Z
+ui-0879,M0 18v29l28 12V28Z,M0 18v29l28 12V28Z
+ui-0880,M0 191 73 127l47 38 82-83 76 75 71-54 81 69 61-47 80 58 69-54 90 50 70-45v117H0Z,M0 191 73 127147 38 82-83 76 75 71-54 81 69 61-47 80 58 69-54 90 50 70-45v117H0Z
+ui-0881,M0 212q200-35 365 8t435-10v170H0Z,M0 212q200-35 365 8t435-10v170H0Z
+ui-0882,M0 215q110-28 220 0l119 165H0Zm800 0q-110-28-220 0L461 380h339Z,M0 215q110-28 220 01119 165H0Zm800 0q-110-28-220 0L461 380h339Z
+ui-0883,M0 218q79-62 161-29t151-3q73-44 156-8t153 4q81-37 179-1v116H0Z,M0 218q79-62 161-29t151-3q73-44 156-8t153 4q81-37 179-1v116H0Z
+ui-0884,M0 25q-16-9-13-19Q-2 9 0 25Zm0-6q15-8 13-19Q1 6 0 19Zm0-7Q-8 2 0-8 8 2 0 12Z,M0 25q-16-9-13-19Q-2 9 0 25Zm0-6q15-8 13-19Q1 6 0 19Zm0-7Q-8 2 0-8 8 2 0 12Z
+ui-0885,M0 272q112-36 228-14t199-6q155-46 373 6v122H0Z,M0 272q112-36 228-14t199-6q155-46 373 6v122H0Z
+ui-0886,M0 58q-35-15-29-40 11 14 21 13-9-30 11-49-1 24 13 30 5-24 23-35-5 24 7 38 18-13 20-27 17 36-7 65Z,M0 58q-35-15-29-40 11 14 21 13-9-30 11-49-1 24 13 30 5-24 23-35-5 24 7 38 18-13 20-27 17 36-7 65Z
+ui-0887,M0-5 1.5-1.5 5 0 1.5 1.5 0 5-1.5 1.5-5 0-1.5-1.5Z,"M0-5 1,5-1,5 5 0 1,5 1,5 0 5-1,5 1,5-5 0-1,5-1,5 Z"
+ui-0888,M0-8 2-2 8 0 2 2 0 8-2 2-8 0-2-2Z,M0-8 2-2 8 0 2 2 0 8-2 2-8 0-2-2Z
+ui-0889,M10 31 4 77m20-48 9 52,M10 31 4 77m20-48 9 52
+ui-0890,m10 78 48-63 48 63Z,m10 78 48-63 48 63Z
+ui-0891,m102 38 3 8 9 2-7 6 2 9-7-5-8 5 2-9-7-6 9-2Z,m102 38 3 8 9 2-7 6 2 9-7-5-8 5 2-9-7-6 9-2Z
+ui-0892,m104 12 1.5 4.5L110 18l-4.5 1.5L104 24l-1.5-4.5L98 18l4.5-1.5Z,"m104 12 1,5 4,5L110 18l-4,5 1,5L104 24l-1,5-4,5L98 18l4,5-1,5Z"
+ui-0893,m105 36-19-8-16 13 17 25 19-13Z,M105 36-19-8-16 13 17 25 19-13Z
+ui-0894,M106 50Q96 27 78 22l6 28-13 8 32 4Z,M106 50Q96 27 78 2216 28-13 8 32 4Z
+ui-0895,M108 34a18 18 0 1 0-30 13,M108 34a18 18 0 1 0-30 13
+ui-0896,m11 70 32-43 34 43Z,m11 70 32-43 34 43Z
+ui-0897,M118 0q282 125 565 0v19Q400 149 118 19Z,M118 0q282 125 565 0v19Q400 149 118 19Z
+ui-0898,m12 12 1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5Zm55 31 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z,"m12 12 1,5 4 4 1,5-4 1,5-1,5 4-1,5-4-1,5 4-1,5 Zm55 31 1 3 3 1-3 1-1 3-1-3-1 3-1Z"
+ui-0899,m12 18 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z,m12 18 2 5 5 2-5 2-2 5-2-5-2 5-2Z
+ui-0900,M12 21s-8.5-5.4-10.3-11C.1 4.8 6.6 1.1 10.5 5L12 6.5 13.5 5c3.9-3.9 10.4-.2 8.8 5C20.5 15.6 12 21 12 21Z,"M12 21s-8.5-5.4-10.3-11C.1 4,8 6,6 1,1 10,5 5L12 6,5 13,5 5c3,9-3,9 10,4-2 8,8 5C20,5 15,6 12 21 12 21Z"
+ui-0901,M12 25q14-5 28 5 14-10 28-5l-2 23q-13-5-26 4-14-9-26-4Z,M12 25q14-5 28 5 14-10 28-5l-2 23q-13-5-26 4-14-9-26-4Z
+ui-0902,M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19,"M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1,5 1,5m11 11L19 19M19 5l-1,5 1,5m-11 11L5 19"
+ui-0903,m12 3 9 5-9 5-9-5 9-5Z,m12 3 9 5-9 5-9-5 9-5Z
+ui-0904,M12 58q13-9 27 0t27 0 27 0 17 0v17H12Z,M12 58q13-9 27 0t27 0 27 0 17 0v17H12Z
+ui-0905,M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Z,M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Z
+ui-0906,M12 6v13,M12 6v13
+ui-0907,M120 9 Q123 21 133 25 Q123 28 120 40 Q117 28 107 25 Q117 21 120 9Z,M120 9 Q123 21 133 25 Q123 28 120 40 Q117 28 107 25 Q117 21 120 9Z
+ui-0908,M120 94 Q162 69 207 79 L204 133 Q162 126 120 150Z,M120 94 Q162 69 207 79 L204 133 Q162 126 120 150Z
+ui-0909,M120 94 Q78 69 33 79 L36 133 Q78 126 120 150Z,M120 94 Q78 69 33 79 L36 133 Q78 126 120 150Z
+ui-0910,M120 95 V151,M120 95 V151
+ui-0911,M123 149 Q130 145 137 143 V165 L130 160 L123 168Z,M123 149 Q130 145 137 143 V165 L130 160 L123 168Z
+ui-0912,m126 32 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z,m126 32 2 6 6 2-6 2-2 6-2-6-2 6-2Z
+ui-0913,m13 37 19-9 18 14-18 24-20-13Z,m13 37 19-9 18 14-18 24-20-13Z
+ui-0914,M13 48q22-7 45 7 23-14 47-7l-3 27q-23-5-44 8-23-13-42-8Z,M13 48q22-7 45 7 23-14 47-7l-3 27q-23-5-44 8-23-13-42-8Z
+ui-0915,m130 118 21-17 21 17Z,m130 118 21-17 21 17Z
+ui-0916,m132 24 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z,m132 24 2 6 6 2-6 2-2 6-2-6-2 6-2Z
+ui-0917,M134 150v-33l17-13 17 13v33Z,M134 150v-33l17-13 17 13v33Z
+ui-0918,M136 116 Q163 103 193 105 M136 125 Q163 112 192 114,M136 116 Q163 103 193 105 M136 125 Q163 112 192 114
+ui-0919,m139 17 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z,m139 17 2 6 6 2-6 2-2 6-2-6-2 6-2Z
+ui-0920,M14 50q10-23 28-28l-6 28 13 8-32 4Z,M14 50q10-23 28-28l-6 28 13 8-32 4Z
+ui-0921,M143 202v-43q0-32 47-45 47 13 47 45v43Z,M143 202v-43q0-32 47-45 47 13 47 45v43Z
+ui-0922,M15 19H3v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2ZM9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm9 5v8m-4-4h8,M15 19H3v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2ZM9 3a4 4 0 1 0 0 8 4 4 0 0 0 8Zm9 5v8m-4-4h8
+ui-0923,M15 21q13-4 25 6 13-10 25-6l-2 22q-12-3-23 6-12-9-24-6Z,M15 21q13-4 25 6 13-10 25-6l-2 22q-12-3-23 6-12-9-24-6Z
+ui-0924,M15 49q43-42 86 0-43 42-86 0Z,M15 49q43-42 86 0-43 42-86 0Z
+ui-0925,M15 61q43 8 89-3L91 77H34Z,M15 61q43 8 89-3L91 77H34Z
+ui-0926,m15 75 42-57 49 57Z,m15 75 42-57 49 57Z
+ui-0927,m15 75-7 7m98-7 7 7,m15 75-7 7 m98-7 7 7
+ui-0928,m15.5 8.5-2 5-5 2 2-5 5-2Z,"m15,5 8,5-2 5-5 2 2-5 5-2Z"
+ui-0929,m150 129 42-98 31 39z,m150 129 42-98 31 39z
+ui-0930,M150 129 60 45l17 75z,M150 129 60 45117 75z
+ui-0931,m150 129 73-9 17 66z,m150 129 73-9 17 66z
+ui-0932,m150 129 90 57-30 68z,m150 129 90 57-30 68z
+ui-0933,m150 129 90-84-17 75z,m150 129 90-84-17 75z
+ui-0934,m150 129-25 125h50z,m150 129-25 125h50z
+ui-0935,m150 129-42-98 42-22 42 22z,m150 129-42-98 42-22 42 22z
+ui-0936,m150 129-42-98-31 39z,m150 129-42-98-31 39z
+ui-0937,m150 129-73-9-17 66z,m150 129-73-9-17 66z
+ui-0938,m150 129-90 57 30 68z,m150 129-90 57 30 68z
+ui-0939,m150 135 52-53 48 48-37-17-15 9-15-8Zm153 5 46-37 42 36-36-15-16 9-13-8Z,m150 135 52-53 48 48-37-17-15 9-15-8Zm153 5 46-37 42 36-36-15-16 9-13-8Z
+ui-0940,M150 208v32m-54-35q25-4 46 12m62-12q-25-4-46 12,M150 208v32m-54-35q25-4 46 12m62-12q-25-4-46 12
+ui-0941,M150 96c-4 14-11 21-24 25 13 4 20 11 24 25 4-14 11-21 24-25-13-4-20-11-24-25Z,M150 96c-4 14-11 21-24 25 13 4 20 11 24 25 4-14 11-21 24-25-13-4-20-11-24-25Z
+ui-0942,M158 193h64v8h-64Z,M158 193h64v8h-64Z
+ui-0943,m16 24 12 10 12-18 12 18 12-10-6 23H22Z,m16 24 12 10 12-18 12 18 12-10-6 23H22Z
+ui-0944,M16 60q14 18 28 0m28 0q14 18 28 0,M16 60q14 18 28 0m28 0q14 18 28 0
+ui-0945,M165 192v-23l9-8 16 8 16-8 9 8v23Z,M165 192v-2319-8 16 8 16-8 9 8v23Z
+ui-0946,M166 85 V103 M159 92 H173,M166 85 V103 M159 92 H173
+ui-0947,m17 29 27-9 29 10 27-9v49l-27 10-29-10-27 9Z,m17 29 27-9 29 10 27-9v49l-27 10-29-10-27 9Z
+ui-0948,M184 34 Q186 41 192 43 Q186 45 184 52 Q182 45 176 43 Q182 41 184 34Z,M184 34 Q186 41 192 43 Q186 45 184 52 Q182 45 176 43 Q182 41 184 34Z
+ui-0949,M19 12H5m6-6-6 6 6 6,M19 12H5m6-6-6 6 6 6
+ui-0950,M19 12H5m7-7-7 7 7 7,M19 12H5m7-7-7 7 7 7
+ui-0951,m19 30 18 15 21-29 22 29 18-15-8 39H27Z,m19 30 18 15 21-29 22 29 18-15-8 39H27Z
+ui-0952,M19 42q21-6 40 7 21-13 42-7l-3 30q-21-5-39 8-22-13-38-8Z,M19 42q21-6 40 7 21-13 42-7l-3 30q-21-5-39 8-22-13-38-8Z
+ui-0953,M19 43v-9q4-7 9 0v20Z,M19 43v-9q4-7 9 0v20Z
+ui-0954,M19 72q0-30 19-30t19 30Z,M19 72q0-30 19-30t19 30Z
+ui-0955,M19 76V38h17v-9h11v47Zm30 0V26h22v50Zm23 0V41h25v35Z,M19 76V38h17v-9h11v47Zm30 0V26h22v50Zm23 0V41h25v35Z
+ui-0956,m20 32 38 27 38-27M20 74l26-22m50 22L70 52,m20 32 38 27 38-27M20 74l26-22m50 22L70 52
+ui-0957,M20 46q36 12 76-2l-9 23q-30 13-58-1Z,M20 46q36 12 76-2l-9 23q-30 13-58-1Z
+ui-0958,M20 75q38 13 78-2M35 67l-4 10m46-9 5 9,M20 75q38 13 78-2M35 67l-4 10m46-9 5 9
+ui-0959,M20 7v5h-5M4 17v-5h5M5.5 9a7 7 0 0 1 12-2L20 12M4 12l2.5 5a7 7 0 0 0 12-2,"M20 7v5h-5M4 17v-5h5M5.5 9a7 7 0 0 1 12-2L20 12M4 12l2,5 5a7 7 0 0 12-2"
+ui-0960,M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z,"M20,5 14,2A8,5 8,5 0 0 1 9,8 3,5 8,5 8,5 0 1 0 20,5 14,2Z"
+ui-0961,M21 43q37-16 75 0l-10 29q-27 14-54 0Z,M21 43q37-16 75 0l-10 29q-27 14-54 0Z
+ui-0962,M21 78V39q0-24 37-24t38 24v39Z,M21 78V39q0-24 37-24t38 24v39Z
+ui-0963,M22 18h35q7 0 7 7v4H29v19q0 6-7 6-7 0-7-6V25q0-7 7-7Z,M22 18h35q7 0 7 7v4H29v19q0 6-7 6-7 0-7-6V25q0-7 7-7Z
+ui-0964,M22 18q7 0 7 7v23q0 6 7 6h18q7 0 7-7V29H29,M22 18q7 0 7 7v23q0 6 7 6h18q7 0 7-7V29H29
+ui-0965,M22 35q0-11 7-11h58q7 0 7 11v5H22Z,M22 35q0-11 7-11h58q7 0 7 11v5H22Z
+ui-0966,M22 45q18-6 36 0l-4 9H26Z,M22 45q18-6 36 0l-4 9H26Z
+ui-0967,M22 47h36v7H22Z,M22 47h36v7H22Z
+ui-0968,M22 49q24-29 52-5l23-17v43L74 54Q43 78 22 49Z,M22 49q24-29 52-5l23-17v43L74 54Q43 78 22 49Z
+ui-0969,m22 75 14-23 9-24 11-13 21 4 7 21 13 23 8 12Z,m22 75 14-23 9-24 11-13 21 4 7 21 13 23 8 12Z
+ui-0970,M23 32h-5m39 0h5M25 18l-4-4m34 4 4-4,M23 32h-5m39 0h5M25 18l-4-4m34 4 4-4
+ui-0971,M23 73V31q0-14 17-14t17 14v42Z,M23 73V31q0-14 17-14t17 14v42Z
+ui-0972,M24 69q13-6 26 0t26 0 26 0,M24 69q13-6 26 0t26 0 26 0
+ui-0973,M24 99h112,M24 99h112
+ui-0974,M25 38h102,M25 38h102
+ui-0975,M25 45q26-9 54 7 27-16 55-7l-4 44q-25-7-51 10-27-17-51-10Z,M25 45q26-9 54 7 27-16 55-7l-4 44q-25-7-51 10-27-17-51-10Z
+ui-0976,M25 51q33-15 66 0v20q-33 15-66 0Z,M25 51q33-15 66 0v20q-33 1566 0Z
+ui-0977,M25 54h-7m63-8 8-4M34 33l-6-6,M25 54h-7m63-8 8-4M34 33l-6-6
+ui-0978,m26 36 13 11m42-12 10 9,m26 36 13 11 m42-12 10 9
+ui-0979,M26 45q10-24 30-13l21 12,M26 45q10-24 30-13l21 12
+ui-0980,m26 55 32-13 34 13-33 14Z,m26 55 32-13 34 13-33 14Z
+ui-0981,M26 55v18l33 12 33-15V55L59 69Z,M26 55v18l33 12 33-15V55L59 69Z
+ui-0982,M26 66h51l8 12H19Z,M26 66h51l8 12H19Z
+ui-0983,M26 68h64l7 10H19Z,M26 68h64l7 10H19Z
+ui-0984,M26 72h34v27H26Z,M26 72h34v27H26Z
+ui-0985,m263 141 2 7 7 2-7 2-2 7-2-7-7-2 7-2z,m263 141 2 7 7 2-7 2-2 7-2-7-2 7-2z
+ui-0986,M27 17h3,M27 17h3
+ui-0987,M27 22h51q9 0 9 9v7H35v29q0 8-8 8-8 0-8-8V31q0-9 8-9Z,M27 22h51q9 0 9v7H35v29q0 8-8 8-8 0-8V31q0-9 8-9Z
+ui-0988,M27 22q8 0 8 9v36q0 8 8 8h34q10 0 10-9V38H35,M27 22q8 0 8 9v36q0 8 8 8h34q10 0 10-9V38H35
+ui-0989,M27 49h26l-4-8H31Z,M27 49h26l-4-8H31Z
+ui-0990,M27 69h63v9H27Z,M27 69h63v9H27Z
+ui-0991,m28 199 2 5 5 2-5 2-2 5-2-5-5-2 5-2z,m28 199 2 5 5 2-5 2-2 5-5-2 5-2z
+ui-0992,M28 20q30-9 58 8l-9 49H34q-12-22-6-57Z,M28 20q30-9 58 8l-9 49H34q-12-22-6-57Z
+ui-0993,M28 28 51 18v29L28 59Z,M28 28 51 18v29L28 59Z
+ui-0994,m28 34 2 6 6 2-6 2-2 6-2-6-6-2 6-2Zm105 29 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z,m28 34 2 6 6 2-6 2-2 6-2-6-2 6-2Zm105 29 2 5 5 2-5 2-2 5-2-5-2 5-2Z
+ui-0995,m28 37 25-18 32 6 16 18-48-9Z,m28 37 25-18 32 6 16 18-48-9Z
+ui-0996,M28 59q12-17 25-7t29-10,M28 59q12-17 25-7t29-10
+ui-0997,M28 82 Q72 68 120 94 Q168 68 212 82 L216 142 Q171 132 120 157 Q69 132 24 142Z,M28 82 Q72 68 120 94 Q168 68 212 82 L216 142 Q171 132 120 157 Q69 132 24 142Z
+ui-0998,M29 17h44v55H29q-9 0-9-9V25q0-8 9-8Z,M29 17h44v55H29q-9 0-9-9V25q0-8 9-8Z
+ui-0999,M29 38q25-8 50 9 26-17 51-9l-3 42q-24-7-48 10-25-17-48-10Z,M29 38q25-8 50 9 26-17 51-9l-3 42q-24-7-48 10-25-17-48-10Z
+ui-1000,m3 10 9-7 9 7v10h-6v-6H9v6H3z,m3 10 9-7 9 7v10h-6v-6H9v6H3z
+ui-1001,m3 12 9 5 9-5M3 16l9 5 9-5,m3 12 9 5 9-5M3 1619 5 9-5
+ui-1002,m30 34-14 26h28Zm56 0L72 60h28Z,m30 34-14 26h28Zm56 0L72 60h28Z
+ui-1003,M30 42q2-29 28-29t29 29M27 52h63m-59 10h56M40 43l6 32m14-35v39m18-36-5 32,M30 42q2-29 28-29t29 29M27 52h63m-59 10h56M40 4316 32m14-35v39m18-36-5 32
+ui-1004,M30 70q-17-18 3-39-1 16 13 23Q39 29 60 14q-3 21 13 34 8-7 10-18 24 32-2 44Z,M30 70q-17-18 3-39-1 16 13 23Q39 29 60 14q-3 21 13 34 8-7 10-18 24 32-2 44Z
+ui-1005,M305 380q-10-33 69-62t85-65l21-6q4 43-78 77t-42 56Z,M305 380q-10-33 69-62t85-65l21-6q4 43-78 77t-42 56Z
+ui-1006,M31 13h43v51H31q-8 0-8 8V23q0-10 8-10Z,M31 13h43v51H31q-8 0-8 8V23q0-10 8-10Z
+ui-1007,M31 34h18m-18 10h18m-18 10h18m17-20h17m-17 10h17m-17 10h17,M31 34h18m-18 10h18m-18 10h18m17-20h17m-17 10h17m-17 10h17
+ui-1008,M31 48V24m54 24V24M25 24h66l-33-12Z,M31 48V24m54 24V24M25 24h66l-33-12Z
+ui-1009,M32 22h49l-5 30q-4 16-20 16T36 52Z,M32 22h49l-5 30q-4 16-20 16T36 52Z
+ui-1010,M32 59V36l21-13 30 5 14 15v16Z,M32 59V36l21-13 30 5 14 15v16Z
+ui-1011,m32 79 13-52m10 52 6-58m8 58 15-48,m32 79 13-52m10 52 6-58m8 58 15-48
+ui-1012,m32 80 26-65m-8 65 26-65,m32 80 26-65m-8 65 26-65
+ui-1013,m33 52 55 3m-46-21 40 4m-32-18 26 4,m33 52 55 3m-46-21 40 4m-32-18 26 4
+ui-1014,M34 41V29h12v12,M34 41V29h12v12
+ui-1015,M34 62q20-9 44 0l-7 13H41Z,M34 62q20-9 44 0l-7 13H41Z
+ui-1016,M34 67h30,M34 67h30
+ui-1017,m34 70 9-20 10 20m18 6 8-15 9 15,m34 70 9-20 10 20m18 6 8-15 9 15
+ui-1018,m35 14 3 6 6 2-6 2-3 6-2-6-6-2 6-2Z,m35 14 3 6 6 2-6 2-3 6-2-6-2 6-2Z
+ui-1019,M35 29h27M35 38h20M35 47h16,M35 29h27M35 38h20M35 47h16
+ui-1020,M35 33h19m-19 6h15m-15 6h11,M35 33h19m-19 6h15m-15 6h11
+ui-1021,M35 74q22-7 44 0,M35 74q22-7 44 0
+ui-1022,m35 79 3 9 9 3-9 3-3 9-3-9-9-3 9-3z,m35 79 3 9 9 3-9 3-3 9-3-9-3 9-3z
+ui-1023,M36 33l8-4v9l-8 4Z,M36 3318-4v9l-8 4Z
+ui-1024,M36 39q0-11 10-11h50q10 0 10 11v10H36Z,M36 39q0-11 10-11h50q10 0 10 11v10H36Z
+ui-1025,m37 44 17-12 16 5 17 18-11 15-9 3-20-13-9-6Z,m37 44 17-12 16 5 17 18-11 15-9 3-20-13-9-6Z
+ui-1026,M37 53v13m13-10v14m14-13v13m13-17v14,L'objectif de l'Union européenne est d'améliorer les conditions de vie et de travail des personnes handicapées.
+ui-1027,m37 67 6-43 30-5 9 48Z,m37 67 6-43 30-5 9 48Z
+ui-1028,M38 17v14m40-14v14,M38 17v14m40-14v14
+ui-1029,M38 30q20-6 38 7l-7 31H43Z,M38 30q20-6 38 7l-7 31H43Z
+ui-1030,M38 78V40q0-15 20-15t21 15v38Z,M38 78V40q0-15 20-15t21 15v38Z
+ui-1031,m39 66 17 3m-12-16 17 3m-12-16 17 3m-12-16 17 3,m39 66 17 3m-12-16 17 3m-12-16 17 3m-12-16 17 3
+ui-1032,m39 68 40-45m-25 27 17-2,m39 68 40-45m-25 27 17-2
+ui-1033,m39 80 26-56q7-15 19-7 10 8 0 18,m39 80 26-56q7-15 19-7 10 8 0 18
+ui-1034,M4 14q-2-19 16-21 20-1 20 19l-8-3-5-8Q16 12 4 14Z,M4 14q-2-19 16-21 20-1 20 19l-8-3-5-8Q16 12 4 14Z
+ui-1035,M4 7h9m4 0h3M4 17h3m4 0h9M13 4v6M7 14v6,M4 7h9m4 0h3M4 17h3m4 0h9M13 4v6M7 14v6
+ui-1036,M40 27Q40 13 56 13q0 14-16 14Z,M40 27Q40 13 56 13q0 14-16 14Z
+ui-1037,M40 27v22m-20-19q9-1 15 4m10 0q8-5 15-4,M40 27v22m-20-19q9-1 15 4m10 0q8-5 15-4
+ui-1038,M40 28q-14-7 1-20 0 7 6 11 4 7-7 9Z,M40 28q-14-7 1-20 0 7 6 11 4 7-7 9Z
+ui-1039,M40 34Q22 34 23 21q16 0 17 13Z,M40 34Q22 34 23 21q16 0 17 13Z
+ui-1040,M40 44V25,M40 44V25
+ui-1041,M40 74h27,M40 74h27
+ui-1042,m42 27 8-12h16l8 12-18 11Z,m42 27 8-12h1618 12-18 11Z
+ui-1043,m43 19 13 8 14-8 26 22-13 17-10-9 3 30H39l3-30-10 9-15-17Z,m43 19 13 8 14-8 26 22-13 17-10-9 3 30H39l3-30-10 9-15-17Z
+ui-1044,m43 20 11 58h11L56 27m13-7 5 58h-9,m43 20 11 58h11L56 27m13-7 5 58h-9
+ui-1045,m43 24 16 7 14-12m-14 12 4 36,m43 24 16 7 14-12m-14 12 4 36
+ui-1046,m43 27 34 43H57Z,m43 27 34 43H57Z
+ui-1047,m43 35 15-20 15 21-14-5Z,m43 35 15-20 15 21-14-5Z
+ui-1048,m43 35 40-10,m43 35 40-10
+ui-1049,M43 43h33m-33 9h26m-26 9h30,M43 43h33m-33 9h26m-26 9h30
+ui-1050,M43 62V27l40-10v38,M43 62V27l40-10v38
+ui-1051,M43 63q8-39 46-49-1 28-37 45Z,M43 63q8-39 46-49-1 28-37 45Z
+ui-1052,M43 70q1-19 19-19t19 19Z,M43 70q1-19 19-19t19 19Z
+ui-1053,m43 75 14-34 17 34Z,m43 75 14-34 17 34Z
+ui-1054,M44 20v50m29-40v50,M44 20v50m29-40v50
+ui-1055,M44 77q0-19 13-19t13 19Z,M44 77q0-19 13-19t13 19Z
+ui-1056,M45 44h12v12H45Zm22-3h10v10H67Z,M45 44h12v12H45Zm22-3h10v10H67Z
+ui-1057,M45 72q-8-12 11-27-1 12 9 19 8-7 9-15 11 17-2 25Z,M45 72q-8-12 11-27-1 12 9 19 8-7 9-15 11 17-2 25Z
+ui-1058,M46 91 Q77 88 105 103 M47 100 Q77 97 105 112 M48 109 Q77 106 105 121,M46 91 Q77 88 105 103 M47 100 Q77 97 105 112 M48 109 Q77 106 105 121
+ui-1059,M48 29v39m9-39v39m9-36v36,M48 29v39m9-39v39m9-36v36
+ui-1060,M48 29v49m12-52v52m12-47v47M39 52h39,M48 29v49m12-52v52m12-47v47M39 52h39
+ui-1061,m48 75 11-22 12 22Z,m48 75 11-22 12 22Z
+ui-1062,M49 26 60 15l11 11m1 15 12-10 13 10M28 49v10m31-24v10m23 5v10,M49 26 60 15l11 11m1 15 12-10 13 10M28 49v10m31-24v10m23 5v10
+ui-1063,M49 262h202,M49 262h202
+ui-1064,m5 12 4 4L19 6,m5 12 4 4L19 6
+ui-1065,M5 12h14m-6-6 6 6-6 6,M5 12h14m-6-6 6 6-6 6
+ui-1066,M5 31q13-9 26 0l10 48q-19 12-44 0Z,M5 31q13-9 26 0l10 48q-19 12-44 0Z
+ui-1067,M5 35q-9 8-11 27l7 3 13-23m16-6q10 9 13 24l-7 4-13-19,M5 35q-9 8-11 2717 3 13-23m16-6q10 9 13 24l-7 4-13-19
+ui-1068,m5 8 5 5 5-5,m5 8 5 5 5-5
+ui-1069,m50 15 6 23 10-23m-24 12h32,m50 15 6 23 10-23m-24 12h32
+ui-1070,M50 38q-8 12 0 24m10-21 8-11 7 15,M50 38q-8 12 0 24m10-21 8-11 7 15
+ui-1071,M50 42c2 11 14 17 14 28a14 14 0 0 1-28 0c0-9 8-17 14-28Z,M50 42c2 11 14 17 14 28a14 14 0 0 1-28 0c0-9 8-17 14-28Z
+ui-1072,M50 9c5 21 27 27 27 49a27 27 0 0 1-54 0c0-13 9-24 19-33-1 14 5 18 8 20 7-10 6-23 0-36Z,M50 9c5 21 27 27 27 49a27 27 0 0 1-54 0c0-13 9-24 19-33-1 14 5 18 8 20 7-10 6-23 0-36Z
+ui-1073,M51 22v13m40-13v13,M51 22v13m40-13v13
+ui-1074,m54 34-12 14q5 8 14 1l8-6 18 15m-21 1 13 11m-20-6 12 10,m54 34-12 14q5 8 14 118-6 18 15m-21 1 13 11m-20-6 12 10
+ui-1075,m54 37 3 8 9 2-7 6 2 9-7-5-8 5 2-9-7-6 9-2Z,m54 37 3 8 9 2-7 6 2 9-7-5-8 5 2-9-7-6 9-2Z
+ui-1076,M54 42 Q56 49 62 51 Q56 53 54 60 Q52 53 46 51 Q52 49 54 42Z,M54 42 Q56 49 62 51 Q56 53 54 60 Q52 53 46 51 Q52 49 54 42 Z
+ui-1077,M55 259V119C55 66 93 25 150 4c57 21 95 62 95 115v140Z,M55 259V119C55 66 93 25 150 4c57 21 95 62 95 115v140Z
+ui-1078,m55 32 4 7 8 1-6 5 2 8-8-4-7 4 2-8-6-5 8-1Z,m55 32 4 7 8 1-6 5 2 8-4-7 4 2 8-6-5 8-1Z
+ui-1079,m55 76 24-34 29 34Z,m55 76 24-34 29 34Z
+ui-1080,M56 49q-16-10 1-29-1 12 9 18 7-7 6-13 14 17-3 24Z,M56 49q-16-10 1-29-1 12 9 18 7-7 6-13 14 17-3 24Z
+ui-1081,M56 60q-18-10 0-32-2 13 9 21 7-6 7-13 12 17-5 24Z,M56 60q-18-10 0-32-2 13 9 21 7-6 7-13 12 17-5 24Z
+ui-1082,M56 73V37m0 17L39 40m17 8 17-16,M56 73V37m0 17L39 40m17 8 17-16
+ui-1083,m57 18 49 57H73Z,m57 18 49 57H73Z
+ui-1084,M57 72q0-30 19-30t19 30Z,M57 72q0-30 19-30t19 30Z
+ui-1085,M57 73V31q0-14 17-14t17 14v42Z,M57 73V31q0-14 17-14t17 14v42Z
+ui-1086,m58 13 9 26 28 1-22 17 8 27-23-16-23 16 8-27-22-17 28-1Z,m58 13 9 26 28 1-22 17 8 27-23-16-23 16 8-27-22-17 28-1Z
+ui-1087,m58 13 9 26-9 16-9-16Z,m58 13 9 26-9 16-9-16Z
+ui-1088,M58 14v26m-10-17h20,M58 14v26m-10-17h20
+ui-1089,M58 14v9m-25-3 5 8m45-8-5 8,M58 14v9m-25-3 5 8m45-8-5 8
+ui-1090,m58 15 48 63H73Z,m58 15 48 63H73Z
+ui-1091,M58 21v51m-23 6h46M24 33h68,M58 21v51m-23 6h46M24 33h68
+ui-1092,M58 25v15m-8 0h16l-3 10H53Z,M58 25v15m-8 0h16l-3 10H53Z
+ui-1093,M58 55v28M23 56q16-4 28 5m15 0q15-9 31-5,M58 55v28M23 56q16-4 28 5m15 0q15-9 31-5
+ui-1094,M59 42q-18-2-18-16 16 1 18 16Zm9-12q0-15 14-17 1 14-14 17Z,M59 42q-18-2-18-16 16 1 18 16Zm9-12q0-15 14-17 1 14-14 17Z
+ui-1095,M59 49v31m-32-29q13-3 24 5m17 0q12-8 25-5,M59 49v31m-32-29q13-3 24 5m17 0q12-8 25-5
+ui-1096,M6 12q0-15 15-15 16 0 16 17l-5 15q-13 9-23-2Z,M6 12q0-15 15-15 16 0 16 17l-5 15q-13 9-23-2Z
+ui-1097,M60 254V119C60 69 94 30 150 9c56 21 90 60 90 110v135Z,M60 254V119C60 69 94 30 150 9c56 21 90 60 90 110v135Z
+ui-1098,M60 55h39v44H60Z,M60 55h39v44H60Z
+ui-1099,M60 9h180v245H60z,M60 9h180v245H60z
+ui-1100,m61 69 8 8 16-19,m61 69 8 8 16-19
+ui-1101,M62 38q0-13 13-13t13 12q0 8-10 13-5 3-5 10,M62 38q0-13 13-13t13 12q0 8-10 13-5 3-5 10
+ui-1102,m65 52 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1Z,m65 52 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1Z
+ui-1103,M67 28h27v11q0 13-14 16-13-3-13-16Z,M67 28h27v11q0 13-14 16-13-3-13-16Z
+ui-1104,M67 31H57v6q0 10 12 10m25-16h10v6q0 10-12 10M80 55v7m-10 0h20,M67 31H57v6q0 10 12 10m25-16h10v6q0 10-12 10M80 55v7m-10 0h20
+ui-1105,M68 49v-6a10 10 0 0 1 20 0v6,M68 49v-6a10 10 0 0 1 20 0v6
+ui-1106,M7 3q15-8 29 0,M7 3q15-8 29 0
+ui-1107,M7 76 4 94l-9 3 17 1 6-20m10-2 5 18 12 3-17 1-9-22,M7 76 4 94l-9 3 17 1 6-20m10-2 5 18 12 3-17 1-9-22
+ui-1108,M78 13 110 26v25q0 27-32 42-32-15-32-42V26Z,M78 13 110 26v25q0 27-32 42-32-15-32-42V26Z
+ui-1109,M78 24 99 33v17q0 19-21 30-21-11-21-30V33Z,M78 24 99 33v17q0 19-21 30-21-11-21-30V33Z
+ui-1110,m79 42 29 34H90Z,m79 42 29 34H90Z
+ui-1111,M79 47v43M39 49q17-3 31 7m-30 2q16-2 30 7m18-9q16-10 32-7m-32 16q16-10 30-8,M79 47v43M39 49q17-3 31 7m-30 2q16-2 30 7m18-9q16-10 32-7m-32 16q16-10 30-8
+ui-1112,m80 7 2 6 6 2-6 2-2 6-2-6-6-2 6-2ZM33 36l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z,m80 7 2 6 6 2-6 2-2 6-2-6-6-2 6-2ZM33 36l2 5 5 2-5 2-2 5-2-5-2 5-2Z
+ui-1113,M81 29q25-2 16 15-5 9-20 9M56 68v9m-17 2h34,M81 29q25-2 16 15-5 9-20 9M56 68v9m-17 2h34
+ui-1114,M82 202q32-13 68 10 36-23 68-10v32q-34-11-68 10-34-21-68-10Z,M82 202q32-13 68 10 36-23 68-10v32q 34-11-68 10-34-21-68-10Z
+ui-1115,M83 17 116 30v25q0 29-33 44-33-15-33-44V30Z,M83 17 116 30v25q0 29-33 44-33-15-33-44V30Z
+ui-1116,m84 127 106-46 106 46-7 12-99-38-98 38Z,m84 127 106-46 106 46-7 12-99-38-98 38Z
+ui-1117,m84 24-5 14-12 7 5-14Z,m84 24-5 14-12 7 5-14Z
+ui-1118,m87 14 3 6 7 2-7 2-3 6-2-6-7-2 7-2Z,m87 14 3 6 7 2-7 2-3 6-2-6-7-2 7-2Z
+ui-1119,M88 195q32-10 62 13 30-23 62-13v32q-32-9-62 13-30-22-62-13Z,M88 195q32-10 62 13 30-23 62-13v32q-32-9-62 13-30-22-62-13Z
+ui-1120,M88 74h27,M88 74h27
+ui-1121,M9 18V5l11-2v13M9 18a3 3 0 1 1-3-3c1.7 0 3 1.3 3 3Zm11-2a3 3 0 1 1-3-3c1.7 0 3 1.3 3 3Z,"M9 18V5l11-2v13M9 18a3 3 0 1-3-3c1,7 0 3 1,3 3 3Zm11-2a3 3 0 1 1-3-3c1,7 0 3 1,3 3 3Z"
+ui-1122,M90 36h18M90 46h18M90 56h12,M90 36h18M90 46h18M90 56h12
+ui-1123,M95 10V4m17 13 5-5m2 22h7m-50-17-5-5,M95 10V4m17 13 5-5m2 22h7m-50-17-5-5
+ui-1124,M95 203v-76l95-39 93 39v76Z,M95 203v-76l95-39 93 39v76Z
+ui-1125,M99 40v23l6-6 6 2V36,M99 40v2316-6 6 2V36
+ui-1126,M99 78h34v21H99Z,M99 78h34v21H99Z
+ui-1127,Major Prophets,Principaux prophètes
+ui-1128,Manage the questions used in new games.,Gérer les questions utilisées dans les nouveaux jeux.
+ui-1129,"Manual approval awards XP immediately, even without a qualifying round.","L'approbation manuelle récompense XP immédiatement, même sans une ronde de qualification."
+ui-1130,map,carte
+ui-1131,maskable,masques
+ui-1132,match,match
+ui-1133,Match found,Correspondance trouvée
+ui-1134,Match me,Fais-moi correspondre.
+ui-1135,Matched,Corrigé
+ui-1136,Matching can take longer when fewer players are online. You can cancel and try Solo Walk.,Le jumelage peut prendre plus de temps lorsque moins de joueurs sont en ligne. Vous pouvez annuler et essayer Solo Walk.
+ui-1137,matching entries ·,des entrées correspondantes ·
+ui-1138,Maximum level,Niveau maximal
+ui-1139,Maybe later,Peut-être plus tard
+ui-1140,medium,moyenne
+ui-1141,min-h-12 rounded-2xl bg-slate-200 font-bold text-slate-700,min-h-12 roundd-2xl bg-slate-200 font-bold text-slate-700
+ui-1142,min-h-full font-sans,police-sans min-h-full
+ui-1143,min-w-0,min-w-0
+ui-1144,min-w-0 flex-1,min-w-0 flex-1
+ui-1145,Minor Prophets,Petits prophètes
+ui-1146,mixedDays,jours mixtes
+ui-1147,mode-arrow,mode-flèche
+ui-1148,month,mois
+ui-1149,mountain,montagne
+ui-1150,mt-0.5 text-slate-500,"mt-0,5 text-slate-500"
+ui-1151,mt-1 font-black text-slate-800,mt-1 font-noir text-slate-800
+ui-1152,mt-1 font-bold,mt-1 police-bol
+ui-1153,mt-1 text-2xl font-black,mt-1 text-2xl font-noir
+ui-1154,mt-1 text-sm text-slate-500,mt-1 texte-sm texte-slate-500
+ui-1155,mt-1.5 h-12 w-full rounded-2xl border-2 border-slate-200 bg-white px-4,mt-1.5 h-12 w-bordure complète arrondie-2xl-2 border-ardoise-200 bg-blanc px-4
+ui-1156,mt-2,mt-2
+ui-1157,mt-2 flex gap-1,mt-2 flex gap-1
+ui-1158,mt-2 font-semibold,mt-2 police-semibold
+ui-1159,mt-2 text-sm,mt-2 texte-sm
+ui-1160,mt-2 text-sm font-bold text-emerald-600,mt-2 text-sm font-bold text-emerald-600
+ui-1161,mt-2 text-sm text-indigo-100,mt-2 texte-sm texte-indigo-100
+ui-1162,mt-2 text-sm text-slate-600,mt-2 texte-sm texte-slate-600
+ui-1163,mt-3 flex flex-wrap gap-2,mt-3 flex-wrap gap-2
+ui-1164,mt-3 rounded-xl bg-rose-50 p-3 text-sm text-rose-700,mt-3 arrondixl bg-rose-50 p-3 texte-sm texte-rose-700
+ui-1165,mt-3 rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold text-slate-700,mt-3 roundd-xl border-slate-200 px-3 py-2 text-sm font-bold text-slate-700
+ui-1166,mt-3 text-sm,mt-3 texte-sm
+ui-1167,mt-3 text-sm font-bold text-indigo-600,mt-3 text-sm police-bold text-indigo-600
+ui-1168,mt-3 text-sm font-bold text-indigo-600 underline,mt-3 text-sm font-bold text-indigo-600 souligne
+ui-1169,mt-3 text-xl font-black text-slate-800,mt-3 text-xl font-noir text-slate-800
+ui-1170,mt-3 text-xs text-indigo-100,mt-3 texte-xs texte-indigo-100
+ui-1171,mt-4 flex flex-wrap gap-2 text-xs font-bold,mt-4 flex-wrap gap-2 text-xs font-bold
+ui-1172,mt-4 grid gap-2,mt-4 écart de grille-2
+ui-1173,mt-4 grid gap-3,mt-4 écart de grille 3
+ui-1174,mt-4 grid grid-cols-2 gap-3,mt-4 grille-cols-2 gap-3
+ui-1175,mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-800,mt-4 arrondixl bg-amber-50 p-3 texte-sm texte-amber-800
+ui-1176,mt-4 text-2xl font-black text-slate-800,mt-4 text-2xl font-noir text-slate-800
+ui-1177,mt-5 block text-sm font-bold text-slate-700,mt-5 bloc texte-sm police-bold texte-slate-700
+ui-1178,mt-5 text-xl font-extrabold leading-relaxed focus:outline-none md:text-2xl,mt-5 text-xl font-extrabold lead-relaxed focus:outline-none md:text-2xl
+ui-1179,mt-6 flex gap-3,mt-6 flex gap-3
+ui-1180,mt-6 flex items-end justify-between,mt-6 flex items-end justifier-entre
+ui-1181,music,Musique
+ui-1182,mx-auto flex max-w-sm items-center justify-center gap-3 rounded-2xl bg-indigo-50 px-4 py-3 text-indigo-800,mx-auto flex max-w-sm items-center justifier-center gap-3 arrondi-2xl bg-indigo-50 px-4 py-3 text-indigo-800
+ui-1183,mx-auto flex min-h-dvh w-full max-w-4xl flex-col px-4 pb-8 pt-4 md:px-8 md:pt-8,mx-auto flex min-h-dvh w-plein max-w-4xl flex-col px-4 pb-8 pt-4 md:px-8 md:pt-8
+ui-1184,mx-auto flex w-full max-w-2xl flex-col gap-5,mx-auto flex w-plein max-w-2xl flex-col gap-5
+ui-1185,mx-auto flex w-full max-w-xl flex-col gap-4,mx-auto flex w-plein max-w-xl flex-col gap-4
+ui-1186,mx-auto grid w-full max-w-xl gap-4,mx-auto grille w-plein max-w-xl gap-4
+ui-1187,Name friends will see,Nommer des amis verra
+ui-1188,Name your friend will see,Nommez votre ami.
+ui-1189,navigation-loader navigation-loader-{1},navigation-chargeur navigation-chargeur-{1}
+ui-1190,new,nouveaux
+ui-1191,New battle,Nouvelle bataille
+ui-1192,New player ID,Nouveau numéro de lecteur
+ui-1193,New recovery key created. Save it somewhere private. Previous keys no longer work.,Nouvelle clé de récupération créée. Enregistrer quelque part privé. Les clés précédentes ne fonctionnent plus.
+ui-1194,New weekly challenges,Nouveaux défis hebdomadaires
+ui-1195,next,suivant
+ui-1196,Next,Suivant
+ui-1197,Next question coming up…,La prochaine question arrive...
+ui-1198,Next reset,Prochaine réinitialisation
+ui-1199,Next round,Prochain tour
+ui-1200,Next story →,Histoire suivante →
+ui-1201,next/font/google,suivant/font/google
+ui-1202,next/image,suivant/image
+ui-1203,next/link,suivant/lien
+ui-1204,next/navigation,suivant/navigation
+ui-1205,nickname,surnom
+ui-1206,no,Aucun
+ui-1207,No active tracked rounds.,Pas de rondes actives.
+ui-1208,No admin changes recorded yet.,Aucun changement d'administration n'a encore été enregistré.
+ui-1209,No answer,Pas de réponse
+ui-1210,No Church Affiliation,Pas d'affiliation religieuse
+ui-1211,No church scores yet. Play a game to get started.,Joue à un jeu pour commencer.
+ui-1212,No matching links in the loaded pages.,Aucun lien correspondant dans les pages chargées.
+ui-1213,No player yet,Pas encore de joueur
+ui-1214,No players waiting.,Aucun joueur n'attend.
+ui-1215,No questions match these filters.,Aucune question ne correspond à ces filtres.
+ui-1216,No recent unfinished battles.,Aucune bataille inachevée récente.
+ui-1217,No recorded events.,Aucun événement enregistré.
+ui-1218,No scores yet,Pas encore de scores
+ui-1219,No standings for this selection.,Pas de classement pour cette sélection.
+ui-1220,No successful referrals yet.,Pas encore de références réussies.
+ui-1221,no-store,Pas de magasin
+ui-1222,none,aucune
+ui-1223,noopener noreferrer,sans ouverture sans référence
+ui-1224,noreferrer,Pas de référence
+ui-1225,not completed,non achevé
+ui-1226,Not now,Pas maintenant.
+ui-1227,Not quite.,Pas tout à fait.
+ui-1228,Notification,Notification
+ui-1229,Notifications are blocked or were declined. You can change permission in your device settings.,Les notifications sont bloquées ou refusées. Vous pouvez modifier la permission dans les paramètres de votre appareil.
+ui-1230,"Notifications are unavailable in this browser. On iPhone, open the installed app from your Home Screen.","Les notifications ne sont pas disponibles dans ce navigateur. Sur iPhone, ouvrez l'application installée depuis votre écran d'accueil."
+ui-1231,null,null
+ui-1232,number,Numéro
+ui-1233,Number of denominations,Nombre de dénominations
+ui-1234,Numbers,Nombres
+ui-1235,numeric,numérique
+ui-1236,of,des
+ui-1237,off,Départ
+ui-1238,offline,hors ligne
+ui-1239,Offline,Hors ligne
+ui-1240,old,vieux
+ui-1241,"On iPhone or iPad, install the app first and open it from the Home Screen to receive push notifications.","Sur iPhone ou iPad, installez l'application d'abord et ouvrez-la depuis l'écran d'accueil pour recevoir des notifications push."
+ui-1242,"On iPhone or iPad, open Safari’s Share menu and choose Add to Home Screen. On Android, use your browser menu and choose Install app or Add to Home screen.","Sur l'iPhone ou l'iPad, ouvrez le menu Safari et choisissez Ajouter à l'écran d'accueil."
+ui-1243,"One scored attempt per day. A new challenge arrives at the end of the day. Correct answers earn church points, and completing the challenge earns bonus XP.","Une tentative marquée par jour. Un nouveau défi arrive à la fin de la journée. Les réponses correctes gagnent des points d'église, et compléter le défi gagne bonus XP."
+ui-1244,Online battles need Firebase. Add your Firebase keys to,Les batailles en ligne ont besoin de Firebase.
+ui-1245,Online challenges are unavailable until Firebase is configured.,Les défis en ligne ne sont pas disponibles jusqu'à ce que Firebase soit configuré.
+ui-1246,Online challenges require Firebase.,Les défis en ligne nécessitent Firebase.
+ui-1247,Online rankings unavailable,Classements en ligne non disponibles
+ui-1248,Online story progress is temporarily unavailable.,La progression de l'histoire en ligne est temporairement indisponible.
+ui-1249,Open activity log,Ouvrir le journal des activités
+ui-1250,Open waiting room,Salle d'attente ouverte
+ui-1251,Open XP and profile menu,Ouvrir le menu XP et profil
+ui-1252,open-player-account,compte open-player
+ui-1253,open-referrals,références ouvertes
+ui-1254,open-resume-profile,profilé de reprise ouvert
+ui-1255,Opening your page,Ouverture de votre page
+ui-1256,Opponent,Adversaire
+ui-1257,Opponent ·,Adversaire ·
+ui-1258,Opponent answered {1} of {2} questions,L’adversaire a répondu à {1} questions sur {2}
+ui-1259,Opponent left the battle.,L’adversaire a quitté le duel.
+ui-1260,Opponent wins,L’adversaire gagne
+ui-1261,options,options
+ui-1262,overview,Aperçu général
+ui-1263,overview-leader,aperçu-chef de file
+ui-1264,overview-list,Liste générale
+ui-1265,p-3,p-3
+ui-1266,page,page
+ui-1267,Page,Page
+ui-1268,Page not found,Page introuvable
+ui-1269,page_view,page vue
+ui-1270,pageToken,pageToken
+ui-1271,palace,palais
+ui-1272,passage,passage
+ui-1273,passage-chapter,chapitre
+ui-1274,password,mot de passe
+ui-1275,pasture,pâturages
+ui-1276,Pause updates,Mises à jour des pauses
+ui-1277,Paused,Paus
+ui-1278,Penalized entries,Entrées sanctionnées
+ui-1279,pending,en attente
+ui-1280,per page,par page
+ui-1281,Perfect Duel,Duel parfait
+ui-1282,perfect rounds,ronde parfaite
+ui-1283,perfectDays,jours parfaits
+ui-1284,Personalize the message,Personnaliser le message
+ui-1285,pillar,pilier
+ui-1286,placeholder,titulaire
+ui-1287,Platform activity log,Registre des activités de la Plateforme
+ui-1288,Play a round to earn a rank,Jouer un tour pour gagner un rang
+ui-1289,Play a scored round to join the weekly standings.,Jouez un tour marqué pour rejoindre le classement hebdomadaire.
+ui-1290,Play again,Rejouer
+ui-1291,Play another five-question round at,Jouer un autre tour de cinq questions à
+ui-1292,Play Bible quizzes and explore Scripture Trails.,Jouez à des jeux bibliques et explorez les sentiers bibliques.
+ui-1293,Play five questions with,Jouer cinq questions avec
+ui-1294,Play reminders,Jouer des rappels
+ui-1295,Play solo instead,Jouer en solo à la place
+ui-1296,Play the same questions as another player. The highest score wins.,Jouez les mêmes questions qu'un autre joueur. Le score le plus élevé gagne.
+ui-1297,Play the Word together.,Jouez la Parole ensemble.
+ui-1298,Play to move your church up the standings.,Jouez pour déplacer votre église dans le classement.
+ui-1299,Play today’s five questions.,Jouer aujourd'hui Cinq questions.
+ui-1300,Play. Learn. Represent your church.,Apprenez à représenter votre église.
+ui-1301,played ·,joué ·
+ui-1302,Player,Joueur
+ui-1303,Player / gamer ID,ID du joueur / joueur
+ui-1304,Player account & Google sign-in,Compte lecteur & Connexion Google
+ui-1305,Player name,Nom du joueur
+ui-1306,Player participation,Participation des joueurs
+ui-1307,Player profile,Profil du lecteur
+ui-1308,Player progression,Progression du joueur
+ui-1309,"Player ranking uses church points, wins, games played and earned game XP, in that order. Exact ties are resolved by player ID.","Le classement des joueurs utilise des points d'église, des victoires, des jeux joués et gagnés jeu XP, dans cet ordre."
+ui-1310,player_level_up,niveau du lecteur
+ui-1311,player_profile_saved,profil du lecteur
+ui-1312,player-badge,joueur-mâle
+ui-1313,player-details,lecteur-détails
+ui-1314,player-heading,tête de joueur
+ui-1315,player-menu,lecteur-menu
+ui-1316,player-menu-items,lecteur-menu-items
+ui-1317,player-name,nom du joueur
+ui-1318,player-xp-button,bouton lecteur-xp
+ui-1319,player-xp-earned,joueur-xp-gagné
+ui-1320,player.,joueur.
+ui-1321,players,joueurs
+ui-1322,Players,Joueurs
+ui-1323,Players and referral links,Joueurs et liens de référence
+ui-1324,Players are distinct account IDs with a non-voided solo or battle result in the selected period. Battle results count once per player. Accounts can differ across devices.,Les joueurs sont des ID de compte distincts avec un seul ou un résultat de bataille non-évité dans la période sélectionnée. Les résultats de bataille comptent une fois par joueur.
+ui-1325,Players count distinct accounts; battle results count per player,Les joueurs comptent des comptes distincts; les résultats de bataille comptent par joueur
+ui-1326,playerXp,lecteurXp
+ui-1327,playing,jouer
+ui-1328,Playing for,Jouer pour
+ui-1329,Please retry saving.,Réessayez de sauver.
+ui-1330,PNG downloaded.,PNG téléchargé.
+ui-1331,Poetry & Wisdom,Poésie et sagesse
+ui-1332,point,Montant
+ui-1333,pointerdown,pointer vers le bas
+ui-1334,points,Paragraphes
+ui-1335,Points,Paragraphes
+ui-1336,points · Week of,· Semaine des
+ui-1337,points for your church.,points pour votre église.
+ui-1338,polite,poli
+ui-1339,POST,POSTE
+ui-1340,power2.out,puissance2.out
+ui-1341,power3.out,puissance3.out
+ui-1342,Practice at your own pace.,Pratiquez à votre rythme.
+ui-1343,PRE,PRÉ
+ui-1344,Preparing the next question,Préparation de la prochaine question
+ui-1345,Preparing your challenge…,Préparer votre défi...
+ui-1346,Preparing your question…,Préparer votre question...
+ui-1347,Preparing your questions…,Préparer vos questions...
+ui-1348,Previous,Précédent
+ui-1349,prison,prison
+ui-1350,privacy,vie privée
+ui-1351,Privacy,Confidentialité
+ui-1352,Privacy settings,Paramètres de confidentialité
+ui-1353,Private challenges show your player name and church to anyone with the link. The first eligible player to accept joins the match. Anonymous sign-in remembers this browser’s player ID.,Les défis privés montrent le nom et l'église de votre joueur à n'importe qui avec le lien. Le premier joueur admissible à accepter rejoint le match.
+ui-1354,Private recovery key,Clé de récupération privée
+ui-1355,profile,profil
+ui-1356,Profile ID,ID du profil
+ui-1357,Profile ID · also your referral ID,ID de profil · aussi votre ID de référence
+ui-1358,Profile ID and recovery key copied. Keep them private.,ID de profil et clé de récupération copiés. Gardez-les privés.
+ui-1359,Profile ID: {1} Recovery key: {2},ID du profil: {1} Clé de récupération: {2}
+ui-1360,Profile service unavailable. Please try again.,Service de profil non disponible. Veuillez réessayer.
+ui-1361,profile-setup animate-fade-in rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-100,profilé en forme d'animate-fade-en arrondi 3xl bg-blanc p-5 ombre-sm anneau-1 ardoise-100
+ui-1362,Program settings,Paramètres du programme
+ui-1363,Progress is temporarily unavailable.,Les progrès sont temporairement indisponibles.
+ui-1364,Progress is too large.,Les progrès sont trop importants.
+ui-1365,Progress milestone,Progrès accomplis
+ui-1366,Progress required.,Progrès requis.
+ui-1367,Progress resets at the start of Monday. Score at least one correct answer for a round to count.,Les progrès se réinitialisent au début de lundi. Score au moins une réponse correcte pour un tour à compter.
+ui-1368,progress-band,Groupe de progrès
+ui-1369,progress-band-track,progression-bande-piste
+ui-1370,progress-save-error,progrès-sauvetage-erreur
+ui-1371,progress-saved,progrès réalisés
+ui-1372,progress-share-actions,actions de partage des progrès
+ui-1373,progressbar,barre de progression
+ui-1374,Prophets and Promises,Les prophètes et les promesses
+ui-1375,protection,protection
+ui-1376,pt / answer ·,pt / réponse ·
+ui-1377,pts,pts
+ui-1378,Publishing,Édition
+ui-1379,Push notifications are unavailable in this browser.,Les notifications push ne sont pas disponibles dans ce navigateur.
+ui-1380,"Push notifications are unavailable in this browser. On iPhone, install the app and open it from your Home Screen.","Sur iPhone, installez l'application et ouvrez-la depuis votre écran d'accueil."
+ui-1381,Push reminders,Pousser les rappels
+ui-1382,Push reminders are not configured yet.,Les rappels ne sont pas encore configurés.
+ui-1383,PushManager,PushManager
+ui-1384,px-3 pb-1 pt-2 text-xs font-extrabold uppercase tracking-wide text-slate-500,px-3 pb-1 pt-2 text-xs font-extrabold uppercase tracking-wide text-slate-500
+ui-1385,px-3 pb-1 pt-3 text-xs font-extrabold uppercase tracking-wide text-slate-500,px-3 pb-1 pt-3 text-xs font-extrabold uppercase tracking-wide text-slate-500
+ui-1386,quest,quête
+ui-1387,Question,Question
+ui-1388,Question bank,Banque de questions
+ui-1389,Question deleted.,Question supprimée.
+ui-1390,Question restored.,Question rétablie.
+ui-1391,Question saved.,Question sauvée.
+ui-1392,question-editor grid gap-4,question-rédacteur de la grille écartement-4
+ui-1393,question-filters,les filtres à questions
+ui-1394,question-list,Liste de questions
+ui-1395,question-list-item,Liste de questions
+ui-1396,"Question, answer or reference","Question, réponse ou référence"
+ui-1397,questions,questions
+ui-1398,quill,Paille
+ui-1399,quiz,quiz
+ui-1400,Quiz rounds include five questions. Story Mode lets you explore illustrated Bible chapters and build mastery.,Le mode histoire vous permet d'explorer des chapitres illustrés de la Bible et de construire la maîtrise.
+ui-1401,quiz-music,quiz-musique
+ui-1402,quiz-question grid gap-3 rounded-3xl p-6,quizz-question gap-3 arrondi-3xl p-6
+ui-1403,quiz-question rounded-3xl p-6 shadow-sm md:p-8,quiz-question arrondie-3xl p-6 ombre-sm md:p-8
+ui-1404,quiz-question rounded-3xl p-6 text-center,quiz-question ronde-3xl p-6 text-center
+ui-1405,quiz-runner flex flex-col gap-6,quiz-runner flex-col gap-6
+ui-1406,race-clock,24 heures de course
+ui-1407,radio,radio
+ui-1408,Rank temporarily unavailable,Classement temporairement indisponible
+ui-1409,Rank unavailable.,Classement non disponible.
+ui-1410,Reach player level,Atteindre le niveau des joueurs
+ui-1411,reached.,atteint.
+ui-1412,react,réagir
+ui-1413,Read,Lire
+ui-1414,ready,Prêt
+ui-1415,Ready,Prêt
+ui-1416,Ready for your duel?,Prêt pour votre duel ?
+ui-1417,Ready to play,Prêt à jouer
+ui-1418,Reason,Motifs
+ui-1419,Reason for the audit log,Motif du registre de vérification
+ui-1420,"Recall stories, people and places","Rappel d'histoires, de gens et de lieux"
+ui-1421,Recent battles not finished,Dernières batailles non terminées
+ui-1422,Recent duels,Duels récents
+ui-1423,"Recent game starts, completions, battle matches and first tracked visits. Game start and completion logging begins with this update. Refreshes every 15 seconds while visible.","Débuts récents du jeu, achèvements, matches de bataille et premières visites suivies. Début du jeu et l'enregistrement d'achèvement commence avec cette mise à jour. Rafraîchit toutes les 15 secondes tout en étant visible."
+ui-1424,recent referral rewards shown · latest 10 records checked,récentes récompenses d'aiguillage montrées · les 10 derniers enregistrements vérifiés
+ui-1425,Recent rewards. Manage reward amounts and corrections in Referral controls.,Récompenses récentes. Gérer les montants de récompense et les corrections dans les contrôles de renvoi.
+ui-1426,Recent successful referrals,Saisine récente
+ui-1427,recovery key,clé de récupération
+ui-1428,ref,ref
+ui-1429,reference,référence
+ui-1430,Referral change saved and recorded in the audit log.,Changement de référence enregistré et consigné dans le registre de vérification.
+ui-1431,Referral linked. Finish a scored round to complete it.,Finissez une ronde pour la terminer.
+ui-1432,Referral linked. Finish a scored round to complete the invitation.,Finissez une ronde pour compléter l'invitation.
+ui-1433,Referral management,Gestion des renvois
+ui-1434,Referral service unavailable. Please try again.,Service de référence non disponible. Veuillez réessayer.
+ui-1435,referral_completed,terminé
+ui-1436,referral-banner,Bannière de renvoi
+ui-1437,referral-code,code de référence
+ui-1438,referral-id,aiguillage
+ui-1439,Referrals,Renvois
+ui-1440,Referrals are currently paused.,Les renvois sont actuellement interrompus.
+ui-1441,Refresh bank,Rafraîchir la banque
+ui-1442,Refresh every 60 seconds,Rafraîchir toutes les 60 secondes
+ui-1443,Refresh preview,Actualiser l'aperçu
+ui-1444,Refresh referrals,Rafraîchir les renvois
+ui-1445,Refreshes every 15 seconds while this tab is visible.,Rafraîchit toutes les 15 secondes pendant que cet onglet est visible.
+ui-1446,Reina-Valera 1909,Reina-Valera 1909
+ui-1447,reject,rejeter
+ui-1448,Reject,Rejet
+ui-1449,relative grid h-14 w-14 place-items-center rounded-full {1},grille relative h-14 w-14 place-items-center arrondi-plein {1}
+ui-1450,relative mt-1.5,"mt-1,5 relatif"
+ui-1451,relative self-end,Autofin relative
+ui-1452,Rematch,Revanche
+ui-1453,Rematch accepted. Preparing your battle…,Récompense acceptée.
+ui-1454,Rematch with this opponent,Remède avec cet adversaire
+ui-1455,Reminder delivery failed.,La livraison du rappel a échoué.
+ui-1456,Reminder preferences saved.,Préférences de rappel enregistrées.
+ui-1457,Reminders are off.,Les rappels sont éteints.
+ui-1458,Reminders are on.,Les rappels sont allumés.
+ui-1459,Removed from new games. Restore it from Deleted.,Supprimé des nouveaux jeux. Restaurer de Supprimé.
+ui-1460,repeat,répéter
+ui-1461,Replace recovery key,Remplacer la clé de récupération
+ui-1462,Request rematch,Demande de recoupement
+ui-1463,Request too large.,Demande trop grande.
+ui-1464,restore,restaurer
+ui-1465,Restore,Restauration
+ui-1466,Restore ID,Restaurer l’ID
+ui-1467,result,résultat
+ui-1468,result-art,résultat-art
+ui-1469,resume,reprendre
+ui-1470,Resume profile,Reprendre le profil
+ui-1471,Resume updates,Reprendre les mises à jour
+ui-1472,Resume with a profile ID,Reprendre avec un ID de profil
+ui-1473,resume-id,Résumé
+ui-1474,resume-key,retour-clé
+ui-1475,Retry,Réessayer
+ui-1476,Retry saving,Réessayer l'épargne
+ui-1477,Retry submission,Réessayer l’envoi
+ui-1478,Retry sync,Réessayer la synchronisation
+ui-1479,Return to story,Retour à l'histoire
+ui-1480,reverse,inverser
+ui-1481,Reverse reward,Récompense inverse
+ui-1482,Review available,Révision disponible
+ui-1483,Review church,Revoir l'église
+ui-1484,Review settings change,Modification des paramètres d'examen
+ui-1485,Review the answers and try another quiz.,Passez en revue les réponses et essayez un autre quiz.
+ui-1486,Review your answers,Revoir vos réponses
+ui-1487,Review your answers or play again.,Passez en revue vos réponses ou jouez à nouveau.
+ui-1488,rewarded,récompensé
+ui-1489,right,droite
+ui-1490,ring,bague
+ui-1491,rivals,rivaux
+ui-1492,river,rivière
+ui-1493,rotate(-13 59 58),rotation (-13 59 58)
+ui-1494,rotate(-7 78 56),rotation (-7 78 56)
+ui-1495,rotate(-9 75 64),rotation (-9 75 64)
+ui-1496,rotate(13 103 59),rotation(13 103 59)
+ui-1497,round,ronde
+ui-1498,round-actions,et mesures
+ui-1499,round-actions-title,round-actions-titre
+ui-1500,round-summary,Résumé
+ui-1501,rounded-2xl bg-amber-50 p-4 text-sm text-amber-800 ring-1 ring-amber-200,rounded-2xl bg-amber-50 p-4 text-sm text-amber-800 ring-1 ring-amber-200
+ui-1502,rounded-2xl bg-indigo-600 px-6 py-3 font-bold text-white,rounded-2xl bg-indigo-600 px-6 py-3 font-bold texte-blanc
+ui-1503,rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-200,rond-2xl bg-blanc p-3 ombre-sm anneau-1 ardoise-200
+ui-1504,rounded-2xl bg-white p-3 text-sm ring-1 ring-slate-100,ring-1 ring-slate-100
+ui-1505,rounded-2xl bg-white p-4 text-center ring-1 ring-slate-200,ring-1 ring-slate-200
+ui-1506,rounded-2xl bg-white ring-1 ring-slate-200,rond-2xl bg-blanc anneau-1 ardoise-200
+ui-1507,rounded-2xl bg-white/15 p-3,arrondi-2xl bg-white/15 p-3
+ui-1508,rounded-3xl bg-amber-50 p-4 text-slate-800 ring-1 ring-amber-200,rounded-3xl bg-amber-50 p-4 text-slate-800 ring-1 ring-amber-200
+ui-1509,rounded-3xl bg-white p-6 text-center shadow-sm ring-1 ring-slate-200,ring-1 ring-slate-200
+ui-1510,rounded-full bg-indigo-700 px-2 py-1 text-xs text-white,bg-indigo-700 px-2 py-1 text-xs text-white
+ui-1511,rounded-xl bg-amber-100 p-2 text-sm text-amber-900,bg-amber-100 p-2 texte-sm texte-amber-900
+ui-1512,rounded-xl bg-amber-100 p-3 text-sm text-amber-900,bg-amber-100 p-3 text-sm text-amber-900
+ui-1513,rounded-xl bg-amber-100 px-2 py-2 text-amber-900,bg-amber-100 px-2 py-2 text-amber-900
+ui-1514,rounded-xl bg-amber-50 p-3 text-sm text-amber-900,bg-amber-50 p-3 texte-sm texte-amber-900
+ui-1515,rounded-xl bg-indigo-600 px-2 py-2 text-white,bg-indigo-600 px-2 py-2 text-white
+ui-1516,rounded-xl bg-indigo-600 px-4 py-3 font-bold text-white,rounded-xl bg-indigo-600 px-4 py-3 font-bold texte-blanc
+ui-1517,rounded-xl bg-slate-100 px-4 py-3 font-bold text-slate-700,rounded-xl bg-slate-100 px-4 py-3 font-bold text-slate-700
+ui-1518,rounds,rondes
+ui-1519,rounds and earned,et gagnés
+ui-1520,runs,pistes
+ui-1521,s elapsed,s écoulées
+ui-1522,Same denomination,Même dénomination
+ui-1523,save,Enregistrer
+ui-1524,Save & continue,Enregistrer & continuer
+ui-1525,Save name,Enregistrer le nom
+ui-1526,Save preferences,Enregistrer les préférences
+ui-1527,Save question,Enregistrer la question
+ui-1528,Save your private recovery key to resume on another device. Share only your profile ID with friends.,Sauvegardez votre clé de récupération privée pour reprendre sur un autre appareil. Partagez seulement votre identifiant de profil avec des amis.
+ui-1529,saved,sauvé
+ui-1530,saving,épargne
+ui-1531,Saving your church’s points…,Sauver vos points de l'église...
+ui-1532,Saving…,Sauver...
+ui-1533,scales,échelles
+ui-1534,Score at least 4/5 in a round on {1} different days,Noter au moins 4/5 en un tour sur {1} jours différents
+ui-1535,Score in Church Battle on {1} different days,Score dans Church Battle sur {1} jours différents
+ui-1536,Score in Solo Walk on {1} different days,Score dans Solo Walk sur {1} jours différents
+ui-1537,Score in the daily challenge on {1} different days,Score dans le défi quotidien sur {1} jours différents
+ui-1538,Score in two different game modes on {1} different days,Score en deux modes de jeu différents sur {1} jours différents
+ui-1539,Scores in points · Ties share a rank,Les scores en points · Les liens partagent un rang
+ui-1540,SCRIPT,SCRIPT
+ui-1541,Scripture ·,Ecriture ·
+ui-1542,Scripture Connections,Liens vers les Écritures
+ui-1543,Scripture Trails,Sentiers bibliques
+ui-1544,scroll,défile
+ui-1545,sea,mer
+ui-1546,search,recherche
+ui-1547,Search,Recherche
+ui-1548,Search referrals,Recherche de références
+ui-1549,Search the list instead,Rechercher la liste à la place
+ui-1550,search-globe,recherche-globe
+ui-1551,search-orbit mx-auto,recherche-orbite mx-auto
+ui-1552,searching,recherche
+ui-1553,seconds per question,secondes par question
+ui-1554,section,rubrique
+ui-1555,section-art {1},article {1}
+ui-1556,section-heading,sectionnement
+ui-1557,section-title,titre
+ui-1558,sections,sections
+ui-1559,Select and copy the displayed recovery key.,Sélectionnez et copiez la clé de récupération affichée.
+ui-1560,Select and copy the link below.,Sélectionnez et copiez le lien ci-dessous.
+ui-1561,serviceWorker,ServiceTravailleurs
+ui-1562,Set up,Mise en place
+ui-1563,Set up and continue,Mise en place et poursuite
+ui-1564,Set up profile,Configuration du profil
+ui-1565,Set up your church profile to play.,Préparez votre profil d'église pour jouer.
+ui-1566,Set up your player profile,Configuration de votre profil de lecteur
+ui-1567,settings,paramètres
+ui-1568,setup,configuration
+ui-1569,Share,Partager
+ui-1570,Share card,Carte de partage
+ui-1571,Share ID & earn XP,Partager ID & gagner XP
+ui-1572,Share image,Partager l'image
+ui-1573,Share invite,Partager l'invitation
+ui-1574,Share my progress,Partagez mes progrès
+ui-1575,Share opens the device share menu where supported. Otherwise the PNG downloads.,"Partager ouvre le menu de partage de l'appareil où il est pris en charge. Sinon, les téléchargements PNG."
+ui-1576,"Share this link with your friend, then open the waiting room.","Partagez ce lien avec votre ami, puis ouvrez la salle d'attente."
+ui-1577,Share your duel,Partagez votre duel
+ui-1578,Share your progress?,Partager vos progrès ?
+ui-1579,share-dialog,partage-dialogue
+ui-1580,share-dialog progress-dialog,partage-dialogue progrès-dialogue
+ui-1581,share-progress-milestone,partage-progress-milestone
+ui-1582,Shared-church deductions,Retenues sur l'église partagée
+ui-1583,Sharing is paused for this gamer ID.,Le partage est interrompu pour ce jeuur ID.
+ui-1584,Sharing is unavailable. Copy the link instead.,Le partage n'est pas possible. Copiez plutôt le lien.
+ui-1585,short,courte
+ui-1586,Show,Afficher
+ui-1587,Show linked referrals only,Afficher uniquement les références liées
+ui-1588,Showing results shortly…,Afficher les résultats sous peu...
+ui-1589,shown,montré
+ui-1590,shrink-0,rétrécissement-0
+ui-1591,Sign in required.,Connexion requise.
+ui-1592,sine,sinus
+ui-1593,sine.inOut,sine.in Out
+ui-1594,sliders,Sliders
+ui-1595,sm,sm
+ui-1596,Social graphics,Graphiques sociaux
+ui-1597,social-graphics-layout,social-graphique-planification
+ui-1598,social-preview,vision sociale
+ui-1599,solo,solo
+ui-1600,Solo,Solo
+ui-1601,Solo play,Jeu solo
+ui-1602,Solo results,Résultats individuels
+ui-1603,Solo Walk,Marche solo
+ui-1604,Solo Walk — Results,Marche en solitaire — Résultats
+ui-1605,"Solo Walk encouragement · Tue, Thu, Sat at 5 pm","Solo Walk encouragement · Tue, Thu, sam à 17h"
+ui-1606,soloDays,Jours en solo
+ui-1607,space-y-2 text-center text-sm,espace-y-2 text-center text-sm
+ui-1608,space-y-4,espace-y-4
+ui-1609,spring,printemps
+ui-1610,sr-only,uniquement
+ui-1611,staff,Personnel
+ui-1612,standalone,autonome
+ui-1613,standing,debout
+ui-1614,standing-copy,une copie permanente
+ui-1615,standing-label,label permanent
+ui-1616,standing-rank,classement
+ui-1617,standing-summary,Résumé permanent
+ui-1618,star,étoile
+ui-1619,start,début
+ui-1620,Start a game to receive questions.,Commencez un jeu pour recevoir des questions.
+ui-1621,Start or resume today’s challenge,Début ou reprise du défi aujourd'hui
+ui-1622,Start solo round,Débuter en solo
+ui-1623,Starting in,À partir de
+ui-1624,status,État
+ui-1625,Status,État
+ui-1626,Stop analytics from this browser,Arrêtez l'analyse à partir de ce navigateur
+ui-1627,Stories & lessons,Histoires et leçons
+ui-1628,stories completed,récits achevés
+ui-1629,Stories completed,Histoires terminées
+ui-1630,story,Histoire
+ui-1631,Story,Histoire
+ui-1632,Story challenge,Défi historique
+ui-1633,Story challenges are temporarily unavailable. Please try again.,Les défis d'histoire sont temporairement indisponibles. Veuillez réessayer.
+ui-1634,Story complete,Histoire terminée
+ui-1635,Story summary,Résumé
+ui-1636,story-audio,story-audio
+ui-1637,story-breadcrumbs,story-readcrumbs
+ui-1638,story-crumb-sep,story-crumb-sep
+ui-1639,story-footnote,note d'histoire
+ui-1640,story-kicker,story-kicker
+ui-1641,story-lesson-panel,histoire-leçon-panel
+ui-1642,story-meter,story-meter
+ui-1643,story-mode,mode histoire
+ui-1644,story-mode story-shell,story-mode story-shell
+ui-1645,story-mode trail-book-page,story-mode trail-book-page
+ui-1646,story-overview,story-overview
+ui-1647,story-primary,histoire-primaire
+ui-1648,story-quiet,story-quiet
+ui-1649,story-scene-art {1},story-scène-art {1}
+ui-1650,story-text-link,story-text-link
+ui-1651,story-xp-earned,story-xp-earned
+ui-1652,streak,Tranche
+ui-1653,streak-day,Jour de stries
+ui-1654,streak-days,jours de stries
+ui-1655,streak-details,détails
+ui-1656,streak-dropdown,striée vers le bas
+ui-1657,streak-summary-copy,stretch-sommary-copie
+ui-1658,streak-summary-count,Nombre de stries
+ui-1659,streak-title,titre
+ui-1660,string,chaîne
+ui-1661,stroke-dashoffset 200ms linear,course-dashoffset 200ms linéaire
+ui-1662,strongDays,Jours forts
+ui-1663,STYLE,STYLE
+ui-1664,submit,soumettre
+ui-1665,successful referrals,saisine réussie
+ui-1666,Successful referrals,Renvois réussis
+ui-1667,summary,résumé
+ui-1668,summary_large_image,résumé grand image
+ui-1669,Support Church Friendlies,Soutenir Church Friendlies
+ui-1670,Support link statistics,Statistiques sur les liaisons de soutien
+ui-1671,Support statistics are temporarily unavailable.,Les statistiques de soutien sont temporairement indisponibles.
+ui-1672,Support the app,Soutenez l'application
+ui-1673,support-card,carte d ' appui
+ui-1674,support-dismiss,d ' appui
+ui-1675,support-prompt,d ' appui
+ui-1676,suspend,suspendre
+ui-1677,Suspend ID,Suspendre l’ID
+ui-1678,Suspend ID blocks new claims and holds rewards for that inviter. Search an exact gamer ID to find its owner and linked invitees. Search may require loading more pages.,Suspend ID bloque les nouvelles revendications et détient des récompenses pour cet inviter. Rechercher un identifiant de gamer exact pour trouver son propriétaire et les invités liés.
+ui-1679,Switch to existing account,Passer au compte existant
+ui-1680,Sync profile ID,Synchroniser l'ID du profil
+ui-1681,system,système
+ui-1682,T00:00:00Z,T00:00:00Z
+ui-1683,table-link,lien de tableau
+ui-1684,tablets,comprimés
+ui-1685,Take a quick Solo Walk and keep your learning habit going.,Faites une marche rapide en solo et continuez votre apprentissage.
+ui-1686,"Take a timed round, earn points for your church and gain individual XP.","Prenez un tour chronométré, gagnez des points pour votre église et gagnez individuel XP."
+ui-1687,Take challenge,Relever le défi
+ui-1688,Target,Objectif
+ui-1689,Target ·,Objectif
+ui-1690,Tell us your church first.,Dites-nous d'abord votre église.
+ui-1691,tent,tente
+ui-1692,Test your Bible knowledge,Testez votre connaissance biblique
+ui-1693,text-2xl font-black,police text-2xl noir
+ui-1694,text-3xl font-black,police text-3xl noir
+ui-1695,text-3xl font-black tabular-nums,text-3xl font-noir tabulaires-nums
+ui-1696,text-3xl font-black text-indigo-600,text-3xl font-noir texte-indigo-600
+ui-1697,text-4xl,text-4xl
+ui-1698,text-5xl font-black,text-5xl font-noir
+ui-1699,text-6xl,text-6xl
+ui-1700,text-6xl font-black,text-6xl font-noir
+ui-1701,text-base,base de texte
+ui-1702,text-center text-sm,texte-centre texte-sm
+ui-1703,text-center text-sm font-semibold text-indigo-600 underline,text-center text-sm font-semibold text-indigo-600 souligne
+ui-1704,text-center text-sm text-rose-500,texte-centre texte-sm texte-rose-500
+ui-1705,text-center text-xs text-amber-600,text-center text-xs text-amber-600
+ui-1706,text-center text-xs text-slate-400,text-center text-xs text-slate-400
+ui-1707,text-emerald-600,text-emerald-600
+ui-1708,text-indigo-600,texte-indigo-600
+ui-1709,text-lg font-black,police text-lg noir
+ui-1710,text-lg font-black tabular-nums,text-lg font-black tabular-nums
+ui-1711,text-rose-500,texte-rose-500
+ui-1712,text-rose-600,texte-rose-600
+ui-1713,text-slate-500,text-slate-500
+ui-1714,text-slate-600,text-slate-600
+ui-1715,text-sm,texte-sm
+ui-1716,text-sm font-black text-slate-500,text-sm font-noir text-slate-500
+ui-1717,text-sm font-bold text-slate-600,text-sm font-bold text-slate-600
+ui-1718,text-sm font-semibold text-indigo-200,text-sm font-semibold text-indigo-200
+ui-1719,text-sm font-semibold text-slate-500,text-sm font-semibold text-slate-500
+ui-1720,text-sm opacity-80,opacité-80
+ui-1721,text-sm text-slate-500,texte-sm texte-slate-500
+ui-1722,text-sm text-slate-600,texte-sm texte-slate-600
+ui-1723,text-sm underline,souligne le texte-sm
+ui-1724,text-xl,texte-xl
+ui-1725,text-xl font-black,police text-xl noir
+ui-1726,text-xl font-black text-slate-800,text-xl font-noir text-slate-800
+ui-1727,text-xl font-extrabold text-slate-800,text-xl font-extrabold text-slate-800
+ui-1728,text-xs font-bold,text-xs font-bold
+ui-1729,text-xs font-bold uppercase tracking-wide,text-xs font-bold majuscule tracking-wide
+ui-1730,text-xs font-bold uppercase tracking-wide text-amber-800,text-xs font-bold majuscule de suivi-text-amber-800
+ui-1731,text-xs font-bold uppercase tracking-wider opacity-70,text-xs font-bold majuscule suivi-opacité plus large-70
+ui-1732,text-xs text-indigo-200,texte-xs texte-indigo-200
+ui-1733,text-xs text-slate-400,texte-xs text-slate-400
+ui-1734,text-xs text-slate-500,texte-xs texte-slate-500
+ui-1735,TEXTAREA,TEXTAREA
+ui-1736,Thank you for playing,Merci de jouer.
+ui-1737,The Bereans searched the Scriptures daily. Your Bible might be asking for a reunion.,Les Beréens ont fouillé les Écritures tous les jours.
+ui-1738,The Gospel Journey,Le voyage évangélique
+ui-1739,The Law books are ready to play. More sections are coming soon.,Les livres de droit sont prêts à jouer.
+ui-1740,The rematch was declined.,La revanche a été refusée.
+ui-1741,The Whole Counsel,Tout le conseil
+ui-1742,Theme,Thème
+ui-1743,theme-menu,thème-menu
+ui-1744,theme-option,option thématique
+ui-1745,Theologian,Théologien
+ui-1746,This challenge could not be found.,Ce défi n'a pas pu être relevé.
+ui-1747,This challenge has already started.,Ce défi a déjà commencé.
+ui-1748,This challenge is no longer available.,Ce défi n'est plus disponible.
+ui-1749,This challenge link is invalid.,Ce lien de défi est invalide.
+ui-1750,This Google account already exists. Switching opens its progress. Your current guest XP will remain on the guest account.,Ce compte Google existe déjà. La commutation ouvre ses progrès. Votre client actuel XP restera sur le compte invité.
+ui-1751,This match could not be opened. Check the invite or your connection.,Cette correspondance n'a pas pu être ouverte. Vérifiez l'invitation ou votre connexion.
+ui-1752,This page is unavailable,Cette page n'est pas disponible
+ui-1753,This rematch is no longer available.,Ce rematch n'est plus disponible.
+ui-1754,This section is coming soon. Browse its books below.,Cette section arrive bientôt. Consultez ses livres ci-dessous.
+ui-1755,This week,Cette semaine
+ui-1756,This week’s learning days,Cette semaine est les jours d'apprentissage
+ui-1757,This week’s race,Cette semaine
+ui-1758,Three perfect rounds earn mastery at a difficulty. Current mastery ·,Trois tours parfaits gagnent la maîtrise à une difficulté.
+ui-1759,Three perfect rounds earned. Try the next level.,Trois rounds parfaits gagnés.
+ui-1760,Time expired,Durée de validité
+ui-1761,Time for a little Bible trivia?,C'est l'heure d'une petite trivia biblique ?
+ui-1762,Time left this week,Temps écoulé cette semaine
+ui-1763,Time period,Période
+ui-1764,Time up.,Temps écoulé.
+ui-1765,timer,minuterie
+ui-1766,title,titre
+ui-1767,to play this difficulty.,pour jouer cette difficulté.
+ui-1768,Today,Aujourd'hui
+ui-1769,Today’s score,Aujourd'hui score
+ui-1770,Top {1} denominations,En haut {1} dénominations
+ui-1771,Top 10,Top 10
+ui-1772,Top 10 this week,Top 10 cette semaine
+ui-1773,Top 5,Les 5 premiers
+ui-1774,total entries,Total des entrées
+ui-1775,tower,tour
+ui-1776,Trace complex arguments and scriptural parallels,Tracer les arguments complexes et les parallèles scripturaux
+ui-1777,Tracked players,Joueurs suivis
+ui-1778,trail-art,art de la piste
+ui-1779,trail-availability,disponibilité des pistes
+ui-1780,trail-availability-note,note sur la disponibilité des sentiers
+ui-1781,trail-book-overview,Trail-book-overview
+ui-1782,trail-card,Carte routière
+ui-1783,trail-card trail-unavailable,sentier-carte sentier-indisponible
+ui-1784,trail-card-copy,Carte routière
+ui-1785,trail-chapter-field,piste-chapitre-champ
+ui-1786,trail-dialog,Trail-dialogue
+ui-1787,trail-dialog-description,Trail-dialog-description
+ui-1788,trail-dialog-heading,Trail-dialogue-tête
+ui-1789,trail-dialog-inner,Trail-dialogue-inner
+ui-1790,trail-difficulty-copy,Trail-difficulté-copie
+ui-1791,trail-difficulty-icon,Trail-difficulté-icône
+ui-1792,trail-difficulty-list,liste des difficultés
+ui-1793,trail-difficulty-option difficulty-{1},difficulté d'option-difficulté-{1}
+ui-1794,trail-go,Trail-go
+ui-1795,trail-header,En-tête de piste
+ui-1796,trail-header-body,corps-en-tête de piste
+ui-1797,trail-passage-text,Trail-passage-texte
+ui-1798,trail-passage-tools,Trail-passage-outils
+ui-1799,trail-select-wrap,Trail-select-wrap
+ui-1800,trail-story-grid,réseau de sentiers
+ui-1801,trail-story-list,liste des sentiers
+ui-1802,trail-summary,Résumé des sentiers
+ui-1803,trail-summary-copy,Récapitulation des sentiers
+ui-1804,trail-testaments,tests de piste
+ui-1805,trail-translation,Traduire
+ui-1806,trails,sentiers
+ui-1807,"transform,opacity","transformation,opacité"
+ui-1808,transition,transition
+ui-1809,translate({1} {2}),traduire({1} {2})
+ui-1810,translate({1} {2}) scale({3}),traduire({1} {2}) échelle({3})
+ui-1811,translate(390 214),traduire(390 214)
+ui-1812,translate(555 206),traduit(555 206)
+ui-1813,triangle,triangle
+ui-1814,true,vrai
+ui-1815,truncate text-xs font-bold,tronquer la police texte-xs
+ui-1816,truncate text-xs text-indigo-200,tronquer text-xs text-indigo-200
+ui-1817,Try a lower level to build confidence.,Essayez un niveau inférieur pour renforcer la confiance.
+ui-1818,Try again,Essaie encore
+ui-1819,Try another challenge,Essayez un autre défi
+ui-1820,Try this level again to build your record.,Essayez encore ce niveau pour construire votre record.
+ui-1821,try{var t=localStorage.getItem('churchfriendlies.theme');document.documentElement.dataset.theme=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch(e){},"try{var t=localStorage.getItem('churchfriendlies.theme');document.documentElement.dataset.theme=t==='dark'=""(t!=='light'&&matchMedia('(préfère-color-scheme: dark)').matches)?'dark':'light'}catcher(e){}"
+ui-1822,Turn music off,Éteignez la musique
+ui-1823,Turn music on,Activer la musique
+ui-1824,Turn off reminders,Éteignez les rappels
+ui-1825,Two players,Deux joueurs
+ui-1826,twoModesDays,deux jours-modes
+ui-1827,unaffiliated,non affiliés
+ui-1828,Unaffiliated,Non affiliés
+ui-1829,Unauthorized.,Non autorisé.
+ui-1830,Unavailable,Indisponible
+ui-1831,undefined,non défini
+ui-1832,underline,souligner
+ui-1833,Unique players,Joueurs uniques
+ui-1834,Unique players who completed a game,Joueurs uniques qui ont terminé un jeu
+ui-1835,Unique players with completed games,Joueurs uniques avec jeux terminés
+ui-1836,Unique support link clickers · browsers,Cliquez sur le lien de support unique · navigateurs
+ui-1837,Unknown,Inconnu
+ui-1838,Unlinked,Sans lien
+ui-1839,Unlocks at level,Déverrouillage au niveau
+ui-1840,Unranked,Non classé
+ui-1841,Up to,Jusqu'à
+ui-1842,Updated,Mise à jour
+ui-1843,Updated {1},Mise à jour {1}
+ui-1844,Updates paused.,Les mises à jour sont suspendues.
+ui-1845,use client,utiliser le client
+ui-1846,user,utilisateur
+ui-1847,username,Nom d'utilisateur
+ui-1848,UTC,UTC
+ui-1849,utm_campaign,campagne
+ui-1850,utm_medium,utm medium
+ui-1851,utm_source,source
+ui-1852,View active games,Afficher les jeux actifs
+ui-1853,View answer details,Afficher les détails de la réponse
+ui-1854,View churches on Google Maps,Voir les églises sur Google Maps
+ui-1855,View weekly leaderboard,Voir le classement hebdomadaire
+ui-1856,vision,vision
+ui-1857,Visit could not be recorded.,La visite n'a pas pu être enregistrée.
+ui-1858,vs,vs
+ui-1859,VS,VS
+ui-1860,w-full,w-plein
+ui-1861,w-full rounded-xl px-3 py-2 text-left text-sm font-semibold text-indigo-600 hover:bg-indigo-50,w-full roundd-xl px-3 py-2 text-left text-sm font-semibold text-indigo-600 hover:bg-indigo-50
+ui-1862,wait,Attendez.
+ui-1863,waiting,attendre
+ui-1864,Waiting for a battle,Attendre une bataille
+ui-1865,Waiting for a friend to open this link and join.,Attendre qu'un ami ouvre ce lien et se joigne.
+ui-1866,Waiting for your opponent,Attendre votre adversaire
+ui-1867,Waiting for your opponent (,Attendre votre adversaire (
+ui-1868,Waiting for your opponent to accept…,En attendant que votre adversaire accepte...
+ui-1869,Waiting for your opponent to confirm…,En attendant que votre adversaire confirme...
+ui-1870,Waiting in matchmaking,Attendre dans le matchmaking
+ui-1871,"We use a random browser ID to count visitors and sessions. When a tracked browser completes a game, we mark its visitor record as having played. We also count browsers that open the support link. The server stores a hash of the browser ID, visit dates and the played flag. We do not store IP addresses in the visitor records.","Nous utilisons un identifiant de navigateur aléatoire pour compter les visiteurs et les sessions. Lorsqu'un navigateur suivi termine un jeu, nous marquons son enregistrement de visiteur comme ayant joué. Nous comptons également les navigateurs qui ouvrent le lien de support. Le serveur stocke un hachage de l'identifiant de navigateur, les dates de visite et le drapeau joué."
+ui-1872,website,site Web
+ui-1873,week,semaine
+ui-1874,Week starting Sunday,Semaine commençant dimanche
+ui-1875,weekly,hebdomadaire
+ui-1876,Weekly challenges,Défis hebdomadaires
+ui-1877,Weekly challenges · Monday noon,Défis hebdomadaires · Lundi midi
+ui-1878,Weekly competition,Concours hebdomadaire
+ui-1879,Weekly finalization failed.,La finalisation hebdomadaire a échoué.
+ui-1880,Weekly leaderboard,Tableau de classement hebdomadaire
+ui-1881,Weekly quests complete,quêtes hebdomadaires terminées
+ui-1882,Weekly rank #{1},Classement hebdomadaire #{1}
+ui-1883,Weekly standings are temporarily unavailable.,Les classements hebdomadaires sont temporairement indisponibles.
+ui-1884,weekly-challenges,défis hebdomadaires
+ui-1885,weekly-link,liaison hebdomadaire
+ui-1886,weekly-metric,hebdomadaire
+ui-1887,weekly-mode-grid,grille hebdomadaire
+ui-1888,weekly-points,points hebdomadaires
+ui-1889,weekly-race,course hebdomadaire
+ui-1890,weekly-rank,Classe hebdomadaire
+ui-1891,weekly-row,hebdomadaire
+ui-1892,welcome,Bienvenue
+ui-1893,Welcome to the Word,Bienvenue dans la Parole
+ui-1894,well,Et bien
+ui-1895,Well played. Keep growing in knowledge and wisdom.,Continuez à grandir dans la connaissance et la sagesse.
+ui-1896,WhatsApp,WhatsApp
+ui-1897,"When enabled, Google Analytics may collect page views and game completion events. This setting stops future tracking on this browser. Previously recorded counts remain.","Lorsque activé, Google Analytics peut collecter des vues de page et des événements d'achèvement de jeu. Ce paramètre arrête le suivi futur sur ce navigateur."
+ui-1898,Which church do you play for?,Pour quelle église jouez-vous ?
+ui-1899,win,gagner
+ui-1900,Win {1} Church Battles,Gagnez {1} batailles d'église
+ui-1901,Win 5 friendly duels,Gagnez 5 duels sympathiques
+ui-1902,Win a Church Battle on {1} different days,Gagnez une bataille d'église sur {1} jours différents
+ui-1903,Win a rematch after losing,Gagne une revanche après avoir perdu
+ui-1904,winDays,winDays
+ui-1905,wins,gagne
+ui-1906,wins ·,gagne
+ui-1907,Wisdom and Interpretation,Sagesse et interprétation
+ui-1908,Worldwide,Dans le monde entier
+ui-1909,wrong,faux
+ui-1910,xMidYMid slice,xMidYMid tranche
+ui-1911,XP,x
+ui-1912,XP ·,χ
+ui-1913,XP & referrals,XP & références
+ui-1914,XP earned,XP gagné
+ui-1915,XP on this device.,XP sur cet appareil.
+ui-1916,XP per referral,XP par référence
+ui-1917,XP per successful referral,XP par renvoi réussi
+ui-1918,XP reward,Récompense XP
+ui-1919,XP syncing,Synchronisation XP
+ui-1920,XP toward this round,XP vers ce tour
+ui-1921,xp-reward-card,xp-reward-card
+ui-1922,xp-reward-heading,xp-reward-heading
+ui-1923,xp-reward-label,xp-étiquette-récompense
+ui-1924,xp-reward-region,xp-reward-region
+ui-1925,xp-track,xp-track
+ui-1926,yes,oui
+ui-1927,You,Toi
+ui-1928,You ·,Toi
+ui-1929,You · {1},Vous · {1}
+ui-1930,You and your opponent play for,Toi et ton adversaire jouez pour
+ui-1931,You answered every question correctly.,Vous avez bien répondu à chaque question.
+ui-1932,You can discover churches in your area on Google Maps. It may ask for location permission.,Vous pouvez découvrir des églises dans votre région sur Google Maps. Il peut demander une autorisation de localisation.
+ui-1933,You scored,Vous avez marqué
+ui-1934,You won!,Vous avez gagné !
+ui-1935,You’ve completed,Vous avez terminé
+ui-1936,Your answer ·,Votre réponse ·
+ui-1937,Your church ·,Votre église
+ui-1938,Your church or denomination name,Votre église ou dénomination
+ui-1939,Your daily challenge is ready,Votre défi quotidien est prêt
+ui-1940,"Your data, your choices","Vos données, vos choix"
+ui-1941,your friend,ton ami
+ui-1942,Your friend challenge,Votre ami défi
+ui-1943,Your name and church appear on the challenge link. The first friend to accept joins. Links expire after 24 hours.,Votre nom et votre église apparaissent sur le lien de défi. Le premier ami à accepter les jointures.
+ui-1944,Your opponent chose to find another match.,Votre adversaire a choisi de trouver un autre match.
+ui-1945,Your opponent didn’t finish. This battle wasn’t added to the church rankings.,Votre adversaire n'a pas fini.
+ui-1946,Your opponent requested a rematch.,Votre adversaire a demandé une revanche.
+ui-1947,Your player name,Votre nom de joueur
+ui-1948,Your profile ID could not sync. Open your player profile to retry.,Votre ID de profil n'a pas pu se synchroniser. Ouvrez votre profil de lecteur pour réessayer.
+ui-1949,Your profile ID is now easier,Votre ID de profil est maintenant plus facile
+ui-1950,Your profile ID is now easier to remember. Your previous ID still works.,Votre ID de profil est maintenant plus facile à retenir. Votre ID précédent fonctionne toujours.
+ui-1951,Your profile ID is ready.,Votre identifiant de profil est prêt.
+ui-1952,Your profile ID is ready. Open your player profile to save your private recovery key for other devices.,Votre ID de profil est prêt. Ouvrez votre profil de lecteur pour enregistrer votre clé de récupération privée pour d'autres appareils.
+ui-1953,Your profile is saved on this device. Cloud sync failed.,Votre profil est enregistré sur cet appareil. La synchronisation cloud a échoué.
+ui-1954,Your referral ·,Votre référence ·
+ui-1955,Your referral ID · also your profile ID,Votre ID de référence · aussi votre ID de profil
+ui-1956,Your round,Votre tournée
+ui-1957,"Your selected church, country and player name are saved for games. Your individual XP is stored with your account. Google sign-in connects your account to Google. If you allow location access, a location service receives your coordinates to find your country. You can decline and still play.","Votre église, pays et nom de joueur sélectionné sont enregistrés pour les jeux. Votre XP individuel est stocké avec votre compte. Google connexion connecte votre compte à Google. Si vous autorisez l'accès à l'emplacement, un service de localisation reçoit vos coordonnées pour trouver votre pays. Vous pouvez refuser et encore jouer."
+ui-1958,Your support helps keep Church Friendlies running and makes room for new challenges and features.,Votre soutien aide à maintenir Church Friendlies en marche et fait place à de nouveaux défis et fonctionnalités.

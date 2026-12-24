@@ -2,6 +2,7 @@
 
 # dependencies
 /node_modules
+/.translation-venv/
 /.pnp
 .pnp.*
 .yarn/*

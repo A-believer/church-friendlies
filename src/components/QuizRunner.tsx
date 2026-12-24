@@ -9,6 +9,7 @@ import { BATTLE_REVEAL_MS } from "@/lib/battle-timing";
 import { roundXp, dailyRoundXp } from "@/lib/player-xp";
 import { QuizQuestionCard, QuizOption } from "./QuizVisuals";
 import GameMenuLink from "./GameMenuLink";
+import { useLanguage } from "@/components/LanguageProvider";
 
 const SOLO_REVEAL_MS = 2_500;
 
@@ -57,6 +58,7 @@ export function Clock({ deadline, offset, level, revealed }: { deadline: number;
 }
 
 export default function QuizRunner({ level, profile, matchId, daily, opponent, onFinish, topSlot, waitingSlot }: Props) {
+  const { language, ready: languageReady } = useLanguage();
   const [view, setView] = useState<View | null>(null);
   const [reveal, setReveal] = useState<AnswerResult | null>(null);
   const [nextView, setNextView] = useState<View | null>(null);
@@ -82,10 +84,11 @@ export default function QuizRunner({ level, profile, matchId, daily, opponent, o
   }
   useEffect(() => {
     let active = true;
-    if (!starting.current) starting.current = gameRequest<View>({ action: "start", level, profile, daily, ...(matchId ? { matchId } : {}) });
+    if (!languageReady) return () => { active = false; };
+    if (!starting.current) starting.current = gameRequest<View>({ action: "start", level, profile, daily, language, ...(matchId ? { matchId } : {}) });
     starting.current.then(v => { if (active) apply(v); }).catch(e => { if (active) setError(e.message); });
     return () => { active = false; };
-  }, [level, profile, matchId, daily]);
+  }, [level, profile, matchId, daily, language, languageReady]);
 
   async function submit(choice: string | null) {
     if (!view || view.finished || reveal || submitting.current) return;
@@ -195,7 +198,7 @@ export default function QuizRunner({ level, profile, matchId, daily, opponent, o
     {!error && <GameMenuLink playing />}
     {error ? <><p role="alert">{error}</p><button className="admin-button" onClick={() => {
       setError("");
-      starting.current = gameRequest<View>({ action: "start", level, profile, daily, ...(matchId ? { matchId } : {}) });
+      starting.current = gameRequest<View>({ action: "start", level, profile, daily, language, ...(matchId ? { matchId } : {}) });
       starting.current.then(apply).catch(e => setError(e.message));
     }}>Try again</button></> : "Loading secure round…"}
     {error && <GameMenuLink />}

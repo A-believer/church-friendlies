@@ -6,8 +6,10 @@ import { duelBadges, type DuelHistory as History } from "@/lib/duel-history";
 import { firebaseConfigured } from "@/lib/firebase";
 import { LEVEL_INFO, type Difficulty } from "@/lib/questions";
 import SectionArt from "./SectionArt";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export default function DuelHistory() {
+  const { language } = useLanguage();
   const [history, setHistory] = useState<History | null>(null);
   const [error, setError] = useState(false);
   const load = () => {
@@ -33,7 +35,7 @@ export default function DuelHistory() {
         {history.recent.length > 0 ? <details>
           <summary>Recent duels</summary>
           <ul className="duel-history-list">{history.recent.map(r => <li key={r.matchId}>
-            <span><strong>{r.opponent}</strong><small>{LEVEL_INFO[r.level as Difficulty]?.name ?? r.level} · {new Date(r.date).toLocaleDateString()}</small></span>
+            <span><strong>{r.opponent}</strong><small>{LEVEL_INFO[r.level as Difficulty]?.name ?? r.level} · {new Date(r.date).toLocaleDateString(language)}</small></span>
             <span>{r.correct}–{r.opponentCorrect} · {r.outcome}</span>
           </li>)}</ul>
         </details> : <p className="duel-history-summary">Complete a friend challenge to start your history.</p>}

@@ -16,7 +16,7 @@ type Fields = Record<string, { stringValue?: string; integerValue?: string; bool
 type Doc = { name: string; fields: Fields; updateTime: string };
 type Result = { questionId: string; question: Question; chosen: string | null; correct: boolean; points: number; answeredAt?: number };
 type GameProfile = { denomKey: string; denomName: string; denomAbbr: string; country: string };
-type Round = { uid: string; profile: GameProfile; level: Difficulty; mode: "solo" | "battle"; daily?: boolean; matchId?: string; opponentUid?: string; battleStart?: number; questions: Question[]; answers: Result[]; index: number; score: number; starts: number; deadline: number; finished: boolean; awaitingNext?: boolean; activityId?: string; xpAwarded?: number };
+type Round = { uid: string; profile: GameProfile; level: Difficulty; mode: "solo" | "battle"; language?: "en" | "es" | "fr"; daily?: boolean; matchId?: string; opponentUid?: string; battleStart?: number; questions: Question[]; answers: Result[]; index: number; score: number; starts: number; deadline: number; finished: boolean; awaitingNext?: boolean; activityId?: string; xpAwarded?: number };
 export class GameError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
@@ -87,9 +87,10 @@ function shuffled<T>(items: T[]): T[] {
   for (let i = out.length - 1; i > 0; i--) { const j = randomInt(i + 1); [out[i], out[j]] = [out[j], out[i]]; }
   return out;
 }
-async function select(level: Difficulty, previousIds = new Set<string>()) {
+async function select(level: Difficulty, previousIds = new Set<string>(), language: "en" | "es" | "fr" = "en", builtInOnly = false) {
   const bank = await gameQuestions();
-  const active = bank.filter(q => !("deleted" in q && q.deleted));
+  const active = bank.filter(q => !("deleted" in q && q.deleted)
+    && (language === "en" && !builtInOnly || "source" in q && q.source === "built-in"));
   const unused = active.filter(q => q.difficulty === level && !previousIds.has(q.id));
   const chosen = selectQuestions(unused.length >= QUESTIONS_PER_GAME ? unused : active, level);
   if (chosen.length !== QUESTIONS_PER_GAME) throw new GameError(503, "Questions unavailable.");
@@ -446,7 +447,8 @@ export async function battleConsent(uid: string, matchId: unknown, decision: unk
   return consent;
 }
 
-export async function startRound(uid: string, level: unknown, matchId?: unknown, profile?: unknown, daily = false) {
+export async function startRound(uid: string, level: unknown, matchId?: unknown, profile?: unknown, daily = false, languageValue?: unknown) {
+  const language = languageValue === "es" || languageValue === "fr" ? languageValue : "en";
   const gameProfile = validateProfile(profile);
   if (daily && (matchId !== undefined || level !== "easy")) throw new GameError(400, "Invalid daily challenge.");
   if (!LEVELS.includes(level as Difficulty) && matchId === undefined) throw new GameError(400, "Invalid level.");
@@ -457,13 +459,13 @@ export async function startRound(uid: string, level: unknown, matchId?: unknown,
   let opponentUid: string | undefined;
   if (daily) {
     const day = new Date().toISOString().slice(0, 10);
-    id = digest(`daily:${day}:${uid}`).slice(0, 20);
+    id = digest(`daily:${language}:${day}:${uid}`).slice(0, 20);
     const existing = await read(roundPath(id));
     if (existing) return view(id, state(existing));
-    const setPath = `dailyQuestionSets/mixed-v1-${day}`;
+    const setPath = `dailyQuestionSets/mixed-v1-${language}-${day}`;
     let set = await read(setPath);
     if (!set) {
-      const selected = shuffled((await Promise.all(LEVELS.map(async level => (await select(level))[0]))));
+      const selected = shuffled((await Promise.all(LEVELS.map(async level => (await select(level, new Set(), language))[0]))));
       try { await commit([stateWrite(setPath, selected, { exists: false })]); }
       catch (e) { if (!(await read(setPath))) throw e; }
       set = await read(setPath);
@@ -502,7 +504,7 @@ export async function startRound(uid: string, level: unknown, matchId?: unknown,
       const previousId = match.fields.rematchOf?.stringValue;
       const previous = previousId && validId(previousId) ? await read(`battleQuestionSets/${previousId}`) : null;
       const previousQuestions = previous ? JSON.parse(previous.fields.state.stringValue!) as Question[] : [];
-      const selected = await select(difficulty, new Set(previousQuestions.map(q => q.id)));
+      const selected = await select(difficulty, new Set(previousQuestions.map(q => q.id)), language, true);
       try { await commit([stateWrite(setPath, selected, { exists: false })]); }
       catch (e) { if (!(await read(setPath))) throw e; }
       set = await read(setPath);
@@ -511,11 +513,11 @@ export async function startRound(uid: string, level: unknown, matchId?: unknown,
     questions = JSON.parse(set.fields.state.stringValue!) as Question[];
   } else {
     await requireDifficulty(uid, difficulty);
-    questions = await select(difficulty);
+    questions = await select(difficulty, new Set(), language);
   }
   const now = Date.now();
   const starts = battleStart ?? now;
-  const r: Round = { uid, profile: gameProfile, level: difficulty, mode: matchId ? "battle" : "solo",
+  const r: Round = { uid, profile: gameProfile, level: difficulty, mode: matchId ? "battle" : "solo", language,
     ...(daily ? { daily: true } : {}),
     ...(matchId ? { matchId: matchId as string, battleStart, opponentUid } : {}), questions, answers: [], index: 0, score: 0, starts,
     deadline: starts + TIME_LIMIT[daily ? questions[0].difficulty : difficulty] * 1000, finished: false };

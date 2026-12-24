@@ -1,0 +1,528 @@
+id,source,translation
+genesis.title,Genesis,Génesis
+genesis.region,Law (Pentateuch / Torah),Ley (Pentateuch / Torah)
+genesis.theme,"Beginnings, covenant and family","Inicio, pacto y familia"
+genesis.genesis-1.title,"Creation, Eden and the Fall","Creación, Edén y la caída"
+genesis.genesis-1.theme,Human vocation in Eden gives way to exile after disobedience.,La vocación humana en Edén da paso al exilio después de la desobediencia.
+genesis.genesis-1.scene1.title,Creation,Creación
+genesis.genesis-1.scene1.passage,"God creates the heavens and earth, orders the days, and creates humanity in his image.","Dios crea los cielos y la tierra, ordena los días, y crea la humanidad a su imagen."
+genesis.genesis-1.scene1.insight,Humanity’s calling to care for creation follows from being made in God’s image.,La vocación de la humanidad para cuidar la creación se deriva de ser hecha a imagen de Dios.
+genesis.genesis-1.scene2.title,Eden,Eden
+genesis.genesis-1.scene2.passage,"God forms the human from dust, places him in Eden, and forms the woman from his side.","Dios forma al humano del polvo, lo coloca en Edén, y forma a la mujer de su lado."
+genesis.genesis-1.scene2.insight,"The garden account connects human work, relationship and responsibility.","La cuenta del jardín conecta el trabajo humano, la relación y la responsabilidad."
+genesis.genesis-1.scene3.title,The Fall,La caída
+genesis.genesis-1.scene3.passage,The serpent questions God’s command. The humans eat the forbidden fruit and leave Eden.,La serpiente cuestiona el mandamiento de Dios. Los humanos comen el fruto prohibido y abandonan el Edén.
+genesis.genesis-1.scene3.insight,The account links disobedience with fractured relationships and exile.,La cuenta vincula la desobediencia con las relaciones fracturadas y el exilio.
+genesis.genesis-4.title,"Cain, Abel and Adam’s Descendants","Caín, Abel y los descendientes de Adán"
+genesis.genesis-4.theme,The family record continues amid violence and death.,El registro familiar continúa en medio de violencia y muerte.
+genesis.genesis-4.scene1.title,Cain and Abel,Caín y Abel
+genesis.genesis-4.scene1.passage,"Cain kills Abel after their offerings. God questions Cain, who then leaves the land.","Caín mata a Abel después de sus ofrendas. Dios pregunta a Caín, que luego deja la tierra."
+genesis.genesis-4.scene1.insight,Cain’s response to God exposes the breakdown of responsibility toward his brother.,La respuesta de Caín a Dios expone el colapso de la responsabilidad hacia su hermano.
+genesis.genesis-4.scene2.title,From Adam to Noah,De Adán a Noé
+genesis.genesis-4.scene2.passage,"A genealogy traces generations from Adam to Noah, recording births and deaths.","Una genealogía traza generaciones de Adán a Noé, registrando nacimientos y muertes."
+genesis.genesis-4.scene2.insight,The repeated deaths contrast with the continuing family line.,Las repetidas muertes contrastan con la línea familiar continua.
+genesis.genesis-6.title,"Noah, the Ark and the Rainbow","Noah, el Arca y el Arco Iris"
+genesis.genesis-6.theme,The covenant after the flood extends to all living creatures.,El pacto después del diluvio se extiende a todos los seres vivientes.
+genesis.genesis-6.scene1.title,Noah Builds the Ark,Noah construye el Arca
+genesis.genesis-6.scene1.passage,Human violence fills the earth. God tells Noah to build an ark for his family and animals.,La violencia humana llena la tierra. Dios le dice a Noé que construya un arca para su familia y animales.
+genesis.genesis-6.scene1.insight,Noah’s obedience is set against the corruption surrounding him.,La obediencia de Noé está contra la corrupción que le rodea.
+genesis.genesis-6.scene2.title,The Flood Begins,El diluvio comienza
+genesis.genesis-6.scene2.passage,Noah’s household and the animals enter the ark. Floodwaters rise over the land.,La casa de Noé y los animales entran en el arca. Las aguas inundadas suben sobre la tierra.
+genesis.genesis-6.scene2.insight,The ark preserves life through the waters of judgment.,El arca conserva la vida a través de las aguas del juicio.
+genesis.genesis-6.scene3.title,The Waters Recede,Las Aguas Recede
+genesis.genesis-6.scene3.passage,"The waters recede. Noah sends out birds, leaves the ark and builds an altar.","Las aguas retroceden. Noé envía aves, deja el arca y construye un altar."
+genesis.genesis-6.scene3.insight,Noah’s offering marks a response of gratitude after survival.,La ofrenda de Noé marca una respuesta de gratitud después de la supervivencia.
+genesis.genesis-6.scene4.title,The Rainbow Covenant,The Rainbow Covenant
+genesis.genesis-6.scene4.passage,"God makes a covenant with Noah and living creatures, with the rainbow as its sign. Noah later plants a vineyard.","Dios hace un pacto con Noé y criaturas vivientes, con el arco iris como su signo. Noé luego planta una viña."
+genesis.genesis-6.scene4.insight,The covenant extends beyond Noah’s family to every living creature.,El pacto se extiende más allá de la familia de Noé a cada criatura viviente.
+genesis.genesis-10.title,The Nations and the Tower of Babel,Las Naciones y la Torre de Babel
+genesis.genesis-10.theme,The scattered nations give way to a family line leading to Abram.,Las naciones dispersas dan paso a una línea familiar que conduce a Abram.
+genesis.genesis-10.scene1.title,The Nations,Las Naciones
+genesis.genesis-10.scene1.passage,"The descendants of Shem, Ham and Japheth are listed according to families and lands.","Los descendientes de Sem, Cam y Jafet se enumeran según familias y tierras."
+genesis.genesis-10.scene1.insight,The family lists connect the spread of nations to Noah’s household.,Las listas familiares conectan la propagación de naciones a la casa de Noé.
+genesis.genesis-10.scene2.title,Babel and Abram’s Line,Babel y la Línea de Abram
+genesis.genesis-10.scene2.passage,People build a city and tower at Babel. Their languages are confused. The genealogy then leads to Abram.,La gente construye una ciudad y una torre en Babel. Sus idiomas están confundidos. La genealogía entonces conduce a Abram.
+genesis.genesis-10.scene2.insight,The movement from scattered nations to Abram’s family shifts the narrative’s focus.,El movimiento de naciones dispersas a la familia de Abram cambia el enfoque de la narrativa.
+genesis.genesis-12.title,Abram’s Journey and Lot’s Choice,Viaje de Abram y elección de Lot
+genesis.genesis-12.theme,Abram’s journey combines the promise of blessing with choices about land and wealth.,El viaje de Abram combina la promesa de bendición con opciones sobre la tierra y la riqueza.
+genesis.genesis-12.scene1.title,Abram’s Call,Llamamiento de Abram
+genesis.genesis-12.scene1.passage,Abram leaves for Canaan after God calls him. A famine later brings him and Sarai to Egypt.,Abram sale para Canaán después de que Dios lo llame. Un hambre más tarde lo lleva a él y Sarai a Egipto.
+genesis.genesis-12.scene1.insight,The promise of blessing begins a journey marked by both trust and uncertainty.,La promesa de bendición comienza un viaje marcado por la confianza y la incertidumbre.
+genesis.genesis-12.scene2.title,Abram and Lot Separate,Abram y Lot Separar
+genesis.genesis-12.scene2.passage,"Abram and Lot have large herds. They separate, and Lot chooses the Jordan plain.","Abram y Lot tienen grandes manadas. Se separan, y Lot elige la llanura del Jordán."
+genesis.genesis-12.scene2.insight,Abram’s willingness to let Lot choose makes room for peace between their households.,La voluntad de Abram de dejar a Lot elegir hace espacio para la paz entre sus hogares.
+genesis.genesis-12.scene3.title,Melchizedek,Melchizedek
+genesis.genesis-12.scene3.passage,"Abram rescues Lot after a battle. Melchizedek blesses Abram, who gives him a tenth.","Abram rescata mucho después de una batalla. Melquisedek bendice a Abram, que le da una décima parte."
+genesis.genesis-12.scene3.insight,Abram’s refusal of the king of Sodom’s goods emphasizes his independence from that king.,La negativa de Abram del rey de los bienes de Sodoma enfatiza su independencia de ese rey.
+genesis.genesis-15.title,"The Covenant, Hagar and Ishmael","El Pacto, Hagar e Ishmael"
+genesis.genesis-15.theme,"The promise of descendants develops through covenant, family conflict and new names.","La promesa de los descendientes se desarrolla mediante el pacto, el conflicto familiar y los nuevos nombres."
+genesis.genesis-15.scene1.title,The Covenant Vision,The Covenant Vision
+genesis.genesis-15.scene1.passage,God promises Abram descendants as numerous as the stars and makes a covenant concerning the land.,Dios promete a Abram descendientes tan numerosos como las estrellas y hace un pacto con la tierra.
+genesis.genesis-15.scene1.insight,Abram trusts the promise while its fulfillment remains in the future.,Abram confía en la promesa mientras su cumplimiento permanece en el futuro.
+genesis.genesis-15.scene2.title,Hagar and Ishmael,Hagar e Ishmael
+genesis.genesis-15.scene2.passage,"Sarai gives Hagar to Abram. Hagar flees, encounters a messenger and returns. Ishmael is born.","Sarai da Agar a Abram. Agar huye, encuentra a un mensajero y regresa. Ismael nace."
+genesis.genesis-15.scene2.insight,The encounter in the wilderness shows attention to Hagar’s distress.,El encuentro en el desierto muestra atención a la angustia de Hagar.
+genesis.genesis-15.scene3.title,New Names and the Covenant,Nuevos nombres y el Pacto
+genesis.genesis-15.scene3.passage,"Abram and Sarai receive the names Abraham and Sarah. Circumcision is given as a covenant sign, and Isaac is promised.","Abram y Sarai reciben los nombres de Abraham y Sara. La circuncisión se da como signo de pacto, y Isaac es prometido."
+genesis.genesis-15.scene3.insight,The new names and covenant sign accompany the promise of a son through Sarah.,Los nuevos nombres y el signo del pacto acompañan la promesa de un hijo a través de Sarah.
+genesis.genesis-18.title,Abraham’s Visitors and the Fate of Sodom,Visitantes de Abraham y el destino de Sodoma
+genesis.genesis-18.theme,Abraham’s intercession and Lot’s escape foreground judgment and mercy.,La intercesión de Abraham y la fuga de Lot sobre el juicio y la misericordia.
+genesis.genesis-18.scene1.title,Visitors at Mamre,Visitantes en Mamre
+genesis.genesis-18.scene1.passage,Three visitors come to Abraham. Sarah laughs at the promise of a son. Abraham appeals concerning Sodom.,Tres visitantes vienen a Abraham. Sarah se ríe de la promesa de un hijo. Abraham apela a Sodoma.
+genesis.genesis-18.scene1.insight,Hospitality and intercession shape Abraham’s response to the visitors.,La hospitalidad y la intercesión forman la respuesta de Abraham a los visitantes.
+genesis.genesis-18.scene2.title,Lot Leaves Sodom,Lot Leaves Sodom
+genesis.genesis-18.scene2.passage,"Messengers warn Lot to leave Sodom. The cities are destroyed, and Lot’s wife looks back. Lot’s daughters later bear sons.","Los Mensajeros advierten a Lot de salir de Sodoma. Las ciudades son destruidas, y la esposa de Lot mira hacia atrás. Las hijas de Lot más tarde llevan hijos."
+genesis.genesis-18.scene2.insight,The account presents difficult choices and consequences in the aftermath of Sodom.,La cuenta presenta opciones y consecuencias difíciles después de Sodoma.
+genesis.genesis-20.title,"Abimelech, Isaac’s Birth and Hagar’s Departure","Abimelech, el nacimiento de Isaac y la salida de Hagar"
+genesis.genesis-20.theme,The promised birth occurs alongside difficult questions of family responsibility and care.,El nacimiento prometido se produce junto con cuestiones difíciles de responsabilidad y cuidado de la familia.
+genesis.genesis-20.scene1.title,Abraham and Abimelech,Abraham y Abimelech
+genesis.genesis-20.scene1.passage,"Abraham tells Abimelech that Sarah is his sister. God warns the king, and Sarah is returned.","Abraham le dice a Abimelec que Sara es su hermana. Dios advierte al rey, y Sara es devuelta."
+genesis.genesis-20.scene1.insight,The episode raises questions of responsibility despite Abraham’s stated fears.,El episodio plantea cuestiones de responsabilidad a pesar de los temores declarados de Abraham.
+genesis.genesis-20.scene2.title,Isaac Is Born,Isaac nació
+genesis.genesis-20.scene2.passage,"Sarah bears Isaac. Hagar and Ishmael leave Abraham’s household, and God provides water in the wilderness.","Sara lleva a Isaac. Hagar e Ismael dejar la casa de Abraham, y Dios proporciona agua en el desierto."
+genesis.genesis-20.scene2.insight,The birth of Isaac and care for Ishmael both develop the theme of promise.,El nacimiento de Isaac y el cuidado de Ishmael ambos desarrollan el tema de la promesa.
+genesis.genesis-22.title,Abraham and Isaac on the Mountain,Abraham e Isaac en la montaña
+genesis.genesis-22.theme,The test of Abraham ends with a ram provided in Isaac’s place.,La prueba de Abraham termina con un carnero proporcionado en el lugar de Isaac.
+genesis.genesis-22.scene1.title,Abraham and Isaac,Abraham e Isaac
+genesis.genesis-22.scene1.passage,"Abraham is tested on the mountain. A messenger stops him, and a ram is offered in Isaac’s place.","Abraham es probado en la montaña. Un mensajero lo detiene, y un carnero se ofrece en el lugar de Isaac."
+genesis.genesis-22.scene1.insight,The narrative emphasizes the test and the provision of a substitute.,La narrativa enfatiza la prueba y la provisión de un sustituto.
+genesis.genesis-23.title,Sarah’s Burial and Rebekah at the Well,Entierro de Sarah y Rebekah en el pozo
+genesis.genesis-23.theme,A burial place and a marriage connect the next generation to the land and family.,Un lugar de entierro y un matrimonio conectan a la próxima generación con la tierra y la familia.
+genesis.genesis-23.scene1.title,Sarah’s Burial,Entierro de Sarah
+genesis.genesis-23.scene1.passage,Sarah dies. Abraham purchases the field and cave of Machpelah as a burial place.,Sarah muere. Abraham compra el campo y la cueva de Machpelah como lugar de entierro.
+genesis.genesis-23.scene1.insight,The purchase establishes a family burial place in the land of promise.,La compra establece un lugar de entierro familiar en la tierra de la promesa.
+genesis.genesis-23.scene2.title,Rebekah at the Well,Rebekah en el Well
+genesis.genesis-23.scene2.passage,"Abraham’s servant seeks a wife for Isaac. Rebekah offers water, agrees to travel and becomes Isaac’s wife.","El siervo de Abraham busca una esposa para Isaac. Rebeca ofrece agua, acepta viajar y se convierte en la esposa de Isaac."
+genesis.genesis-23.scene2.insight,Rebekah’s hospitality and consent are central to the servant’s journey.,La hospitalidad y el consentimiento de Rebekah son centrales para el viaje del sirviente.
+genesis.genesis-25.title,"Esau, Jacob and Isaac’s Wells","Los Wells de Esaú, Jacob e Isaac"
+genesis.genesis-25.theme,The birthright exchange and disputes over wells shape the next generation’s future.,El intercambio de derechos de nacimiento y las disputas sobre los pozos dan forma al futuro de la próxima generación.
+genesis.genesis-25.scene1.title,Esau and Jacob,Esaú y Jacob
+genesis.genesis-25.scene1.passage,"Abraham dies. Rebekah bears twins, Esau and Jacob. Esau sells his birthright to Jacob for food.","Abraham muere. Rebeca lleva gemelos, Esaú y Jacob. Esaú vende su derecho de nacimiento a Jacob para comer."
+genesis.genesis-25.scene1.insight,The exchange contrasts an immediate desire with the value of the birthright.,El intercambio contrasta con un deseo inmediato con el valor de la primogenitura.
+genesis.genesis-25.scene2.title,Isaac at Gerar,Isaac en Gerar
+genesis.genesis-25.scene2.passage,"Isaac lives in Gerar, experiences conflict over wells and eventually makes an agreement with Abimelech.","Isaac vive en Gerar, experimenta conflicto sobre pozos y finalmente hace un acuerdo con Abimelech."
+genesis.genesis-25.scene2.insight,The repeated disputes over wells make room for considering peace and perseverance.,Las repetidas controversias sobre pozos dan lugar a considerar la paz y la perseverancia.
+genesis.genesis-27.title,Jacob’s Blessing and the Dream at Bethel,La bendición de Jacob y el sueño en Bethel
+genesis.genesis-27.theme,"Jacob receives the blessing through deception, yet the promise is renewed at Bethel.","Jacob recibe la bendición a través del engaño, pero la promesa es renovada en Bethel."
+genesis.genesis-27.scene1.title,Jacob’s Blessing,Bendición de Jacob
+genesis.genesis-27.scene1.passage,Rebekah helps Jacob receive the blessing Isaac intended for Esau. Jacob leaves after Esau’s anger grows.,Rebeca ayuda a Jacob a recibir la bendición de Isaac destinada a Esaú. Jacob sale después de que la ira de Esaú crezca.
+genesis.genesis-27.scene1.insight,The blessing comes amid deception and a rupture in the family.,La bendición viene en medio del engaño y una ruptura en la familia.
+genesis.genesis-27.scene2.title,The Dream at Bethel,El sueño en Bethel
+genesis.genesis-27.scene2.passage,"On the way to Haran, Jacob dreams of a stairway reaching heaven. He marks the place and names it Bethel.","En el camino a Harán, Jacob sueña con una escalera que llega al cielo. Marca el lugar y lo llama Bethel."
+genesis.genesis-27.scene2.insight,God’s promise to Jacob continues the earlier promises to Abraham and Isaac.,La promesa de Dios a Jacob continúa las promesas anteriores a Abraham e Isaac.
+genesis.genesis-29.title,"Jacob, Rachel, Leah and Their Children","Jacob, Rachel, Lea y sus hijos"
+genesis.genesis-29.theme,The growth of Jacob’s household unfolds amid rivalry and unequal treatment.,El crecimiento de la casa de Jacob se desarrolla en medio de la rivalidad y el trato desigual.
+genesis.genesis-29.scene1.title,Jacob Meets Rachel,Jacob se reúne con Rachel
+genesis.genesis-29.scene1.passage,"Jacob meets Rachel at a well. Laban later gives Leah to Jacob, and Jacob also marries Rachel after further service.","Jacob se encuentra con Rachel en un pozo. Laban más tarde da Lea a Jacob, y Jacob también se casa con Rachel después de más servicio."
+genesis.genesis-29.scene1.insight,Jacob’s experience with Laban echoes the earlier theme of deception.,La experiencia de Jacob con Laban hace eco del tema anterior del engaño.
+genesis.genesis-29.scene2.title,The Children of Jacob,Los hijos de Jacob
+genesis.genesis-29.scene2.passage,"Leah, Rachel, Bilhah and Zilpah bear children as rivalry grows within Jacob’s household.","Leah, Rachel, Bilhah y Zilpah llevan hijos mientras la rivalidad crece dentro de la casa de Jacob."
+genesis.genesis-29.scene2.insight,The birth accounts show family tensions alongside the growth of Jacob’s household.,Las cuentas de nacimiento muestran tensiones familiares junto con el crecimiento de la casa de Jacob.
+genesis.genesis-31.title,Jacob’s Return and Reunion with Esau,Retorno y Reunión de Jacob con Esaú
+genesis.genesis-31.theme,"Jacob’s departure, wrestling and reunion move the story from fear toward reconciliation.","La partida, lucha y reunión de Jacob mueven la historia del miedo a la reconciliación."
+genesis.genesis-31.scene1.title,Jacob’s Flocks,Las inundaciones de Jacob
+genesis.genesis-31.scene1.passage,"Jacob and Laban negotiate wages. Jacob’s flocks increase, and he prepares to leave.","Jacob y Laban negocian salarios. Los rebaños de Jacob aumentan, y se prepara para irse."
+genesis.genesis-31.scene1.insight,The account develops the tension between family obligations and Jacob’s return home.,La cuenta desarrolla la tensión entre las obligaciones familiares y el regreso de Jacob a casa.
+genesis.genesis-31.scene2.title,The Return from Haran,El regreso de Haran
+genesis.genesis-31.scene2.passage,"Jacob leaves with his family. Laban pursues him, and the two make an agreement at a heap of stones.","Jacob sale con su familia. Laban lo persigue, y los dos hacen un acuerdo a un montón de piedras."
+genesis.genesis-31.scene2.insight,The agreement establishes a boundary after a long period of conflict.,El acuerdo establece un límite después de un largo período de conflicto.
+genesis.genesis-31.scene3.title,Jacob and Esau Reunite,Jacob y Esaú Reunite
+genesis.genesis-31.scene3.passage,Jacob wrestles through the night and receives the name Israel. Esau meets him and embraces him.,Jacob lucha por la noche y recibe el nombre de Israel. Esaú lo encuentra y lo abraza.
+genesis.genesis-31.scene3.insight,Jacob’s preparations and the reunion invite comparison between his fear and Esau’s response.,Los preparativos de Jacob y la reunión invitan a la comparación entre su miedo y la respuesta de Esaú.
+genesis.genesis-34.title,"Dinah, the Return to Bethel and Esau’s Family","Dinah, el regreso a Bethel y la familia de Esaú"
+genesis.genesis-34.theme,Violence at Shechem contrasts with the return to Bethel and the records of the family lines.,La violencia en Shechem contrasta con el regreso a Bethel y los registros de las líneas familiares.
+genesis.genesis-34.scene1.title,Dinah and Shechem,Dinah y Shechem
+genesis.genesis-34.scene1.passage,"Shechem violates Dinah. Simeon and Levi retaliate against the city, and Jacob fears the consequences.","Simeón y Levi toman represalias contra la ciudad, y Jacob teme las consecuencias."
+genesis.genesis-34.scene1.insight,The account exposes violence and its consequences for the wider family.,La cuenta expone la violencia y sus consecuencias para la familia en general.
+genesis.genesis-34.scene2.title,Return to Bethel,Regresa a Bethel
+genesis.genesis-34.scene2.passage,Jacob returns to Bethel and builds an altar. Rachel dies giving birth to Benjamin; Isaac later dies.,Jacob vuelve a Bet-el y construye un altar. Raquel muere dando a luz a Benjamín; Isaac muere más tarde.
+genesis.genesis-34.scene2.insight,The return to Bethel connects Jacob’s present journey with his earlier encounter.,El regreso a Bethel conecta el viaje actual de Jacob con su encuentro anterior.
+genesis.genesis-34.scene3.title,The Family of Esau,La familia de Esaú
+genesis.genesis-34.scene3.passage,"The genealogy records Esau’s descendants, chiefs and kings in Edom.","La genealogía registra los descendientes de Esaú, jefes y reyes en Edom."
+genesis.genesis-34.scene3.insight,The record follows Esau’s family separately from the continuing story of Jacob.,El registro sigue a la familia de Esaú aparte de la historia continua de Jacob.
+genesis.genesis-37.title,Joseph’s Dreams and His Brothers’ Betrayal,Sueños de José y Betrayal de Sus Hermanos
+genesis.genesis-37.theme,The brothers’ deception of Jacob follows their resentment of Joseph’s favored position.,El engaño de los hermanos de Jacob sigue su resentimiento de la posición favorable de José.
+genesis.genesis-37.scene1.title,Joseph’s Dreams,Los sueños de José
+genesis.genesis-37.scene1.passage,"Joseph receives a special robe and tells his brothers his dreams. They sell him, and his robe is brought to Jacob.","José recibe una túnica especial y le dice a sus hermanos sus sueños. Le venden, y su manto es traído a Jacob."
+genesis.genesis-37.scene1.insight,Favoritism and jealousy drive the brothers’ actions and the deception of Jacob.,El favoritismo y los celos conducen las acciones de los hermanos y el engaño de Jacob.
+genesis.genesis-38.title,Judah and Tamar,Judá y Tamar
+genesis.genesis-38.theme,Judah’s recognition of his own responsibility changes the account’s moral direction.,El reconocimiento de su propia responsabilidad de Judá cambia la dirección moral de la cuenta.
+genesis.genesis-38.scene1.title,Judah and Tamar,Judá y Tamar
+genesis.genesis-38.scene1.passage,Tamar seeks the family obligation denied to her. Judah later recognizes his own responsibility when she produces his identifying items.,Tamar busca la obligación familiar negada a ella. Judá reconoce más tarde su propia responsabilidad cuando produce sus artículos de identificación.
+genesis.genesis-38.scene1.insight,Judah’s recognition invites attention to accountability within the family.,El reconocimiento de Judá invita la atención a la rendición de cuentas dentro de la familia.
+genesis.genesis-39.title,Joseph in Potiphar’s House and Prison,Joseph en la casa y prisión de Potiphar
+genesis.genesis-39.theme,Joseph’s integrity and his interpretation of dreams coexist with unjust imprisonment.,La integridad de José y su interpretación de los sueños coexisten con una injusta prisión.
+genesis.genesis-39.scene1.title,Joseph in Potiphar’s House,Joseph en la casa de Potiphar
+genesis.genesis-39.scene1.passage,"Joseph serves in Potiphar’s house. After refusing Potiphar’s wife, he is falsely accused and imprisoned.","José sirve en la casa de Potiphar. Después de rechazar a la esposa de Potiphar, es falsamente acusado y encarcelado."
+genesis.genesis-39.scene1.insight,Joseph’s integrity and his unjust treatment appear together in the account.,La integridad de José y su tratamiento injusto aparecen juntos en la cuenta.
+genesis.genesis-39.scene2.title,Dreams in Prison,Dreams in Prison
+genesis.genesis-39.scene2.passage,Joseph interprets the dreams of Pharaoh’s cupbearer and baker. The cupbearer is restored but forgets Joseph.,José interpreta los sueños del becerro y panadero de Faraón. El becerro es restaurado pero olvida a José.
+genesis.genesis-39.scene2.insight,Joseph attributes interpretations to God while remaining in prison.,José atribuye interpretaciones a Dios mientras permanece en prisión.
+genesis.genesis-41.title,Pharaoh’s Dreams and Joseph’s Rise,Los sueños del Faraón y el levantamiento de José
+genesis.genesis-41.theme,Joseph’s interpretation leads to a plan for storing food before the famine.,La interpretación de José conduce a un plan para almacenar alimentos antes del hambre.
+genesis.genesis-41.scene1.title,Pharaoh’s Dreams,Sueños de Faraón
+genesis.genesis-41.scene1.passage,Pharaoh dreams of cows and grain. Joseph explains the coming abundance and famine and is appointed to prepare Egypt.,El Faraón sueña con vacas y granos. José explica la abundancia y el hambre venideros y es designado para preparar Egipto.
+genesis.genesis-41.scene1.insight,The interpretation leads to practical preparation for a future crisis.,La interpretación conduce a la preparación práctica para una crisis futura.
+genesis.genesis-42.title,The Brothers’ Journeys and the Silver Cup,Viajes de los Hermanos y la Copa de Plata
+genesis.genesis-42.theme,Judah’s offer to replace Benjamin contrasts with the earlier sale of Joseph.,La oferta de Judá para reemplazar a Benjamin contrasta con la venta anterior de José.
+genesis.genesis-42.scene1.title,The Brothers’ First Visit,Primera visita de los Hermanos
+genesis.genesis-42.scene1.passage,"Joseph’s brothers come to Egypt for grain. Joseph recognizes them, detains Simeon and asks them to bring Benjamin.","Los hermanos de José vienen a Egipto para grano. José los reconoce, detiene a Simeón y les pide que traigan a Benjamín."
+genesis.genesis-42.scene1.insight,The brothers’ response recalls their earlier treatment of Joseph.,La respuesta de los hermanos recuerda su tratamiento anterior de José.
+genesis.genesis-42.scene2.title,Benjamin Comes to Egypt,Benjamin viene a Egipto
+genesis.genesis-42.scene2.passage,The brothers return with Benjamin. Joseph hosts them at a meal and privately weeps when he sees Benjamin.,Los hermanos vuelven con Benjamín. José los acoge en una comida y llora en privado cuando ve a Benjamín.
+genesis.genesis-42.scene2.insight,Joseph’s concealed emotions contrast with the public setting of the meal.,Las emociones ocultas de José contrastan con el escenario público de la comida.
+genesis.genesis-42.scene3.title,The Silver Cup,La Copa de Plata
+genesis.genesis-42.scene3.passage,Joseph’s cup is placed in Benjamin’s sack. Judah offers to remain in Benjamin’s place.,La copa de José se coloca en el saco de Benjamín. Judá ofrece permanecer en el lugar de Benjamín.
+genesis.genesis-42.scene3.insight,Judah’s offer contrasts with the brothers’ earlier willingness to sell Joseph.,La oferta de Judá contrasta con la voluntad anterior de los hermanos de vender a José.
+genesis.genesis-45.title,Joseph’s Revelation and the Journey to Goshen,La revelación de José y el viaje a Goshen
+genesis.genesis-45.theme,Joseph’s reconciliation with his brothers leads to the family’s settlement in Egypt.,La reconciliación de José con sus hermanos conduce al asentamiento de la familia en Egipto.
+genesis.genesis-45.scene1.title,Joseph Reveals Himself,Joseph se revela a sí mismo
+genesis.genesis-45.scene1.passage,Joseph tells his brothers who he is and invites the family to Egypt. He speaks of preserving life through the famine.,José dice a sus hermanos quién es e invita a la familia a Egipto. Él habla de preservar la vida a través del hambre.
+genesis.genesis-45.scene1.insight,Joseph interprets the outcome through the preservation of life despite the brothers’ actions.,José interpreta el resultado a través de la preservación de la vida a pesar de las acciones de los hermanos.
+genesis.genesis-45.scene2.title,Jacob Goes to Egypt,Jacob va a Egipto
+genesis.genesis-45.scene2.passage,"Jacob travels to Egypt with his household. A family list records those who went, and Joseph meets his father.","Jacob viaja a Egipto con su casa. Una lista familiar registra a los que fueron, y José conoce a su padre."
+genesis.genesis-45.scene2.insight,The family record traces the migration of the covenant household.,El registro familiar traza la migración del hogar del pacto.
+genesis.genesis-45.scene3.title,Goshen and the Famine,Goshen y el hambre
+genesis.genesis-45.scene3.passage,"Jacob’s family settles in Goshen. Joseph manages resources during the famine, and Jacob blesses Pharaoh.","La familia de Jacob se asienta en Gosén. José administra recursos durante el hambre, y Jacob bendice a Faraón."
+genesis.genesis-45.scene3.insight,The chapter contrasts the family’s settlement with the wider hardship in Egypt.,El capítulo contrasta el acuerdo de la familia con la mayor dificultad en Egipto.
+genesis.genesis-48.title,Jacob’s Blessings and Joseph’s Final Promise,Bendiciones de Jacob y la promesa final de José
+genesis.genesis-48.theme,"The blessings, burial and Joseph’s final request look toward the family’s future in the land.","Las bendiciones, el entierro y la petición final de José miran hacia el futuro de la familia en la tierra."
+genesis.genesis-48.scene1.title,Ephraim and Manasseh,Efraín y Manasés
+genesis.genesis-48.scene1.passage,"Jacob blesses Joseph’s sons, placing his right hand on the younger Ephraim despite Joseph’s objection.","Jacob bendice a los hijos de José, colocando su mano derecha sobre el menor Efraín a pesar de la objeción de José."
+genesis.genesis-48.scene1.insight,The blessing again unsettles expectations about the firstborn.,La bendición vuelve a inquietar las expectativas sobre el primogénito.
+genesis.genesis-48.scene2.title,Jacob’s Final Blessings,Bendiciones finales de Jacob
+genesis.genesis-48.scene2.passage,"Jacob speaks to his sons about their futures, gives burial instructions and dies.","Jacob habla a sus hijos acerca de sus futuros, da instrucciones de entierro y muere."
+genesis.genesis-48.scene2.insight,The blessings bring together the individual stories of the sons and their family lines.,Las bendiciones reúnen las historias individuales de los hijos y sus líneas familiares.
+genesis.genesis-48.scene3.title,Joseph’s Final Promise,La promesa final de Joseph
+genesis.genesis-48.scene3.passage,"Joseph buries Jacob in Canaan and reassures his brothers. Before dying, he asks that his bones be carried from Egypt.","José entierra a Jacob en Canaán y tranquiliza a sus hermanos. Antes de morir, pide que sus huesos sean llevados de Egipto."
+genesis.genesis-48.scene3.insight,Joseph’s final words connect forgiveness and hope for a future return.,Las palabras finales de José conectan el perdón y la esperanza para un futuro retorno.
+exodus.title,Exodus,Éxodo
+exodus.region,Law (Pentateuch / Torah),Ley (Pentateuch / Torah)
+exodus.theme,Israel leaves Egypt and receives the covenant at Sinai.,Israel sale de Egipto y recibe el pacto en Sinaí.
+exodus.exodus-1.book,Exodus,Éxodo
+exodus.exodus-1.title,Moses at the Nile and in Midian,Moisés en el Nilo y en Midian
+exodus.exodus-1.theme,The future deliverer begins as a vulnerable child and later a fugitive.,El futuro liberador comienza como un niño vulnerable y luego un fugitivo.
+exodus.exodus-1.scene1.title,Moses at the Nile and in Midian,Moisés en el Nilo y en Midian
+exodus.exodus-1.scene1.passage,"Pharaoh oppresses Israel. Moses is rescued from the Nile, grows up in Egypt and flees to Midian after killing an Egyptian.","Faraón oprime a Israel. Moisés es rescatado del Nilo, crece en Egipto y huye a Madián después de matar a un egipcio."
+exodus.exodus-1.scene1.insight,The future deliverer begins as a vulnerable child and later a fugitive.,El futuro liberador comienza como un niño vulnerable y luego un fugitivo.
+exodus.exodus-3.book,Exodus,Éxodo
+exodus.exodus-3.title,The Burning Bush and the Return,El Bush ardiente y el retorno
+exodus.exodus-3.theme,Moses’ objections are met with promises of divine presence and help.,Las objeciones de Moisés se satisfacen con promesas de presencia divina y ayuda.
+exodus.exodus-3.scene1.title,The Burning Bush and the Return,El Bush ardiente y el retorno
+exodus.exodus-3.scene1.passage,"God calls Moses at the burning bush. Aaron joins him, and the brothers return to Israel’s elders.","Dios llama a Moisés en el arbusto ardiente. Aarón se une a él, y los hermanos vuelven a los ancianos de Israel."
+exodus.exodus-3.scene1.insight,Moses’ objections are met with promises of divine presence and help.,Las objeciones de Moisés se satisfacen con promesas de presencia divina y ayuda.
+exodus.exodus-5.book,Exodus,Éxodo
+exodus.exodus-5.title,Moses Before Pharaoh,Moisés Antes de Faraón
+exodus.exodus-5.theme,The worsening labor exposes the tension between the promise and Israel’s experience.,El trabajo que empeora expone la tensión entre la promesa y la experiencia de Israel.
+exodus.exodus-5.scene1.title,Moses Before Pharaoh,Moisés Antes de Faraón
+exodus.exodus-5.scene1.passage,"Pharaoh increases the labor burden. God renews the promise of deliverance, and Moses and Aaron confront Pharaoh.","Faraón aumenta la carga de trabajo. Dios renueva la promesa de liberación, y Moisés y Aarón confrontan a Faraón."
+exodus.exodus-5.scene1.insight,The worsening labor exposes the tension between the promise and Israel’s experience.,El trabajo que empeora expone la tensión entre la promesa y la experiencia de Israel.
+exodus.exodus-8.book,Exodus,Éxodo
+exodus.exodus-8.title,The Plagues in Egypt,Las llanuras en Egipto
+exodus.exodus-8.theme,The repeated confrontations reveal the limits of Pharaoh’s power.,Los repetidos enfrentamientos revelan los límites del poder del Faraón.
+exodus.exodus-8.scene1.title,The Plagues in Egypt,Las llanuras en Egipto
+exodus.exodus-8.scene1.passage,"Plagues strike Egypt, including frogs, flies, hail, locusts and darkness. Pharaoh repeatedly refuses to release Israel.","Las plagas golpean a Egipto, incluyendo ranas, moscas, granizo, langostas y oscuridad. Faraón repetidamente se niega a liberar a Israel."
+exodus.exodus-8.scene1.insight,The repeated confrontations reveal the limits of Pharaoh’s power.,Los repetidos enfrentamientos revelan los límites del poder del Faraón.
+exodus.exodus-11.book,Exodus,Éxodo
+exodus.exodus-11.title,Passover and the Departure,La Pascua y el Salida
+exodus.exodus-11.theme,The meal becomes a way to remember the departure.,La comida se convierte en una manera de recordar la salida.
+exodus.exodus-11.scene1.title,Passover and the Departure,La Pascua y el Salida
+exodus.exodus-11.scene1.passage,"Israel prepares the Passover meal. After the death of Egypt’s firstborn, Pharaoh sends the Israelites away.","Israel prepara la comida de Pascua. Después de la muerte del primogénito de Egipto, Faraón envía a los israelitas."
+exodus.exodus-11.scene1.insight,The meal becomes a way to remember the departure.,La comida se convierte en una manera de recordar la salida.
+exodus.exodus-13.book,Exodus,Éxodo
+exodus.exodus-13.title,Through the Sea,A través del Mar
+exodus.exodus-13.theme,The crossing is remembered in the songs of Moses and Miriam.,El cruce se recuerda en las canciones de Moisés y Miriam.
+exodus.exodus-13.scene1.title,Through the Sea,A través del Mar
+exodus.exodus-13.scene1.passage,Israel follows the cloud and fire. The people cross the sea on dry ground and sing after the Egyptian forces are overwhelmed.,Israel sigue la nube y el fuego. El pueblo cruza el mar en tierra firme y canta después de que las fuerzas egipcias estén abrumadas.
+exodus.exodus-13.scene1.insight,The crossing is remembered in the songs of Moses and Miriam.,El cruce se recuerda en las canciones de Moisés y Miriam.
+exodus.exodus-16.book,Exodus,Éxodo
+exodus.exodus-16.title,"Manna, Water and Jethro","Manna, Agua y Jethro"
+exodus.exodus-16.theme,Daily provision and shared leadership sustain the traveling community.,La provisión diaria y el liderazgo compartido sostienen a la comunidad itinerante.
+exodus.exodus-16.scene1.title,"Manna, Water and Jethro","Manna, Agua y Jethro"
+exodus.exodus-16.scene1.passage,Israel receives manna and water in the wilderness. Jethro advises Moses to share the burden of judging.,Israel recibe maná y agua en el desierto. Jethro aconseja a Moisés que comparta la carga de juzgar.
+exodus.exodus-16.scene1.insight,Daily provision and shared leadership sustain the traveling community.,La provisión diaria y el liderazgo compartido sostienen a la comunidad itinerante.
+exodus.exodus-19.book,Exodus,Éxodo
+exodus.exodus-19.title,At Mount Sinai,En el Monte Sinaí
+exodus.exodus-19.theme,The commandments follow the account of deliverance from Egypt.,Los mandamientos siguen el relato de la liberación de Egipto.
+exodus.exodus-19.scene1.title,At Mount Sinai,En el Monte Sinaí
+exodus.exodus-19.scene1.passage,"Israel gathers at Sinai. Moses ascends the mountain, and God speaks the commandments.","Israel se reúne en Sinaí. Moisés asciende al monte, y Dios habla los mandamientos."
+exodus.exodus-19.scene1.insight,The commandments follow the account of deliverance from Egypt.,Los mandamientos siguen el relato de la liberación de Egipto.
+exodus.exodus-21.book,Exodus,Éxodo
+exodus.exodus-21.title,The Covenant Ratified,Ratificado el Pacto
+exodus.exodus-21.theme,The covenant connects worship with obligations toward neighbors.,El pacto conecta la adoración con obligaciones hacia los vecinos.
+exodus.exodus-21.scene1.title,The Covenant Ratified,Ratificado el Pacto
+exodus.exodus-21.scene1.passage,"Israel receives laws concerning justice, worship and community life. Moses reads the covenant, and the people assent.","Israel recibe leyes relativas a la justicia, la adoración y la vida comunitaria. Moisés lee el pacto, y el pueblo se asiente."
+exodus.exodus-21.scene1.insight,The covenant connects worship with obligations toward neighbors.,El pacto conecta la adoración con obligaciones hacia los vecinos.
+exodus.exodus-25.book,Exodus,Éxodo
+exodus.exodus-25.title,Instructions for the Tabernacle,Instrucciones para el Tabernáculo
+exodus.exodus-25.theme,The detailed instructions organize worship around a dwelling among the people.,Las instrucciones detalladas organizan culto alrededor de una vivienda entre el pueblo.
+exodus.exodus-25.scene1.title,Instructions for the Tabernacle,Instrucciones para el Tabernáculo
+exodus.exodus-25.scene1.passage,"God gives Moses instructions for the sanctuary, its furnishings, priests and Sabbath observance.","Dios da instrucciones a Moisés para el santuario, sus muebles, sacerdotes y la observancia del sábado."
+exodus.exodus-25.scene1.insight,The detailed instructions organize worship around a dwelling among the people.,Las instrucciones detalladas organizan culto alrededor de una vivienda entre el pueblo.
+exodus.exodus-32.book,Exodus,Éxodo
+exodus.exodus-32.title,The Golden Calf and Renewal,El becerro de oro y la renovación
+exodus.exodus-32.theme,The account places covenant breach alongside intercession and renewal.,La cuenta coloca la brecha del pacto junto con la intercesión y la renovación.
+exodus.exodus-32.scene1.title,The Golden Calf and Renewal,El becerro de oro y la renovación
+exodus.exodus-32.scene1.passage,"While Moses is on the mountain, the people make a golden calf. Moses intercedes, and the covenant is renewed.","Mientras Moisés está en el monte, el pueblo hace un becerro de oro. Moisés intercede, y el pacto es renovado."
+exodus.exodus-32.scene1.insight,The account places covenant breach alongside intercession and renewal.,La cuenta coloca la brecha del pacto junto con la intercesión y la renovación.
+exodus.exodus-35.book,Exodus,Éxodo
+exodus.exodus-35.title,Building the Tabernacle,Construyendo el Tabernáculo
+exodus.exodus-35.theme,The construction follows the earlier instructions and closes with divine presence.,La construcción sigue las instrucciones anteriores y se cierra con la presencia divina.
+exodus.exodus-35.scene1.title,Building the Tabernacle,Construyendo el Tabernáculo
+exodus.exodus-35.scene1.passage,"The people contribute materials and skilled work. The sanctuary is completed, and the cloud covers the tent.","La gente aporta materiales y trabajos cualificados. El santuario está terminado, y la nube cubre la tienda."
+exodus.exodus-35.scene1.insight,The construction follows the earlier instructions and closes with divine presence.,La construcción sigue las instrucciones anteriores y se cierra con la presencia divina.
+leviticus.title,Leviticus,Leviticus
+leviticus.region,Law (Pentateuch / Torah),Ley (Pentateuch / Torah)
+leviticus.theme,"Israel’s offerings, priesthood, holiness and life together.","Las ofrendas de Israel, el sacerdocio, la santidad y la vida juntos."
+leviticus.leviticus-1.book,Leviticus,Leviticus
+leviticus.leviticus-1.title,"Burnt, Grain and Fellowship Offerings","Ofertas de Burnt, Grain y Fellowship"
+leviticus.leviticus-1.theme,The different offerings have distinct materials and procedures.,Las diferentes ofertas tienen materiales y procedimientos distintos.
+leviticus.leviticus-1.scene1.title,"Burnt, Grain and Fellowship Offerings","Ofertas de Burnt, Grain y Fellowship"
+leviticus.leviticus-1.scene1.passage,"The opening instructions describe burnt, grain and fellowship offerings and their preparation.","Las instrucciones de apertura describen quemaduras, granos y ofertas de becas y su preparación."
+leviticus.leviticus-1.scene1.insight,The different offerings have distinct materials and procedures.,Las diferentes ofertas tienen materiales y procedimientos distintos.
+leviticus.leviticus-4.book,Leviticus,Leviticus
+leviticus.leviticus-4.title,Purification and Reparation,Purificación y Reparación
+leviticus.leviticus-4.theme,The laws connect acknowledgment of wrongdoing with appropriate repair.,Las leyes conectan el reconocimiento de la maldad con la reparación adecuada.
+leviticus.leviticus-4.scene1.title,Purification and Reparation,Purificación y Reparación
+leviticus.leviticus-4.scene1.passage,"Instructions address inadvertent wrongdoing, confession and offerings for guilt, including restitution in certain cases.","Las instrucciones abordan la conducta indebida, la confesión y las ofrendas por culpa, incluida la restitución en ciertos casos."
+leviticus.leviticus-4.scene1.insight,The laws connect acknowledgment of wrongdoing with appropriate repair.,Las leyes conectan el reconocimiento de la maldad con la reparación adecuada.
+leviticus.leviticus-6.book,Leviticus,Leviticus
+leviticus.leviticus-6.title,The Priests’ Portion,Porción de los sacerdotes
+leviticus.leviticus-6.theme,These instructions describe the priestly duties behind the offerings.,Estas instrucciones describen los deberes sacerdotales detrás de las ofrendas.
+leviticus.leviticus-6.scene1.title,The Priests’ Portion,Porción de los sacerdotes
+leviticus.leviticus-6.scene1.passage,Priestly instructions explain how offerings are handled and which portions are assigned to priests.,Las instrucciones sacerdotales explican cómo se manejan las ofrendas y qué porciones se asignan a los sacerdotes.
+leviticus.leviticus-6.scene1.insight,These instructions describe the priestly duties behind the offerings.,Estas instrucciones describen los deberes sacerdotales detrás de las ofrendas.
+leviticus.leviticus-8.book,Leviticus,Leviticus
+leviticus.leviticus-8.title,Aaron and His Sons Ordained,Aarón y sus hijos ordenados
+leviticus.leviticus-8.theme,The ordination prepares the priests for service at the sanctuary.,La ordenación prepara a los sacerdotes para servir en el santuario.
+leviticus.leviticus-8.scene1.title,Aaron and His Sons Ordained,Aarón y sus hijos ordenados
+leviticus.leviticus-8.scene1.passage,Moses ordains Aaron and his sons. Aaron offers sacrifices before the assembled people.,Moisés ordena a Aarón y a sus hijos. Aarón ofrece sacrificios ante el pueblo reunido.
+leviticus.leviticus-8.scene1.insight,The ordination prepares the priests for service at the sanctuary.,La ordenación prepara a los sacerdotes para servir en el santuario.
+leviticus.leviticus-10.book,Leviticus,Leviticus
+leviticus.leviticus-10.title,Nadab and Abihu,Nadab y Abihu
+leviticus.leviticus-10.theme,The account stresses the seriousness of priestly responsibility.,La cuenta subraya la seriedad de la responsabilidad sacerdotal.
+leviticus.leviticus-10.scene1.title,Nadab and Abihu,Nadab y Abihu
+leviticus.leviticus-10.scene1.passage,Nadab and Abihu offer unauthorized fire and die. Moses and Aaron discuss the priests’ duties.,Nadab y Abihu ofrecen fuego no autorizado y mueren. Moisés y Aarón hablan de los deberes de los sacerdotes.
+leviticus.leviticus-10.scene1.insight,The account stresses the seriousness of priestly responsibility.,La cuenta subraya la seriedad de la responsabilidad sacerdotal.
+leviticus.leviticus-11.book,Leviticus,Leviticus
+leviticus.leviticus-11.title,Clean and Unclean,Limpio y sucio
+leviticus.leviticus-11.theme,The laws distinguish ritual conditions and describe paths to restoration.,Las leyes distinguen las condiciones rituales y describen caminos hacia la restauración.
+leviticus.leviticus-11.scene1.title,Clean and Unclean,Limpio y sucio
+leviticus.leviticus-11.scene1.passage,"Instructions cover food, childbirth, skin conditions, affected houses and bodily discharges, with procedures for purification.","Las instrucciones cubren los alimentos, el parto, las condiciones de la piel, las casas afectadas y las descargas corporales, con procedimientos de purificación."
+leviticus.leviticus-11.scene1.insight,The laws distinguish ritual conditions and describe paths to restoration.,Las leyes distinguen las condiciones rituales y describen caminos hacia la restauración.
+leviticus.leviticus-16.book,Leviticus,Leviticus
+leviticus.leviticus-16.title,The Day of Atonement,El Día de la Expiación
+leviticus.leviticus-16.theme,The annual rite addresses the sanctuary and the community’s impurity.,El rito anual aborda el santuario y la impureza de la comunidad.
+leviticus.leviticus-16.scene1.title,The Day of Atonement,El Día de la Expiación
+leviticus.leviticus-16.scene1.passage,Aaron receives instructions for entering the inner sanctuary and for the two goats used on the day of atonement.,Aarón recibe instrucciones para entrar en el santuario interior y para las dos cabras utilizadas en el día de la expiación.
+leviticus.leviticus-16.scene1.insight,The annual rite addresses the sanctuary and the community’s impurity.,El rito anual aborda el santuario y la impureza de la comunidad.
+leviticus.leviticus-17.book,Leviticus,Leviticus
+leviticus.leviticus-17.title,Holiness in Daily Life,Santidad en la vida cotidiana
+leviticus.leviticus-17.theme,Holiness is expressed in worship and relationships within the community.,La santidad se expresa en la adoración y las relaciones dentro de la comunidad.
+leviticus.leviticus-17.scene1.title,Holiness in Daily Life,Santidad en la vida cotidiana
+leviticus.leviticus-17.scene1.passage,"Laws address sacrifice, blood, sexual conduct, justice, care for neighbors and consequences for violations.","Las leyes abordan el sacrificio, la sangre, la conducta sexual, la justicia, el cuidado de los vecinos y las consecuencias de las violaciones."
+leviticus.leviticus-17.scene1.insight,Holiness is expressed in worship and relationships within the community.,La santidad se expresa en la adoración y las relaciones dentro de la comunidad.
+leviticus.leviticus-21.book,Leviticus,Leviticus
+leviticus.leviticus-21.title,Priests and Sacred Offerings,Sacerdotes y ofrendas sagradas
+leviticus.leviticus-21.theme,The laws distinguish the duties of priests and the care of sacred gifts.,Las leyes distinguen los deberes de los sacerdotes y el cuidado de los dones sagrados.
+leviticus.leviticus-21.scene1.title,Priests and Sacred Offerings,Sacerdotes y ofrendas sagradas
+leviticus.leviticus-21.scene1.passage,Instructions set requirements for priests and for offerings presented at the sanctuary.,Las instrucciones establecen requisitos para sacerdotes y ofrendas presentadas en el santuario.
+leviticus.leviticus-21.scene1.insight,The laws distinguish the duties of priests and the care of sacred gifts.,Las leyes distinguen los deberes de los sacerdotes y el cuidado de los dones sagrados.
+leviticus.leviticus-23.book,Leviticus,Leviticus
+leviticus.leviticus-23.title,The Appointed Festivals,Las Fiestas Nombradas
+leviticus.leviticus-23.theme,The calendar orders communal worship through the year.,El calendario ordena la adoración comunal a través del año.
+leviticus.leviticus-23.scene1.title,The Appointed Festivals,Las Fiestas Nombradas
+leviticus.leviticus-23.scene1.passage,"The calendar sets out sacred times including Passover, Weeks and Booths. Further instructions concern lamps, bread and justice.","El calendario establece tiempos sagrados incluyendo la Pascua, Semanas y Tabernas. Otras instrucciones conciernen las lámparas, el pan y la justicia."
+leviticus.leviticus-23.scene1.insight,The calendar orders communal worship through the year.,El calendario ordena la adoración comunal a través del año.
+leviticus.leviticus-25.book,Leviticus,Leviticus
+leviticus.leviticus-25.title,Sabbath Years and Jubilee,Años de reposo y jubileo
+leviticus.leviticus-25.theme,The Jubilee provisions connect landholding with restoration.,Las disposiciones del Jubileo conectan el terreno con la restauración.
+leviticus.leviticus-25.scene1.title,Sabbath Years and Jubilee,Años de reposo y jubileo
+leviticus.leviticus-25.scene1.passage,"Israel is instructed about resting the land, Jubilee, property redemption and service.","Israel es instruido sobre el descanso de la tierra, Jubileo, la redención de bienes y el servicio."
+leviticus.leviticus-25.scene1.insight,The Jubilee provisions connect landholding with restoration.,Las disposiciones del Jubileo conectan el terreno con la restauración.
+leviticus.leviticus-26.book,Leviticus,Leviticus
+leviticus.leviticus-26.title,Covenant Warnings and Vows,Alianza Advertencias y Votos
+leviticus.leviticus-26.theme,The book closes with covenant consequences and responsibilities for vows.,El libro cierra con las consecuencias del pacto y las responsabilidades de los votos.
+leviticus.leviticus-26.scene1.title,Covenant Warnings and Vows,Alianza Advertencias y Votos
+leviticus.leviticus-26.scene1.passage,"The closing chapters describe covenant blessings and warnings, then give rules for vows and dedicated property.","Los capítulos de cierre describen bendiciones de pacto y advertencias, luego dan reglas para votos y propiedad dedicada."
+leviticus.leviticus-26.scene1.insight,The book closes with covenant consequences and responsibilities for vows.,El libro cierra con las consecuencias del pacto y las responsabilidades de los votos.
+numbers.title,Numbers,Números
+numbers.region,Law (Pentateuch / Torah),Ley (Pentateuch / Torah)
+numbers.theme,"The wilderness census, journeys and preparations for the land.","El censo del desierto, viajes y preparativos para la tierra."
+numbers.numbers-1.book,Numbers,Números
+numbers.numbers-1.title,Counting and Arranging the Camp,Contando y arreglando el campamento
+numbers.numbers-1.theme,The camp’s arrangement reflects the central place of the sanctuary.,El arreglo del campamento refleja el lugar central del santuario.
+numbers.numbers-1.scene1.title,Counting and Arranging the Camp,Contando y arreglando el campamento
+numbers.numbers-1.scene1.passage,"Israel is counted by tribes. The camp is arranged around the sanctuary, and Levites receive duties.","Israel es contado por tribus. El campamento está organizado alrededor del santuario, y los levitas reciben deberes."
+numbers.numbers-1.scene1.insight,The camp’s arrangement reflects the central place of the sanctuary.,El arreglo del campamento refleja el lugar central del santuario.
+numbers.numbers-5.book,Numbers,Números
+numbers.numbers-5.title,Camp Duties and the Priestly Blessing,Camp Duties y la bendición sacerdotal
+numbers.numbers-5.theme,The blessing concludes instructions for life in the camp.,La bendición concluye instrucciones para la vida en el campamento.
+numbers.numbers-5.scene1.title,Camp Duties and the Priestly Blessing,Camp Duties y la bendición sacerdotal
+numbers.numbers-5.scene1.passage,"Instructions address camp purity, restitution, vows and the priestly blessing.","Las instrucciones abordan la pureza del campamento, la restitución, los votos y la bendición sacerdotal."
+numbers.numbers-5.scene1.insight,The blessing concludes instructions for life in the camp.,La bendición concluye instrucciones para la vida en el campamento.
+numbers.numbers-7.book,Numbers,Números
+numbers.numbers-7.title,Offerings and the Cloud,Ofertas y la nube
+numbers.numbers-7.theme,The people prepare for movement around the sanctuary.,El pueblo se prepara para moverse alrededor del santuario.
+numbers.numbers-7.scene1.title,Offerings and the Cloud,Ofertas y la nube
+numbers.numbers-7.scene1.passage,"Leaders bring dedication offerings. Levites are set apart, Passover is observed, and the cloud guides departure.","Los líderes traen ofrendas de dedicación. Los levitas se separan, la Pascua se observa, y la nube guía la salida."
+numbers.numbers-7.scene1.insight,The people prepare for movement around the sanctuary.,El pueblo se prepara para moverse alrededor del santuario.
+numbers.numbers-10.book,Numbers,Números
+numbers.numbers-10.title,Leaving Sinai,Saliendo Sinaí
+numbers.numbers-10.theme,The journey exposes strains in the community and its leadership.,El viaje expone tensiones en la comunidad y su liderazgo.
+numbers.numbers-10.scene1.title,Leaving Sinai,Saliendo Sinaí
+numbers.numbers-10.scene1.passage,Israel departs with silver trumpets signaling movement. Complaints arise about food and Moses’ leadership.,Israel sale con trompetas de plata señalizando movimiento. Las quejas surgen sobre comida y liderazgo de Moisés.
+numbers.numbers-10.scene1.insight,The journey exposes strains in the community and its leadership.,El viaje expone tensiones en la comunidad y su liderazgo.
+numbers.numbers-13.book,Numbers,Números
+numbers.numbers-13.title,The Scouts and the Wilderness,Los exploradores y la naturaleza
+numbers.numbers-13.theme,The contrasting reports lead to a crisis of trust.,Los informes contrastantes conducen a una crisis de confianza.
+numbers.numbers-13.scene1.title,The Scouts and the Wilderness,Los exploradores y la naturaleza
+numbers.numbers-13.scene1.passage,"Scouts explore Canaan. The people fear entering the land, and a generation faces years in the wilderness.","Los exploradores exploran Canaan. La gente teme entrar en la tierra, y una generación se enfrenta a años en el desierto."
+numbers.numbers-13.scene1.insight,The contrasting reports lead to a crisis of trust.,Los informes contrastantes conducen a una crisis de confianza.
+numbers.numbers-15.book,Numbers,Números
+numbers.numbers-15.title,Offerings and Tassels,Ofertas y Tassels
+numbers.numbers-15.theme,The reminders frame obedience during the wilderness years.,Los recordatorios enmarcan la obediencia durante los años del desierto.
+numbers.numbers-15.scene1.title,Offerings and Tassels,Ofertas y Tassels
+numbers.numbers-15.scene1.passage,"Instructions cover offerings, unintentional wrongdoing and tassels as reminders of the commandments.","Las instrucciones cubren ofrendas, involuntarias y borlas como recordatorios de los mandamientos."
+numbers.numbers-15.scene1.insight,The reminders frame obedience during the wilderness years.,Los recordatorios enmarcan la obediencia durante los años del desierto.
+numbers.numbers-16.book,Numbers,Números
+numbers.numbers-16.title,Korah’s Rebellion and Aaron’s Staff,La rebelión de Korah y el personal de Aaron
+numbers.numbers-16.theme,The budding staff confirms Aaron’s priestly role within the narrative.,El personal en ciernes confirma el papel sacerdotal de Aarón dentro de la narración.
+numbers.numbers-16.scene1.title,Korah’s Rebellion and Aaron’s Staff,La rebelión de Korah y el personal de Aaron
+numbers.numbers-16.scene1.passage,"Korah and others challenge Moses and Aaron. Judgment follows, and Aaron’s staff buds.","Coré y otros desafian a Moisés y Aarón. El juicio sigue, y los amigos del personal de Aarón."
+numbers.numbers-16.scene1.insight,The budding staff confirms Aaron’s priestly role within the narrative.,El personal en ciernes confirma el papel sacerdotal de Aarón dentro de la narración.
+numbers.numbers-18.book,Numbers,Números
+numbers.numbers-18.title,Priestly Duties and Purification,Funciones sacerdotales y purificación
+numbers.numbers-18.theme,The instructions clarify responsibilities for sanctuary service and purity.,Las instrucciones aclaran las responsabilidades por el servicio y la pureza del santuario.
+numbers.numbers-18.scene1.title,Priestly Duties and Purification,Funciones sacerdotales y purificación
+numbers.numbers-18.scene1.passage,"The duties and support of priests and Levites are set out, followed by the purification rite of the red heifer.","Los deberes y el apoyo de los sacerdotes y levitas están establecidos, seguidos por el rito de purificación del heifer rojo."
+numbers.numbers-18.scene1.insight,The instructions clarify responsibilities for sanctuary service and purity.,Las instrucciones aclaran las responsabilidades por el servicio y la pureza del santuario.
+numbers.numbers-20.book,Numbers,Números
+numbers.numbers-20.title,Water from the Rock and the Bronze Serpent,Agua del Rock y la Serpiente de Bronce
+numbers.numbers-20.theme,The journey brings both provision and consequences for disobedience.,El viaje trae tanto provisiones como consecuencias para la desobediencia.
+numbers.numbers-20.scene1.title,Water from the Rock and the Bronze Serpent,Agua del Rock y la Serpiente de Bronce
+numbers.numbers-20.scene1.passage,"Moses strikes the rock at Meribah. Aaron dies, and the wilderness journey includes the bronze serpent and battles east of the Jordan.","Moisés golpea la roca en Meribah. Aarón muere, y el viaje del desierto incluye la serpiente de bronce y batallas al este del Jordán."
+numbers.numbers-20.scene1.insight,The journey brings both provision and consequences for disobedience.,El viaje trae tanto provisiones como consecuencias para la desobediencia.
+numbers.numbers-22.book,Numbers,Números
+numbers.numbers-22.title,Balak and Balaam,Balak y Balaam
+numbers.numbers-22.theme,The attempted curse gives way to spoken blessings.,El intento de maldición da paso a las bendiciones habladas.
+numbers.numbers-22.scene1.title,Balak and Balaam,Balak y Balaam
+numbers.numbers-22.scene1.passage,"Balak summons Balaam to curse Israel. On the journey an angel confronts Balaam, and his oracles bless Israel.","Balac llama a Balaam para maldecir a Israel. En el viaje un ángel confronta a Balaam, y sus oráculos bendecían a Israel."
+numbers.numbers-22.scene1.insight,The attempted curse gives way to spoken blessings.,El intento de maldición da paso a las bendiciones habladas.
+numbers.numbers-25.book,Numbers,Números
+numbers.numbers-25.title,Peor and the Second Census,Peor y el segundo censo
+numbers.numbers-25.theme,The second census prepares for the distribution of the land.,El segundo censo se prepara para la distribución de la tierra.
+numbers.numbers-25.scene1.title,Peor and the Second Census,Peor y el segundo censo
+numbers.numbers-25.scene1.passage,Israel’s involvement at Peor brings judgment. A new census counts the generation preparing to enter the land.,La participación de Israel en Peor trae juicio. Un nuevo censo cuenta la generación que se prepara para entrar en la tierra.
+numbers.numbers-25.scene1.insight,The second census prepares for the distribution of the land.,El segundo censo se prepara para la distribución de la tierra.
+numbers.numbers-27.book,Numbers,Números
+numbers.numbers-27.title,"Inheritance, Joshua and Vows","Herencia, Josué y Votos"
+numbers.numbers-27.theme,The community prepares for leadership and inheritance beyond Moses.,La comunidad se prepara para el liderazgo y la herencia más allá de Moisés.
+numbers.numbers-27.scene1.title,"Inheritance, Joshua and Vows","Herencia, Josué y Votos"
+numbers.numbers-27.scene1.passage,"Zelophehad’s daughters appeal for inheritance. Joshua is appointed to succeed Moses, and further instructions govern offerings and vows.","Las hijas de Zelophehad apelan a la herencia. Josué es nombrado para tener éxito a Moisés, y otras instrucciones rigen ofrendas y votos."
+numbers.numbers-27.scene1.insight,The community prepares for leadership and inheritance beyond Moses.,La comunidad se prepara para el liderazgo y la herencia más allá de Moisés.
+numbers.numbers-31.book,Numbers,Números
+numbers.numbers-31.title,The Tribes East of the Jordan,Las Tribus Este del Jordán
+numbers.numbers-31.theme,The land agreement includes obligations to the wider community.,El acuerdo sobre la tierra incluye obligaciones a la comunidad en general.
+numbers.numbers-31.scene1.title,The Tribes East of the Jordan,Las Tribus Este del Jordán
+numbers.numbers-31.scene1.passage,"After conflict with Midian, Reuben and Gad request land east of the Jordan and promise to assist the other tribes.","Después del conflicto con Midian, Rubén y Gad solicitan tierra al este del Jordán y prometen ayudar a las otras tribus."
+numbers.numbers-31.scene1.insight,The land agreement includes obligations to the wider community.,El acuerdo sobre la tierra incluye obligaciones a la comunidad en general.
+numbers.numbers-33.book,Numbers,Números
+numbers.numbers-33.title,The Journey and the Land’s Borders,El viaje y las fronteras de la tierra
+numbers.numbers-33.theme,The itinerary links the wilderness journey to the coming inheritance.,El itinerario une el camino del desierto a la herencia venidera.
+numbers.numbers-33.scene1.title,The Journey and the Land’s Borders,El viaje y las fronteras de la tierra
+numbers.numbers-33.scene1.passage,"The stopping places are listed, and the boundaries of Canaan and leaders for its division are set out.","Los lugares de parada están listados, y los límites de Canaan y líderes para su división están establecidos."
+numbers.numbers-33.scene1.insight,The itinerary links the wilderness journey to the coming inheritance.,El itinerario une el camino del desierto a la herencia venidera.
+numbers.numbers-35.book,Numbers,Números
+numbers.numbers-35.title,Cities of Refuge and Inheritance,Ciudades de refugio e herencia
+numbers.numbers-35.theme,The closing provisions concern justice and the preservation of family land.,Las disposiciones de clausura se refieren a la justicia y la preservación de las tierras familiares.
+numbers.numbers-35.scene1.title,Cities of Refuge and Inheritance,Ciudades de refugio e herencia
+numbers.numbers-35.scene1.passage,"Levites receive cities, including cities of refuge. Further rules address inheritance within tribes.","Los levitas reciben ciudades, incluyendo ciudades de refugio. Otras reglas abordan la herencia dentro de las tribus."
+numbers.numbers-35.scene1.insight,The closing provisions concern justice and the preservation of family land.,Las disposiciones de clausura se refieren a la justicia y la preservación de las tierras familiares.
+deuteronomy.title,Deuteronomy,Deuteronomio
+deuteronomy.region,Law (Pentateuch / Torah),Ley (Pentateuch / Torah)
+deuteronomy.theme,Moses’ final speeches renewing the covenant on the plains of Moab.,Los discursos finales de Moisés renovan el pacto sobre las llanuras de Moab.
+deuteronomy.deuteronomy-1.book,Deuteronomy,Deuteronomio
+deuteronomy.deuteronomy-1.title,Remembering the Wilderness,Recordando la naturaleza
+deuteronomy.deuteronomy-1.theme,The retelling prepares the new generation to enter the land.,El retelling prepara a la nueva generación para entrar en la tierra.
+deuteronomy.deuteronomy-1.scene1.title,Remembering the Wilderness,Recordando la naturaleza
+deuteronomy.deuteronomy-1.scene1.passage,"Moses recalls the journey from Horeb, the scouts, wilderness travel and victories east of the Jordan.","Moisés recuerda el viaje de Horeb, los exploradores, los viajes del desierto y las victorias al este del Jordán."
+deuteronomy.deuteronomy-1.scene1.insight,The retelling prepares the new generation to enter the land.,El retelling prepara a la nueva generación para entrar en la tierra.
+deuteronomy.deuteronomy-4.book,Deuteronomy,Deuteronomio
+deuteronomy.deuteronomy-4.title,A Call to Hear and Remember,Una llamada para escuchar y recordar
+deuteronomy.deuteronomy-4.theme,Remembering the encounter at Horeb grounds the call to faithfulness.,Recordando el encuentro en Horeb el llamado a la fidelidad.
+deuteronomy.deuteronomy-4.scene1.title,A Call to Hear and Remember,Una llamada para escuchar y recordar
+deuteronomy.deuteronomy-4.scene1.passage,"Moses urges Israel to keep the commands, warns against images and recalls the covenant at Horeb.","Moisés insta a Israel a mantener los mandamientos, advierte contra las imágenes y recuerda el pacto en Horeb."
+deuteronomy.deuteronomy-4.scene1.insight,Remembering the encounter at Horeb grounds the call to faithfulness.,Recordando el encuentro en Horeb el llamado a la fidelidad.
+deuteronomy.deuteronomy-5.book,Deuteronomy,Deuteronomio
+deuteronomy.deuteronomy-5.title,The Ten Commandments Rehearsed,Los Diez Mandamientos Ensayaron
+deuteronomy.deuteronomy-5.theme,The commandments are addressed to the gathered generation.,Los mandamientos están dirigidos a la generación reunida.
+deuteronomy.deuteronomy-5.scene1.title,The Ten Commandments Rehearsed,Los Diez Mandamientos Ensayaron
+deuteronomy.deuteronomy-5.scene1.passage,Moses repeats the commandments and recalls the people’s request for mediation.,Moisés repite los mandamientos y recuerda la solicitud de mediación del pueblo.
+deuteronomy.deuteronomy-5.scene1.insight,The commandments are addressed to the gathered generation.,Los mandamientos están dirigidos a la generación reunida.
+deuteronomy.deuteronomy-6.book,Deuteronomy,Deuteronomio
+deuteronomy.deuteronomy-6.title,Love and Remember the Lord,Amor y Acuérdate del Señor
+deuteronomy.deuteronomy-6.theme,"The speeches connect love, memory and daily obedience.","Los discursos conectan el amor, la memoria y la obediencia diaria."
+deuteronomy.deuteronomy-6.scene1.title,Love and Remember the Lord,Amor y Acuérdate del Señor
+deuteronomy.deuteronomy-6.scene1.passage,"Moses calls Israel to love God wholeheartedly, teach the children and remember the wilderness.","Moisés llama a Israel para amar a Dios de todo corazón, enseñar a los niños y recordar el desierto."
+deuteronomy.deuteronomy-6.scene1.insight,"The speeches connect love, memory and daily obedience.","Los discursos conectan el amor, la memoria y la obediencia diaria."
+deuteronomy.deuteronomy-12.book,Deuteronomy,Deuteronomio
+deuteronomy.deuteronomy-12.title,Worship and Holy Living,La adoración y la vida santa
+deuteronomy.deuteronomy-12.theme,Worship and everyday practices mark Israel’s covenant life.,La adoración y las prácticas cotidianas marcan la vida del pacto de Israel.
+deuteronomy.deuteronomy-12.scene1.title,Worship and Holy Living,La adoración y la vida santa
+deuteronomy.deuteronomy-12.scene1.passage,"Instructions cover the place of worship, warnings about other gods, mourning and permitted foods.","Las instrucciones cubren el lugar de adoración, advertencias sobre otros dioses, luto y alimentos permitidos."
+deuteronomy.deuteronomy-12.scene1.insight,Worship and everyday practices mark Israel’s covenant life.,La adoración y las prácticas cotidianas marcan la vida del pacto de Israel.
+deuteronomy.deuteronomy-15.book,Deuteronomy,Deuteronomio
+deuteronomy.deuteronomy-15.title,Release and the Festivals,Lanzamiento y los Festivales
+deuteronomy.deuteronomy-15.theme,The laws join care for neighbors with shared worship.,Las leyes se unen a cuidar de los vecinos con adoración compartida.
+deuteronomy.deuteronomy-15.scene1.title,Release and the Festivals,Lanzamiento y los Festivales
+deuteronomy.deuteronomy-15.scene1.passage,"Laws address debt release, service, firstborn animals, festivals and the appointment of judges.","Las leyes abordan la liberación de la deuda, el servicio, animales primogénitos, festivales y el nombramiento de jueces."
+deuteronomy.deuteronomy-15.scene1.insight,The laws join care for neighbors with shared worship.,Las leyes se unen a cuidar de los vecinos con adoración compartida.
+deuteronomy.deuteronomy-17.book,Deuteronomy,Deuteronomio
+deuteronomy.deuteronomy-17.title,"Judges, Kings, Priests and Prophets","Jueces, reyes, sacerdotes y profetas"
+deuteronomy.deuteronomy-17.theme,Leadership is placed under the authority of the covenant instruction.,El liderazgo está bajo la autoridad de la instrucción del pacto.
+deuteronomy.deuteronomy-17.scene1.title,"Judges, Kings, Priests and Prophets","Jueces, reyes, sacerdotes y profetas"
+deuteronomy.deuteronomy-17.scene1.passage,"Moses sets responsibilities for judges, kings and priests, and speaks of a prophet like himself.","Moisés establece responsabilidades para jueces, reyes y sacerdotes, y habla de un profeta como él."
+deuteronomy.deuteronomy-17.scene1.insight,Leadership is placed under the authority of the covenant instruction.,El liderazgo está bajo la autoridad de la instrucción del pacto.
+deuteronomy.deuteronomy-19.book,Deuteronomy,Deuteronomio
+deuteronomy.deuteronomy-19.title,Justice in the Land,Justicia en la Tierra
+deuteronomy.deuteronomy-19.theme,The provisions address justice in situations of conflict and harm.,Las disposiciones abordan la justicia en situaciones de conflicto y daño.
+deuteronomy.deuteronomy-19.scene1.title,Justice in the Land,Justicia en la Tierra
+deuteronomy.deuteronomy-19.scene1.passage,"Laws cover refuge cities, witnesses, warfare and difficult cases affecting households and communities.","Las leyes abarcan ciudades de refugio, testigos, guerras y casos difíciles que afectan a hogares y comunidades."
+deuteronomy.deuteronomy-19.scene1.insight,The provisions address justice in situations of conflict and harm.,Las disposiciones abordan la justicia en situaciones de conflicto y daño.
+deuteronomy.deuteronomy-22.book,Deuteronomy,Deuteronomio
+deuteronomy.deuteronomy-22.title,Neighbor and Household Laws,Derecho de vecinos y hogares
+deuteronomy.deuteronomy-22.theme,Many provisions protect neighbors in ordinary economic and family life.,Muchas disposiciones protegen a los vecinos en la vida económica y familiar ordinaria.
+deuteronomy.deuteronomy-22.scene1.title,Neighbor and Household Laws,Derecho de vecinos y hogares
+deuteronomy.deuteronomy-22.scene1.passage,"A series of laws addresses property, family life, workers, debt and fair treatment.","Una serie de leyes aborda la propiedad, la vida familiar, los trabajadores, la deuda y el trato justo."
+deuteronomy.deuteronomy-22.scene1.insight,Many provisions protect neighbors in ordinary economic and family life.,Muchas disposiciones protegen a los vecinos en la vida económica y familiar ordinaria.
+deuteronomy.deuteronomy-26.book,Deuteronomy,Deuteronomio
+deuteronomy.deuteronomy-26.title,Firstfruits and Confession,Primeros frutos y confesiones
+deuteronomy.deuteronomy-26.theme,The offering recalls the journey from Egypt to the land.,La ofrenda recuerda el viaje de Egipto a la tierra.
+deuteronomy.deuteronomy-26.scene1.title,Firstfruits and Confession,Primeros frutos y confesiones
+deuteronomy.deuteronomy-26.scene1.passage,Israel is instructed to bring firstfruits with a recital of the people’s history and to provide for those in need.,Israel tiene instrucciones de traer primicias con un recital de la historia del pueblo y de proveer a los necesitados.
+deuteronomy.deuteronomy-26.scene1.insight,The offering recalls the journey from Egypt to the land.,La ofrenda recuerda el viaje de Egipto a la tierra.
+deuteronomy.deuteronomy-27.book,Deuteronomy,Deuteronomio
+deuteronomy.deuteronomy-27.title,Blessings and Curses,Bendiciones y maldicións
+deuteronomy.deuteronomy-27.theme,The covenant speech presents the consequences of obedience and disobedience.,El discurso del pacto presenta las consecuencias de la obediencia y la desobediencia.
+deuteronomy.deuteronomy-27.scene1.title,Blessings and Curses,Bendiciones y maldicións
+deuteronomy.deuteronomy-27.scene1.passage,Moses describes the ceremony on entering the land and the blessings and curses of the covenant.,Moisés describe la ceremonia al entrar en la tierra y las bendiciones y maldiciones del pacto.
+deuteronomy.deuteronomy-27.scene1.insight,The covenant speech presents the consequences of obedience and disobedience.,El discurso del pacto presenta las consecuencias de la obediencia y la desobediencia.
+deuteronomy.deuteronomy-29.book,Deuteronomy,Deuteronomio
+deuteronomy.deuteronomy-29.title,The Covenant Renewed in Moab,La Alianza Renovada en Moab
+deuteronomy.deuteronomy-29.theme,The appeal looks toward return and renewal after exile.,La apelación mira hacia el regreso y la renovación después del exilio.
+deuteronomy.deuteronomy-29.scene1.title,The Covenant Renewed in Moab,La Alianza Renovada en Moab
+deuteronomy.deuteronomy-29.scene1.passage,"Moses calls the people into covenant and sets before them life and death, blessing and curse.","Moisés llama al pueblo en alianza y pone ante ellos vida y muerte, bendición y maldición."
+deuteronomy.deuteronomy-29.scene1.insight,The appeal looks toward return and renewal after exile.,La apelación mira hacia el regreso y la renovación después del exilio.
+deuteronomy.deuteronomy-31.book,Deuteronomy,Deuteronomio
+deuteronomy.deuteronomy-31.title,Joshua and the Song of Moses,Josué y la Canción de Moisés
+deuteronomy.deuteronomy-31.theme,The song preserves the covenant warning in memorable form.,La canción conserva la advertencia del pacto en forma memorable.
+deuteronomy.deuteronomy-31.scene1.title,Joshua and the Song of Moses,Josué y la Canción de Moisés
+deuteronomy.deuteronomy-31.scene1.passage,Joshua is commissioned. Moses teaches a song bearing witness to God’s faithfulness and Israel’s failures.,Josué es encargado. Moisés enseña una canción dando testimonio de la fidelidad de Dios y de los fracasos de Israel.
+deuteronomy.deuteronomy-31.scene1.insight,The song preserves the covenant warning in memorable form.,La canción conserva la advertencia del pacto en forma memorable.
+deuteronomy.deuteronomy-33.book,Deuteronomy,Deuteronomio
+deuteronomy.deuteronomy-33.title,Moses’ Blessing and Death,Bendición y muerte de Moisés
+deuteronomy.deuteronomy-33.theme,The ending passes leadership to Joshua while recalling Moses’ distinct ministry.,El final pasa dirección a Josué mientras recuerda el ministerio distinto de Moisés.
+deuteronomy.deuteronomy-33.scene1.title,Moses’ Blessing and Death,Bendición y muerte de Moisés
+deuteronomy.deuteronomy-33.scene1.passage,"Moses blesses the tribes, sees the land from Nebo and dies. Joshua is filled with wisdom for leadership.","Moisés bendice a las tribus, ve la tierra de Nebo y muere. Josué está lleno de sabiduría para el liderazgo."
+deuteronomy.deuteronomy-33.scene1.insight,The ending passes leadership to Joshua while recalling Moses’ distinct ministry.,El final pasa dirección a Josué mientras recuerda el ministerio distinto de Moisés.

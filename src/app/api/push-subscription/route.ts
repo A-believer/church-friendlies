@@ -12,12 +12,13 @@ export async function POST(request: Request) {
     if (!uid) return Response.json({ error: "Sign in required." }, { status: 401, headers });
     const raw = await request.text();
     if (raw.length > 6000) return Response.json({ error: "Request too large." }, { status: 413, headers });
-    let body: { action?: string; token?: unknown; timeZone?: unknown; preferences?: unknown };
+    let body: { action?: string; token?: unknown; timeZone?: unknown; preferences?: unknown; language?: unknown };
     try { body = JSON.parse(raw); } catch { return Response.json({ error: "Invalid request." }, { status: 400, headers }); }
     if (!body || !validPushToken(body.token)) return Response.json({ error: "Invalid subscription." }, { status: 400, headers });
     if (body.action === "disable") await removeSubscription(uid, body.token);
     else if (body.action === "save" && validTimeZone(body.timeZone) && validPreferences(body.preferences)) {
-      await saveSubscription(uid, body.token, body.timeZone, body.preferences);
+      await saveSubscription(uid, body.token, body.timeZone, body.preferences,
+        body.language === "es" || body.language === "fr" ? body.language : "en");
     } else return Response.json({ error: "Invalid settings." }, { status: 400, headers });
     return Response.json({ ok: true }, { headers });
   } catch {

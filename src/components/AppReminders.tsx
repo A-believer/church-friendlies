@@ -3,17 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 import { ensureSignedIn, firebaseConfigured, getFirebase } from "@/lib/firebase";
 import type { ReminderPreferences } from "@/lib/push-reminders";
+import { useLanguage } from "@/components/LanguageProvider";
 
 type InstallPrompt = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 const storageKey = "churchfriendlies.push";
 const defaults: ReminderPreferences = { daily: true, weekly: true, encouragement: true };
 
-async function updateSubscription(action: "save" | "disable", token: string, preferences: ReminderPreferences) {
+async function updateSubscription(action: "save" | "disable", token: string, preferences: ReminderPreferences, language: "en" | "es" | "fr") {
   const user = await ensureSignedIn();
   const idToken = await user.getIdToken();
   const res = await fetch("/api/push-subscription", {
     method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
-    body: JSON.stringify({ action, token, preferences, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
+    body: JSON.stringify({ action, token, preferences, language, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
   });
   if (!res.ok) throw new Error("Could not save reminder settings. Please try again.");
 }
@@ -32,6 +33,7 @@ async function messagingToken() {
 }
 
 export default function AppReminders() {
+  const { language, ready: languageReady } = useLanguage();
   const dialog = useRef<HTMLDialogElement>(null);
   const [prompt, setPrompt] = useState<InstallPrompt | null>(null);
   const [installed, setInstalled] = useState(false);
@@ -42,6 +44,7 @@ export default function AppReminders() {
   const tokenRef = useRef("");
   const syncRef = useRef<Promise<void> | null>(null);
   useEffect(() => {
+    if (!languageReady) return;
     const standalone = () => matchMedia("(display-mode: standalone)").matches ||
       Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
     const installedHandler = () => { setInstalled(true); setPrompt(null); };
@@ -60,8 +63,8 @@ export default function AppReminders() {
         // Refresh the token and account association after browser or account changes.
         if ("Notification" in window && Notification.permission === "granted" && !syncRef.current) {
           syncRef.current = messagingToken().then(async token => {
-            await updateSubscription("save", token, saved.preferences);
-            if (token !== saved.token) await updateSubscription("disable", saved.token, saved.preferences).catch(() => {});
+            await updateSubscription("save", token, saved.preferences, language);
+            if (token !== saved.token) await updateSubscription("disable", saved.token, saved.preferences, language).catch(() => {});
             tokenRef.current = token;
             localStorage.setItem(storageKey, JSON.stringify({ token, preferences: saved.preferences }));
           }).catch(() => {}).finally(() => { syncRef.current = null; });
@@ -72,7 +75,7 @@ export default function AppReminders() {
       window.removeEventListener("beforeinstallprompt", beforeInstall);
       window.removeEventListener("appinstalled", installedHandler);
     };
-  }, []);
+  }, [language, languageReady]);
 
   async function install() {
     if (!prompt) {
@@ -102,7 +105,7 @@ export default function AppReminders() {
     setBusy(true);
     try {
       const token = await messagingToken();
-      await updateSubscription("save", token, preferences);
+      await updateSubscription("save", token, preferences, language);
       tokenRef.current = token;
       localStorage.setItem(storageKey, JSON.stringify({ token, preferences }));
       setEnabled(true); setMessage("Reminders are on.");
@@ -114,7 +117,7 @@ export default function AppReminders() {
     setBusy(true); setMessage("");
     try {
       await syncRef.current;
-      await updateSubscription("save", tokenRef.current, preferences);
+      await updateSubscription("save", tokenRef.current, preferences, language);
       localStorage.setItem(storageKey, JSON.stringify({ token: tokenRef.current, preferences }));
       setMessage("Reminder preferences saved.");
     } catch { setMessage("Could not save reminder preferences. Please try again."); }
@@ -125,7 +128,7 @@ export default function AppReminders() {
     setBusy(true); setMessage("");
     try {
       await syncRef.current;
-      await updateSubscription("disable", tokenRef.current, preferences);
+      await updateSubscription("disable", tokenRef.current, preferences, language);
       localStorage.removeItem(storageKey);
       tokenRef.current = "";
       setEnabled(false); setMessage("Reminders are off.");

@@ -1,0 +1,50 @@
+{
+  "es": {
+    "rows": [
+      {
+        "sourceRows": 1958,
+        "translatedRows": 1958
+      },
+      {
+        "sourceRows": 4500,
+        "translatedRows": 4500
+      },
+      {
+        "sourceRows": 527,
+        "translatedRows": 527
+      },
+      {
+        "sourceRows": 11250,
+        "translatedRows": 11250
+      }
+    ],
+    "questionCount": 750,
+    "storyCount": 5,
+    "storyChallengeCount": 1875,
+    "unchangedTranslations": 1020
+  },
+  "fr": {
+    "rows": [
+      {
+        "sourceRows": 1958,
+        "translatedRows": 1958
+      },
+      {
+        "sourceRows": 4500,
+        "translatedRows": 4500
+      },
+      {
+        "sourceRows": 527,
+        "translatedRows": 527
+      },
+      {
+        "sourceRows": 11250,
+        "translatedRows": 11250
+      }
+    ],
+    "questionCount": 750,
+    "storyCount": 5,
+    "storyChallengeCount": 1875,
+    "unchangedTranslations": 701
+  }
+}
