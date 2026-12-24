@@ -9,6 +9,13 @@ const app = path.join(root, "src", "app");
 async function main() {
   fs.copyFileSync(source, path.join(app, "icon.svg"));
   await sharp(source).resize(180, 180).png().toFile(path.join(app, "apple-icon.png"));
+  const brand = path.join(root, "public", "brand");
+  for (const size of [192, 512]) {
+    await sharp(source).resize(size, size).png().toFile(path.join(brand, `app-${size}.png`));
+  }
+  const mark = await sharp(source).resize(384, 384).png().toBuffer();
+  await sharp({ create: { width: 512, height: 512, channels: 4, background: "#49305e" } })
+    .composite([{ input: mark, left: 64, top: 64 }]).png().toFile(path.join(brand, "app-maskable.png"));
   const sizes = [16, 32, 48, 256];
   const images = await Promise.all(sizes.map((size) => sharp(source).resize(size, size).png().toBuffer()));
   const header = Buffer.alloc(6 + 16 * sizes.length);

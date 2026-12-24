@@ -41,5 +41,9 @@ export default function PrivacyPage() {
       <p>Your selected church, country and player name are saved for games. Your individual XP is stored with your account. Google sign-in connects your account to Google. If you allow location access, a location service receives your coordinates to find your country. You can decline and still play.</p>
       <p>Private challenges show your player name and church to anyone with the link. The first eligible player to accept joins the match. Anonymous sign-in remembers this browser’s player ID.</p>
     </section>
+    <section className="admin-panel grid gap-2">
+      <h2 className="text-xl font-black">Push reminders</h2>
+      <p>If you enable reminders, we store a Firebase messaging token, your player ID, time zone and reminder choices to deliver notifications. Turn reminders off in App &amp; reminders to remove the subscription.</p>
+    </section>
   </div>;
 }

@@ -1,5 +1,14 @@
 {
-  "crons": [
-    { "path": "/api/cron/weekly-leaderboard", "schedule": "5 0 * * 0" }
-  ]
+  "schedules": {
+    "weekly-leaderboard": {
+      "path": "/api/cron/weekly-leaderboard",
+      "requestMethod": "GET",
+      "schedule": "5 0 * * 0"
+    },
+    "play-reminders": {
+      "path": "/api/cron/play-reminders",
+      "requestMethod": "GET",
+      "schedule": "0 * * * *"
+    }
+  }
 }

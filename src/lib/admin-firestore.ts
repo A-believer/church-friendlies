@@ -36,7 +36,7 @@ async function refreshAccessToken() {
   const now = Math.floor(Date.now() / 1000);
   const encode = (v: object) => Buffer.from(JSON.stringify(v)).toString("base64url");
   const unsigned = `${encode({ alg: "RS256", typ: "JWT" })}.${encode({
-    iss: account.client_email, scope: "https://www.googleapis.com/auth/datastore",
+    iss: account.client_email, scope: "https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/firebase.messaging",
     aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600,
   })}`;
   let signature: string;
@@ -55,7 +55,7 @@ async function refreshAccessToken() {
   cached = { token: data.access_token, expires: Date.now() + data.expires_in * 1000 };
   return cached.token;
 }
-async function accessToken() {
+export async function accessToken() {
   if (cached && cached.expires > Date.now() + 60_000) return cached.token;
   if (!tokenPending) tokenPending = refreshAccessToken();
   try { return await tokenPending; } finally { tokenPending = undefined; }

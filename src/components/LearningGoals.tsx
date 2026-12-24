@@ -22,6 +22,11 @@ export default function LearningGoals() {
     window.addEventListener("focus", refresh);
     return () => window.removeEventListener("focus", refresh);
   }, []);
+  useEffect(() => {
+    if (data && window.location.hash === "#weekly-challenges") {
+      document.getElementById("weekly-challenges")?.scrollIntoView();
+    }
+  }, [data]);
   function share(label: string) {
     if (!data) return;
     const canvas = document.createElement("canvas");
@@ -76,7 +81,7 @@ export default function LearningGoals() {
       </div>
       </details>
     </article>
-    <article className="learning-card learning-quests">
+    <article id="weekly-challenges" className="learning-card learning-quests">
       <details className="learning-quest-dropdown">
       <summary>
         <span className="learning-card-heading">

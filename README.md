@@ -131,3 +131,13 @@ The weekly monitor in the admin dashboard shows live and finalized standings, de
 For scheduled finalization on Vercel, set a strong server-only `CRON_SECRET` and deploy the included `vercel.json`. The cron runs at 00:05 UTC on Sundays. The leaderboard also finalizes the preceding week on demand if the scheduled run has not completed. Deploy the updated `firestore.rules` alongside the app to allow same-denomination matches.
 
 Run `npm run test:weekly` and `npm run test:game-security` to check the weekly and battle logic.
+
+## Phone installation and push reminders
+
+Users can open **App & reminders** in the footer to install the app and opt in to push notifications. On iPhone and iPad, use Safari’s Share menu to add the app to the Home Screen, then open the installed app to enable notifications. Android browsers may show an install prompt.
+
+Reminders use Firebase Cloud Messaging. In Firebase Console, enable the Cloud Messaging API and generate or select a Web Push certificate under Project settings → Cloud Messaging. Set `NEXT_PUBLIC_FIREBASE_VAPID_KEY` to its public key in Vercel. Keep the VAPID private key in Firebase. The existing `FIREBASE_SERVICE_ACCOUNT_JSON` must belong to the same project and have Firestore access plus permission to send FCM messages (Firebase Cloud Messaging API Admin). Set a strong `CRON_SECRET` and redeploy after changing environment variables.
+
+The included Vercel Schedules configuration checks hourly. Users choose daily reminders at 9 am, weekly challenge reminders on Monday at noon, and Solo Walk encouragement on Tuesday, Thursday and Saturday at 5 pm, in their device’s time zone. Delivery can occur within the following two hours to allow for delayed runs. Browser permission and explicit opt-in are required. Settings are stored per browser installation.
+
+Deploy the updated Firestore rules with the app. Push subscriptions are server-only. Test on a real HTTPS deployment with an installed app and notification permission. Inspect the play-reminders schedule’s execution history for delivery errors. Run `npm run test:push` for scheduling checks.

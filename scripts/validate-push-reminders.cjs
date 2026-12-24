@@ -1,0 +1,30 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const Module = require("node:module");
+const ts = require("typescript");
+const filename = require("node:path").resolve("src/lib/push-reminders.ts");
+const compiled = ts.transpileModule(fs.readFileSync(filename, "utf8"), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+}).outputText;
+const mod = new Module(filename, module);
+mod.filename = filename;
+mod.paths = module.paths;
+mod._compile(compiled, filename);
+const { reminderSlot, validTimeZone, validPreferences, validPushToken, tokenId } = mod.exports;
+const prefs = { daily: true, weekly: true, encouragement: true };
+const slot = (date, zone = "UTC", settings = prefs) => reminderSlot(new Date(date), zone, settings);
+assert.equal(slot("2026-12-21T09:00:00Z").key, "2026-12-21:daily");
+assert.equal(slot("2026-12-21T10:59:00Z").key, "2026-12-21:daily");
+assert.equal(slot("2026-12-21T11:00:00Z"), null);
+assert.equal(slot("2026-12-21T12:00:00Z").url, "/#weekly-challenges");
+assert.equal(slot("2026-12-22T12:00:00Z"), null);
+assert.equal(slot("2026-12-22T17:00:00Z").url, "/solo");
+assert.equal(slot("2026-12-23T17:00:00Z"), null);
+assert.equal(slot("2026-12-21T14:00:00Z", "America/New_York").key, "2026-12-21:daily");
+assert.equal(slot("2026-12-21T09:00:00Z", "UTC", { ...prefs, daily: false }), null);
+assert.equal(validTimeZone("America/New_York"), true);
+assert.equal(validTimeZone("invalid"), false);
+assert.equal(validPreferences({ daily: true }), false);
+assert.equal(validPushToken("x"), false);
+assert.equal(tokenId("example"), tokenId("example"));
+console.log("Push reminder scheduling checks passed.");
