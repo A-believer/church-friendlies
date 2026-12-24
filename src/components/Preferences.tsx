@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
 import { useLanguage } from "@/components/LanguageProvider";
 
 type Theme = "system" | "light" | "dark";
@@ -11,8 +10,7 @@ export default function Preferences() {
   const [theme, setTheme] = useState<Theme>("system");
   const [open, setOpen] = useState(false);
   const [dark, setDark] = useState(false);
-  const { language, setLanguage, t } = useLanguage();
-  const pathname = usePathname();
+  const { t } = useLanguage();
   const container = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");
@@ -54,15 +52,7 @@ export default function Preferences() {
         <ThemeIcon dark={dark} />
       </button>
       {open && <div className="theme-menu">
-        {pathname !== "/admin" && !pathname.startsWith("/admin/") && <>
-          <p className="px-3 pb-1 pt-2 text-xs font-extrabold uppercase tracking-wide text-slate-500">{t("Language")}</p>
-          {(["en", "es", "fr"] as const).map(choice => <button key={choice} type="button" aria-pressed={language === choice}
-            onClick={() => setLanguage(choice)} className="theme-option">
-            {choice === "en" ? "English" : choice === "es" ? "Español" : "Français"}
-            {language === choice && <span aria-hidden>✓</span>}
-          </button>)}
-          <p className="px-3 pb-1 pt-3 text-xs font-extrabold uppercase tracking-wide text-slate-500">{t("Theme")}</p>
-        </>}
+        <p className="px-3 pb-1 pt-2 text-xs font-extrabold uppercase tracking-wide text-slate-500">{t("Theme")}</p>
         {(["light", "dark", "system"] as const).map((choice) => (
           <button key={choice} type="button" aria-pressed={theme === choice} onClick={() => choose(choice)}
             className="theme-option">

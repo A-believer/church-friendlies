@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { Nunito } from "next/font/google";
 import Preferences from "@/components/Preferences";
+import LanguageSelector from "@/components/LanguageSelector";
 import ProgressSync from "@/components/ProgressSync";
 import MusicPlayer from "@/components/MusicPlayer";
 import VisitTracker from "@/components/VisitTracker";
@@ -71,7 +72,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <AppMotion>{children}</AppMotion>
           <footer className="mt-6 flex items-end justify-between">
             <Link href="/privacy" className="text-sm font-semibold text-slate-500">Privacy</Link>
-            <div className="flex items-center gap-3"><AppReminders /><MusicPlayer /><Preferences /></div>
+            <div className="flex items-center gap-3"><AppReminders /><MusicPlayer /><LanguageSelector /><Preferences /></div>
           </footer>
         </main>
         </LanguageProvider>
