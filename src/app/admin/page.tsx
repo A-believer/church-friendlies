@@ -50,6 +50,21 @@ async function getJson<T>(url: string): Promise<T> {
   return data as T;
 }
 
+async function pageTokens<T extends { nextPageToken: string }>(known: string[], target: number,
+  load: (token: string) => Promise<T>) {
+  const result = [...known];
+  let cursor = "";
+  while (result.length <= target) {
+    const previous = result.at(-1);
+    if (previous === undefined) return result;
+    const page = await load(previous);
+    if (!page.nextPageToken) break;
+    cursor = page.nextPageToken;
+    result.push(cursor);
+  }
+  return result;
+}
+
 export default function AdminPage() {
   const [auth, setAuth] = useState<"checking" | "signedOut" | "signedIn">("checking");
   const [password, setPassword] = useState("");
@@ -259,6 +274,7 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
           </select>
         </label>
       </div>
+      {loadedVisitKey !== visitKey && <p className="admin-loading" role="status">Loading visitors…</p>}
       <div className="admin-table-wrap"><table className="admin-table">
         <caption className="admin-table-total">All visitors on selected day · {report?.dayCount.toLocaleString() ?? "—"}</caption>
         <thead><tr><th>Browser ID</th><th>First visit that day</th><th>Play status</th></tr></thead>
@@ -272,6 +288,10 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
         ? <p className="admin-note">More records may match on the next page.</p>
         : report?.visitors.length === 0 && <p className="admin-note">No visitors match these filters.</p>}
       <Pager page={visitPage} hasNext={Boolean(report?.nextPageToken) && visitSearch.trim() === visitQuery && loadedVisitKey === visitKey}
+        onJump={p => { if (p < visitTokens.length) { setVisitPage(p); setReport(null); return; }
+          void pageTokens(visitTokens, p, token => getJson<Report>(`/api/admin/visitors?${new URLSearchParams({ day, pageToken: token, search: visitQuery, played: visitPlayed })}`))
+            .then(nextTokens => { if (nextTokens.length > p) { setVisitTokens(nextTokens); setVisitPage(p); setReport(null); } })
+            .catch(err => setReportError(err instanceof Error ? err.message : "Could not load visitors.")); }}
         onPrev={() => { setVisitPage((p) => p - 1); setReport(null); }}
         onNext={() => { if (report?.nextPageToken) { setVisitTokens((t) => [...t.slice(0, visitPage + 1), report.nextPageToken]); setVisitPage((p) => p + 1); setReport(null); } }} />
     </section>}
@@ -293,10 +313,12 @@ function Stat({ label, value }: { label: string; value?: number }) {
   return <div className="admin-stat"><p>{label}</p><strong>{value === undefined ? "—" : value.toLocaleString()}</strong></div>;
 }
 
-function Pager({ page, hasNext, onPrev, onNext }: { page: number; hasNext: boolean; onPrev: () => void; onNext: () => void }) {
+function Pager({ page, hasNext, onPrev, onNext, onJump }: { page: number; hasNext: boolean; onPrev: () => void; onNext: () => void; onJump: (page: number) => void }) {
   return <div className="admin-pager">
     <button className="admin-button" disabled={page === 0} onClick={onPrev}>Previous</button>
-    <span>Page {page + 1} · {ADMIN_PAGE_SIZE} per page</span>
+    <label>Page <input key={page} aria-label="Page number" className="admin-page-number" type="number" min="1" defaultValue={page + 1}
+      onKeyDown={e => { if (e.key === "Enter") { const value = Number(e.currentTarget.value); if (Number.isInteger(value) && value > 0) onJump(value - 1); } }} />
+      <button className="admin-button" onClick={e => { const input = e.currentTarget.parentElement?.querySelector("input"); const value = Number(input?.value); if (Number.isInteger(value) && value > 0) onJump(value - 1); }}>Go</button> · {ADMIN_PAGE_SIZE} per page</label>
     <button className="admin-button" disabled={!hasNext} onClick={onNext}>Next</button>
   </div>;
 }
@@ -364,7 +386,7 @@ function ActivityTable({ refresh }: { refresh: number }) {
       </div>
     {error && <p role="alert" className="admin-error">{error}</p>}
     {insight.error && <p role="alert" className="admin-error">{insight.error}</p>}
-    {(loading || loadedKey !== requestKey) && <p role="status">Loading activities…</p>}
+    {(loading || loadedKey !== requestKey) && <p className="admin-loading" role="status">Loading activities…</p>}
     <TableTotal total={insight.data?.total} matching={insight.data?.matching} />
     <div className="admin-table-wrap"><table className="admin-table">
       <thead><tr>{columns.map((c) => <th key={c.key} aria-sort={sort === c.key ? direction === "asc" ? "ascending" : "descending" : "none"}>
@@ -377,7 +399,9 @@ function ActivityTable({ refresh }: { refresh: number }) {
     </table></div>
     {!loading && !error && rows.length === 0 && <p className="admin-note">No matching activities on this page.</p>}
     {!loading && next && rows.length < ADMIN_PAGE_SIZE && <p className="admin-note">More records may match on the next page.</p>}
-    <Pager page={page} hasNext={Boolean(next) && !loading && loadedKey === requestKey && search.trim() === query} onPrev={() => { setPage((p) => p - 1); setLoading(true); }}
+    <Pager page={page} hasNext={Boolean(next) && !loading && loadedKey === requestKey && search.trim() === query} onJump={p => { if (p < tokens.length) { setPage(p); setLoading(true); return; }
+      void pageTokens(tokens, p, token => { const params = new URLSearchParams({ sort, direction, filter, country, status, level, search: query, pageToken: token }); return getJson<{ activities: Activity[]; nextPageToken: string }>(`/api/admin/activities?${params}`); })
+        .then(nextTokens => { if (nextTokens.length > p) { setTokens(nextTokens); setPage(p); setLoading(true); } }).catch(err => setError(err instanceof Error ? err.message : "Could not load activities.")); }} onPrev={() => { setPage((p) => p - 1); setLoading(true); }}
       onNext={() => { setTokens((t) => [...t.slice(0, page + 1), next]); setPage((p) => p + 1); setLoading(true); }} />
     {selected && <ActivityModal key={selected.id} row={selected} onClose={() => setSelected(null)} onSave={save} />}
   </section>;
@@ -449,7 +473,7 @@ function LeaderboardTable({ refresh }: { refresh: number }) {
       </select>
     </label>
     {error && <p role="alert" className="admin-error">{error}</p>}
-    {!boardEntries && !error && <p role="status">Loading standings…</p>}
+    {!boardEntries && !error && <p className="admin-loading" role="status">Loading standings…</p>}
     {boardEntries && <>
       {!boards && <button className="admin-button" onClick={async () => {
         try { setComparison({ key: comparisonKey, data: await getJson<Standings>(`/api/admin/leaderboard?country=${encodeURIComponent(country)}`) }); }
@@ -476,7 +500,7 @@ function LeaderboardTable({ refresh }: { refresh: number }) {
         </tr>)}</tbody>
       </table></div>
       {!entries.length && <p className="admin-note">{search ? "No denominations match this search." : "No standings for this selection."}</p>}
-      <Pager page={page} hasNext={(page + 1) * ADMIN_PAGE_SIZE < entries.length} onPrev={() => setPage(p => p - 1)} onNext={() => setPage(p => p + 1)} />
+      <Pager page={page} hasNext={(page + 1) * ADMIN_PAGE_SIZE < entries.length} onJump={p => setPage(Math.max(0, Math.min(p, Math.ceil(entries.length / ADMIN_PAGE_SIZE) - 1)))} onPrev={() => setPage(p => p - 1)} onNext={() => setPage(p => p + 1)} />
     </>}
     {selected && <Modal title="Leaderboard details" onClose={() => setSelected(null)}>
       <dl className="admin-details"><dt>Denomination</dt><dd>{selected.name}</dd><dt>Rank</dt><dd>#{selected.rank}</dd>
@@ -562,10 +586,12 @@ function PlayerTable({ refresh }: { refresh: number }) {
         <td>{p.name || "Anonymous"}</td>
         <td><button className="table-link" onClick={() => setSelected(p)}>{p.church}</button></td>
           <td>{p.country}</td><td>{p.level}</td><td>{p.xp?.toLocaleString() ?? "—"}</td><td>{p.referrals ?? "—"}</td></tr>)}</tbody></table></div>
-    {loadedKey !== requestKey && <p role="status">Loading profiles…</p>}
+    {loadedKey !== requestKey && <p className="admin-loading" role="status">Loading profiles…</p>}
     {loadedKey === requestKey && !error && !rows.length && <p className="admin-note">No matching profiles loaded.</p>}
     {loadedKey === requestKey && next && rows.length < ADMIN_PAGE_SIZE && <p className="admin-note">More records may match on the next page.</p>}
-    <Pager page={page} hasNext={Boolean(next) && loadedKey === requestKey && search.trim() === query} onPrev={() => { setPage((p) => p - 1); setRows([]); setNext(""); }}
+    <Pager page={page} hasNext={Boolean(next) && loadedKey === requestKey && search.trim() === query} onJump={p => { if (p < tokens.length) { setPage(p); setRows([]); setNext(""); return; }
+      void pageTokens(tokens, p, token => { const params = new URLSearchParams({ pageToken: token, search: query, country }); return getJson<{ players: Player[]; nextPageToken: string }>(`/api/admin/players?${params}`); })
+        .then(nextTokens => { if (nextTokens.length > p) { setTokens(nextTokens); setPage(p); setRows([]); setNext(""); } }).catch(err => setError(err instanceof Error ? err.message : "Could not load profiles.")); }} onPrev={() => { setPage((p) => p - 1); setRows([]); setNext(""); }}
       onNext={() => { setTokens((t) => [...t.slice(0, page + 1), next]); setPage((p) => p + 1); setRows([]); setNext(""); }} />
     {selected && <Modal title="Player profile" onClose={() => setSelected(null)}><dl className="admin-details">
       <dt>Player ID</dt><dd className="break-all">{selected.uid}</dd><dt>Name</dt><dd>{selected.name || "Anonymous"}</dd><dt>Church</dt><dd>{selected.church}</dd>

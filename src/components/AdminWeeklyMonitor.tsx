@@ -36,7 +36,7 @@ export default function AdminWeeklyMonitor({ refresh }: { refresh: number }) {
       </label>
     </div>
     {error && <p className="admin-error" role="alert">{error}</p>}
-    {!report && !error && <p role="status">Loading weekly results…</p>}
+    {!report && !error && <p className="admin-loading" role="status">Loading weekly results…</p>}
     {report && <>
       <p className="admin-note">{report.finalized ? "Finalized weekly results" : "Live standings · refreshes every minute"} · Resets at the end of Saturday</p>
       <div className="admin-stats audience-stats">

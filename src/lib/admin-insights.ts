@@ -1,5 +1,6 @@
 import { firestore } from "./admin-firestore";
 import { firestoreTransport } from "./firestore-transport";
+import { normalizeCountry } from "./locations";
 
 type Field = { stringValue?: string; integerValue?: string; booleanValue?: boolean; timestampValue?: string };
 type Doc = { name: string; fields: Record<string, Field> };
@@ -40,14 +41,17 @@ export async function tableInsights(kind: string, params: URLSearchParams) {
   const level = params.get("level") ?? "";
   const matches = docs.filter(d => {
     const f = d.fields;
-    return (!country || str(f,"country") === country)
+    return (!country || normalizeCountry(str(f,"country")) === normalizeCountry(country))
       && (!mode || str(f,"mode") === mode)
       && (!status || (f.voided?.booleanValue === true) === (status === "voided"))
       && (!level || (str(f,"level") || "legacy") === level)
       && (!search || [d.name, ...["uid","displayName","denomName","country"].map(k => str(f,k))].some(v => v.toLowerCase().includes(search)));
   });
   return { total: docs.length, matching: matches.length,
-    countries: options(docs.map(d => str(d.fields,"country"))),
+    countries: options(docs.map(d => str(d.fields,"country")).filter(Boolean).map(value => {
+      const canonical = normalizeCountry(value);
+      return value.length === 2 ? canonical.replace(/\b\w/g, c => c.toUpperCase()) : value;
+    })),
     modes: options(docs.map(d => str(d.fields,"mode"))),
     levels: options(docs.map(d => str(d.fields,"level") || "legacy")),
     statuses: options(docs.map(d => d.fields.voided?.booleanValue ? "voided" : "active")) };

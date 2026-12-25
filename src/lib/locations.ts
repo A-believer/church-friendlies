@@ -4,3 +4,15 @@ const names = new Intl.DisplayNames(["en"], { type: "region" });
 const preferred = ["NG", "GH", "KE", "ZA", "CM", "BJ", "TG", "UG"];
 export const COUNTRIES = [...new Set([...preferred, ...codes])]
   .map((code) => names.of(code) ?? code);
+
+const countryNames = new Map<string, string>();
+for (const code of codes) {
+  const name = names.of(code) ?? code;
+  countryNames.set(code.toLowerCase(), name.toLowerCase());
+  countryNames.set(name.toLowerCase(), name.toLowerCase());
+}
+/** Makes older ISO country codes and current display names compare the same. */
+export function normalizeCountry(value: string) {
+  const normalized = value.trim().toLowerCase();
+  return countryNames.get(normalized) ?? normalized;
+}

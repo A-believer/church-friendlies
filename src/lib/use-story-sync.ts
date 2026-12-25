@@ -23,7 +23,10 @@ export function useStorySync(progress: StoryProgress | null, setProgress: Dispat
         if (!res.ok) throw Error();
         const data = await res.json() as { progress: StoryProgress; profileId: string };
         if (cancelled) return;
-        setProgress(old => old ? mergeStoryProgress(data.progress, old) : data.progress);
+        const merged = mergeStoryProgress(data.progress, progress);
+        try { localStorage.setItem(STORY_STORAGE, JSON.stringify(merged)); } catch {}
+        setProgress(merged);
+        window.dispatchEvent(new Event("scripture-progress-change"));
         setProfileId(data.profileId); setReady(true); setStatus("Connected");
       } catch { if (!cancelled) setStatus("Offline · saved on device"); }
     })();

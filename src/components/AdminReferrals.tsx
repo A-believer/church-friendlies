@@ -73,7 +73,7 @@ export default function AdminReferrals({ refresh }: { refresh: number }) {
     <div><p className="admin-eyebrow">Referral management</p><h3 className="text-xl font-black">Referrals</h3></div>
     {error && <p role="alert" className="admin-error">{error}</p>}
     {notice && <p role="status">{notice}</p>}
-    {!data && <p>Loading referral data…</p>}
+    {!data && <p className="admin-loading" role="status">Loading referral data…</p>}
     {data && <>
       <form className="grid gap-3" onSubmit={e => { e.preventDefault(); prepare({ action: "settings", target: "global", settings }); }}>
         <h4 className="font-black">Program settings</h4>

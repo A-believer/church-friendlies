@@ -128,7 +128,7 @@ export default function QuestionManager({ refresh }: { refresh: number }) {
           </select>
         </label>
       </div>
-      {loading && <p role="status">Loading questions…</p>}
+      {loading && <p className="admin-loading" role="status">Loading questions…</p>}
       {!loading && <p className="admin-note">{filtered.length.toLocaleString()} questions</p>}
       <div className="question-list">
         {filtered.slice(currentPage * pageSize, (currentPage + 1) * pageSize).map(q => <article key={q.id} className="question-list-item">

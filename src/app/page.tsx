@@ -81,12 +81,13 @@ export default function Home() {
         <section id="game-modes" aria-labelledby="game-heading" className="home-games">
           <div className="section-heading">
             <h2 id="game-heading">Choose a game</h2>
-            <InfoButton title="Game modes">Quiz rounds include five questions. Story Mode lets you explore illustrated Bible chapters and build mastery.</InfoButton>
+            <InfoButton title="Game modes">Quiz rounds include five questions. Party mode brings up to nine friends together for Quickfire, team play and a race for the crown. Story Mode lets you explore illustrated Bible chapters and build mastery.</InfoButton>
           </div>
           <div className="home-game-grid">
             <ModeCard href="/daily" icon="daily" title="Daily challenge" description="Play today’s five questions." />
             <ModeCard href="/solo" icon="book" title="Solo Walk" description="Practice at your own pace." />
             <ModeCard href="/battle" icon="rivals" title="Church Battle" description="Challenge a friend or find a player." />
+            <ModeCard href="/party" icon="party" title="Party mode" description="Gather your friends for Quickfire, Team Rally and a race for the crown." />
             <ModeCard href="/story" icon="trails" title="Scripture Trails" description="Explore illustrated Bible stories and unlock your next lesson." />
           </div>
         </section>
@@ -98,7 +99,7 @@ export default function Home() {
   </MotionConfig>;
 }
 
-function ModeCard({ href, icon, title, description }: { href: string; icon: "daily" | "book" | "rivals" | "trails"; title: string; description: string }) {
+function ModeCard({ href, icon, title, description }: { href: string; icon: "daily" | "book" | "rivals" | "party" | "trails"; title: string; description: string }) {
   return <motion.div whileHover={{ y: -4 }} whileTap={{ scale: 0.98 }} transition={{ type: "spring", stiffness: 340, damping: 24 }}>
     <Link href={href} className={`home-game-tile tile-${icon}`}>
       {icon === "trails" ? <TrailArt kind="trails" /> : <GameModeArt mode={icon} />}

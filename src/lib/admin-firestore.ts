@@ -4,6 +4,7 @@ import { ADMIN_PAGE_SIZE } from "./admin-pagination";
 import { firestoreTransport } from "./firestore-transport";
 import { xpProgress } from "./player-xp";
 import { LEVEL_INFO, type Difficulty } from "./questions";
+import { normalizeCountry } from "./locations";
 
 type Value = { stringValue?: string; integerValue?: string; booleanValue?: boolean; timestampValue?: string; arrayValue?: { values?: Value[] } };
 type FireDocument = { name: string; fields: Record<string, Value>; updateTime: string };
@@ -140,7 +141,7 @@ export async function listActivities(pageToken = "", sort: ActivitySort = "creat
   filter = "", country = "", status = "", level = "", search = "") {
   const page = await filteredDocuments("/activities", `${sort} ${direction}`, pageToken, doc => {
     const row = decode(doc);
-    return (!filter || row.mode === filter) && (!country || row.country === country)
+    return (!filter || row.mode === filter) && (!country || normalizeCountry(row.country) === normalizeCountry(country))
       && (!status || row.voided === (status === "voided")) && (!level || (row.level ?? "legacy") === level)
       && includesSearch([row.id, row.uid, row.denomName, row.country], search);
   }, Boolean(filter || country || status || level || search));
@@ -168,7 +169,6 @@ export async function adminLeaderboard(country = "") {
     do {
       const query = {
         from: [{ collectionId: "activities" }],
-        where: { fieldFilter: { field: { fieldPath: "country" }, op: "EQUAL", value: { stringValue: country } } },
         orderBy: [{ field: { fieldPath: "__name__" }, direction: "ASCENDING" }],
         limit: 300,
         ...(last ? { startAt: { values: [{ referenceValue: last }], before: false } } : {}),
@@ -177,6 +177,7 @@ export async function adminLeaderboard(country = "") {
       const docs = data.flatMap((item) => item.document ? [item.document] : []);
       for (const doc of docs) {
         const f = doc.fields;
+        if (normalizeCountry(f.country?.stringValue ?? "") !== normalizeCountry(country)) continue;
         if (f.voided?.booleanValue || !["2", "3", "4", "5", "6"].includes(f.scoringVersion?.integerValue ?? "")) continue;
         const key = f.denomKey?.stringValue;
         if (!key) continue;
@@ -406,7 +407,7 @@ async function buildGameReport() {
 }
 export async function listPlayers(pageToken = "", search = "", country = "") {
   const data = await filteredDocuments("/players", "updatedAt desc", pageToken, d =>
-    (!country || d.fields.country?.stringValue === country) &&
+    (!country || normalizeCountry(d.fields.country?.stringValue ?? "") === normalizeCountry(country)) &&
     includesSearch([d.name.split("/").at(-1), d.fields.displayName?.stringValue, d.fields.denomName?.stringValue, d.fields.country?.stringValue], search), Boolean(search || country));
   const players = await Promise.all(data.rows.map(async d => {
     const uid = d.name.split("/").at(-1)!;
@@ -525,7 +526,7 @@ async function buildGraphicLeaderboard(board: StandingKey, country: string) {
     for (const doc of docs) {
       const f = doc.fields;
       const version = Number(f.scoringVersion?.integerValue ?? 1);
-      if (f.voided?.booleanValue || ![2, 3, 4, 5, 6].includes(version) || (country && f.country?.stringValue !== country)) continue;
+      if (f.voided?.booleanValue || ![2, 3, 4, 5, 6].includes(version) || (country && normalizeCountry(f.country?.stringValue ?? "") !== normalizeCountry(country))) continue;
       const key = f.denomKey?.stringValue;
       if (!key) continue;
       const weight = version === 3 ? (({ easy: 1, medium: 2, hard: 3, expert: 4 } as Record<string, number>)[f.level?.stringValue ?? "easy"] ?? 1) : 1;
@@ -555,7 +556,7 @@ async function buildAdminStandings(country: string): Promise<Standings> {
     for (const doc of page.documents ?? []) {
       const f = doc.fields;
       const version = Number(f.scoringVersion?.integerValue ?? 1);
-      if (f.voided?.booleanValue || ![2, 3, 4, 5, 6].includes(version) || (country && f.country?.stringValue !== country)) continue;
+      if (f.voided?.booleanValue || ![2, 3, 4, 5, 6].includes(version) || (country && normalizeCountry(f.country?.stringValue ?? "") !== normalizeCountry(country))) continue;
       const key = f.denomKey?.stringValue;
       const mode = f.mode?.stringValue;
       const level = f.level?.stringValue;

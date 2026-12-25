@@ -6,8 +6,13 @@ import type { Difficulty } from "./questions";
 export function lawQuestions(bookId: string, index: number, level: Difficulty): StoryQuestion[] {
   const book = stories.find(s => s.id === bookId)!;
   const chapter = book.chapters[index];
-  const scene = storyScenes(chapter)[0];
-  const others = book.chapters.filter((_, i) => i !== index);
+  const currentScenes = storyScenes(chapter);
+  const firstScene = currentScenes[0];
+  const scene = firstScene;
+  const middleScene = currentScenes[Math.floor((currentScenes.length - 1) / 2)];
+  const closingScene = currentScenes[currentScenes.length - 1];
+  const withinBook = book.chapters.filter((_, i) => i !== index);
+  const others = withinBook.length ? withinBook : stories.filter(s => s.id !== bookId).flatMap(s => s.chapters).slice(0, 8);
   const distract = (values: string[], correct: string, n: number) => {
     const unique = [...new Set(values.filter(v => v !== correct))];
     const wrong = [0, 1, 2].map(i => unique[(index * 3 + n + i) % unique.length]);
@@ -15,8 +20,9 @@ export function lawQuestions(bookId: string, index: number, level: Difficulty): 
     const shift = (index + n) % 4;
     return { options: [...options.slice(shift), ...options.slice(0, shift)], correct: (4 - shift) % 4 };
   };
-  const refs = others.map(c => genesisReference(c));
-  const events = others.map(c => storyScenes(c)[0].passage);
+  const allScenes = [...others.flatMap(c => storyScenes(c)), ...currentScenes];
+  const refs = allScenes.map(s => s.reference);
+  const events = allScenes.map(s => s.passage);
   const lessons = others.map(c => c.theme);
   const make = (prompt: string, answer: string, pool: string[], explanation: string, n: number): StoryQuestion =>
     ({ prompt, ...distract(pool, answer, n), explanation });
@@ -37,19 +43,19 @@ export function lawQuestions(bookId: string, index: number, level: Difficulty): 
     const titles = others.map(c => c.title);
     switch (level) {
       case "easy":
-        first = [make(`What happens in ${ref}?`, scene.passage, events, chapter.theme, 0),
+        first = [make(`What happens in ${firstScene.reference}?`, firstScene.passage, events, firstScene.insight, 0),
           make(`Which story is found in ${ref}?`, chapter.title, titles, scene.passage, 1),
-          make(`Where does this account appear? “${scene.passage}”`, ref, refs, chapter.theme, 2)];
+          make(`Which passage describes this event? “${closingScene.passage}”`, closingScene.reference, refs, closingScene.insight, 2)];
         break;
       case "medium":
-        first = [make(`Which passage describes “${scene.passage}”?`, ref, refs, chapter.theme, 0),
-          make(`Which account belongs to “${chapter.title}”?`, scene.passage, events, ref, 1),
-          make(`Which theme accompanies ${ref}?`, chapter.theme, lessons, scene.passage, 2)];
+        first = [make(`Where in the account does this happen? “${firstScene.passage}”`, firstScene.reference, refs, firstScene.insight, 0),
+          make(`Which observation fits the event in ${middleScene.reference}?`, middleScene.insight, allScenes.map(s => s.insight), middleScene.passage, 1),
+          make(`Which event best describes the closing movement of ${ref}?`, closingScene.passage, events, closingScene.insight, 2)];
         break;
       case "apologist":
-        first = [make(`Which observation is supported by ${ref}?`, chapter.theme, lessons, scene.passage, 0),
-          make(`Which event supports this observation? “${chapter.theme}”`, scene.passage, events, ref, 1),
-          make(`Which passage provides evidence for “${chapter.theme}”?`, ref, refs, scene.passage, 2)];
+        first = [make(`Which observation is supported by ${firstScene.reference}?`, firstScene.insight, allScenes.map(s => s.insight), firstScene.passage, 0),
+          make(`Which event supports this observation? “${middleScene.insight}”`, middleScene.passage, events, middleScene.reference, 1),
+          make(`Which passage provides evidence for “${closingScene.insight}”?`, closingScene.reference, refs, closingScene.passage, 2)];
         break;
       case "hard":
         first = [make(`Which theme best connects the material in “${chapter.title}”?`, chapter.theme, lessons, ref, 0),
@@ -65,6 +71,6 @@ export function lawQuestions(bookId: string, index: number, level: Difficulty): 
   }
   return [...first,
     make(`Which theme connects the material in ${genesisReference(chapter)}?`, chapter.theme, lessons, scene.passage, 3),
-    make(`Which event best supports “${chapter.theme}”?`, scene.passage, events, genesisReference(chapter), 4),
+    make(`Which event best supports “${chapter.theme}”?`, closingScene.passage, events, genesisReference(chapter), 4),
   ];
 }

@@ -3,6 +3,7 @@ import { EXTRA_QUESTIONS } from "./additional-questions";
 import { ADVANCED_QUESTIONS } from "./advanced-questions";
 import { STORY_QUESTIONS } from "./story-questions";
 import { FAITH_QUESTIONS } from "./faith-questions";
+import { LEARNING_QUESTIONS } from "./learning-questions";
 
 import type { Question } from "./questions";
 import { reviseLowerQuestions } from "./question-revisions";
@@ -118,4 +119,5 @@ export const QUESTIONS: Question[] = [
   ]),
   ...COMPLEX_QUESTIONS,
   ...EXPANSION_QUESTIONS.filter(q => q.difficulty !== "easy" && q.difficulty !== "medium"),
+  ...LEARNING_QUESTIONS,
 ];

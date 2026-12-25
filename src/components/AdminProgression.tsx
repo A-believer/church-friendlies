@@ -28,7 +28,7 @@ export default function AdminProgression({ refresh }: { refresh: number }) {
   ] as const;
   return <section className="admin-panel grid gap-4">
     <div><p className="admin-eyebrow">Player progression</p><h3 className="text-xl font-black">XP & referrals</h3></div>
-    {loading && <p role="status">Loading progression…</p>}
+    {loading && <p className="admin-loading" role="status">Loading progression…</p>}
     {error && <div role="alert" className="admin-error"><p>{error}</p>
       <button className="admin-button" onClick={() => { setLoading(true); setRetry(n => n + 1); }}>Retry</button></div>}
     {data && <>

@@ -224,7 +224,7 @@ export default function SocialGraphics({ refresh }: { refresh: number }) {
       </div>
       <div className="social-preview">
         {error && <p role="alert" className="admin-error">{error}</p>}
-        {!graphic && !error && <p role="status">Loading preview…</p>}
+        {!graphic && !error && <p className="admin-loading" role="status">Loading preview…</p>}
         <canvas ref={canvas} width={1080} height={1920} hidden={!graphic}
           aria-label={graphic ? `${graphic.title}. ${graphic.rows.map(r => `${r.label}: ${r.value}`).join(". ")}` : "Graphic preview"} role="img" />
         {graphic && <p className="admin-note">Updated {new Date(graphic.updated).toLocaleString()}</p>}

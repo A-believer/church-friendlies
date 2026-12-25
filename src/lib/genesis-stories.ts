@@ -30,6 +30,7 @@ const arcs: [number, number, string, string][] = [
 export type GenesisStory = {
   id: string; title: string; start: number; end: number; theme: string; book?: string;
   scenes: { chapter: number; title: string; passage: string; insight: string }[];
+  passageScenes?: { reference: string; passage: string; insight: string }[];
 };
 const detailedScenes: Record<number, [string, string, string][]> = {
   22: [
@@ -55,6 +56,7 @@ const detailedScenes: Record<number, [string, string, string][]> = {
 };
 export function storyScenes(story: GenesisStory) {
   if (story.book && story.book !== "Genesis") {
+    if (story.passageScenes?.length) return story.passageScenes;
     return [{ reference: genesisReference(story), passage: story.scenes[0].passage, insight: story.scenes[0].insight }];
   }
   const detail = story.start === story.end ? detailedScenes[story.start] : undefined;

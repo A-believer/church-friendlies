@@ -1,4 +1,4 @@
-type Mode = "daily" | "book" | "rivals";
+type Mode = "daily" | "book" | "rivals" | "party";
 
 function Sparkle({ x, y, color, size = 8 }: { x: number; y: number; color: string; size?: number }) {
   return <path transform={`translate(${x} ${y}) scale(${size / 8})`}
@@ -7,7 +7,16 @@ function Sparkle({ x, y, color, size = 8 }: { x: number; y: number; color: strin
 
 export default function GameModeArt({ mode }: { mode: Mode }) {
   return <svg className="game-mode-art" viewBox="0 0 160 112" aria-hidden="true" focusable="false">
-    {mode === "daily" ? <>
+    {mode === "party" ? <>
+      <ellipse cx="81" cy="64" rx="54" ry="39" fill="#f1a53c" opacity=".2" />
+      <circle cx="80" cy="58" r="31" fill="#fff0bb" stroke="#9a5260" strokeWidth="3" />
+      <path d="m63 55 7-17 10 10 10-10 8 17v16H63Z" fill="#f2b83f" stroke="#9a5260" strokeWidth="3" strokeLinejoin="round" />
+      <circle cx="70" cy="57" r="2.5" fill="#70435f" /><circle cx="90" cy="57" r="2.5" fill="#70435f" />
+      <path d="M72 65q8 8 16 0" fill="none" stroke="#70435f" strokeWidth="2.5" strokeLinecap="round" />
+      <circle cx="38" cy="55" r="15" fill="#9a75ce" stroke="#49386e" strokeWidth="2.5" /><circle cx="122" cy="55" r="15" fill="#f18c6d" stroke="#854558" strokeWidth="2.5" />
+      <path d="M22 95q2-22 18-22t18 22M106 95q2-22 18-22t18 22" fill="#a28be0" stroke="#49386e" strokeWidth="2.5" /><path d="M106 95q2-22 18-22t18 22" fill="#f2a18b" stroke="#854558" strokeWidth="2.5" />
+      <Sparkle x={26} y={23} color="#f3b83f" size={9} /><Sparkle x={135} y={22} color="#ac78da" size={8} /><Sparkle x={137} y={91} color="#f17d70" size={7} />
+    </> : mode === "daily" ? <>
       <circle cx="82" cy="57" r="43" fill="#ffbd58" opacity=".24" />
       <path d="M108 34a18 18 0 1 0-30 13" fill="#ffd36c" stroke="#e88232" strokeWidth="2" />
       <g stroke="#e88232" strokeWidth="3" strokeLinecap="round"><path d="M95 10V4m17 13 5-5m2 22h7m-50-17-5-5" /></g>

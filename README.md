@@ -115,6 +115,16 @@ Run `npm run test:questions` to validate counts, IDs, answer options and selecti
 Five 1080 × 1920 PNGs, a silent vertical MP4 and posting captions are in `public/promos/vertical`. Run `npm run render:vertical` to regenerate the artwork and video.
 # church-friendlies
 
+## Party mode
+
+Party mode supports both a shared-device gathering and a live room for three to nine people on their own devices. Open **Party mode** from the home screen and choose how to play. For an online game, the host creates a room and shares its six-character code or invite link; friends enter a name and join. The host starts once at least three people are in the lobby. Players can rejoin an active room from its link after refreshing their browser.
+
+- **Quickfire:** everyone takes one five-question turn. The highest score wins.
+- **Team Rally:** players alternate between Team Lantern and Team Flame. Their five-question scores add to their team total.
+- **Crown Chase:** everyone takes a turn, then the highest individual score claims the crown.
+
+Online rounds show the same timed question to everyone, lock each answer once submitted, and reveal the answer after everyone responds or time runs out. Hosts can pause, resume, remove lobby players, end a round or start a rematch. Rematch results stay in the room history while the room remains available. Party scores do not add guests to church standings. Secure online rooms use the same Firebase service-account configuration as the secure game API.
+
 ### NKJV review
 
 Passage links open the NKJV on Bible Gateway. Questions use original wording and references. A licensed NKJV dataset is required for a full wording and factual review.

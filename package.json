@@ -13,6 +13,7 @@
     "test:push": "node scripts/validate-push-reminders.cjs",
     "test:quiz-ux": "node scripts/validate-quiz-ux.cjs",
     "test:story-challenge": "node scripts/validate-story-challenge.cjs",
+    "check:scripture-trails": "node scripts/validate-scripture-trails.cjs",
     "start": "next start",
     "lint": "eslint",
     "test:questions": "node scripts/validate-questions.cjs",

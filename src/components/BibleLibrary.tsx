@@ -11,7 +11,7 @@ export function LibraryHome() {
       <TrailArt kind={i === 0 ? "old" : "new"}/><div className="trail-card-copy"><h2>{t.title}</h2>
       <p>{t.sections.reduce((a,s) => a+s.books.length,0)} books · {t.sections.length} sections</p>
       <span className="trail-go">{t.sections.some(s => s.books.some(b => stories.some(x => x.title === b))) ? "Explore" : "Coming soon · Browse"} <StoryIcon name="arrow" size={18}/></span></div></Link>)}</div>
-    <p className="trail-availability-note">The Law books are ready to play. More sections are coming soon.</p>
+    <p className="trail-availability-note">All 66 books are ready to play. Complete each section to unlock the next one.</p>
   </div>;
 }
 
