@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import QuizRunner, { type AnswerResult } from "@/components/QuizRunner";
 import TopBar from "@/components/TopBar";
 import GameMenuLink from "@/components/GameMenuLink";
@@ -35,11 +36,12 @@ const MODE_INFO: Record<Mode, { icon: string; name: string; tag: string; descrip
   crown: { icon: "👑", name: "Crown Chase", tag: "ONE CROWN · ONE WINNER", description: "Everyone takes the same five-question challenge. Top the live leaderboard and claim the crown.", color: "rose" },
 };
 
-export default function PartyPage() {
+export default function PartyPage({ initialMode = "quickfire", initialRoomCode = "" }: { initialMode?: Mode; initialRoomCode?: string }) {
+  const router = useRouter();
   const { profile, loaded } = useProfile();
   const { level: playerLevel } = usePlayerLevel();
   const [phase, setPhase] = useState<"setup" | "ready" | "playing" | "results">("setup");
-  const [mode, setMode] = useState<Mode>("quickfire");
+  const [mode] = useState<Mode>(initialMode);
   const [level, setLevel] = useState<Difficulty>("easy");
   const [guests, setGuests] = useState<Guest[]>([]);
   const [draft, setDraft] = useState("");
@@ -77,6 +79,19 @@ export default function PartyPage() {
     if (invited && /^[A-HJ-NP-Z2-9]{6}$/i.test(invited)) timer = setTimeout(() => { setRoomCode(invited.toUpperCase()); setPlayStyle("online"); }, 0);
     return () => clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (!initialRoomCode || !/^[A-HJ-NP-Z2-9]{6}$/i.test(initialRoomCode)) return;
+    let active = true;
+    void partyRequest<RemoteParty>({ action: "state", code: initialRoomCode.toUpperCase() }).then(async current => {
+      if (!active) return;
+      updateRemote(current); setRoomCode(current.code); setMyUid((await ensureSignedIn()).uid);
+    }).catch(e => { if (active) {
+      setRoomCode(initialRoomCode.toUpperCase()); setPlayStyle("online");
+      setError(e instanceof Error && e.message.includes("Join this party before opening") ? "Enter your name and join this room." : e instanceof Error ? e.message : "Could not reopen this room.");
+    } });
+    return () => { active = false; };
+  }, [initialRoomCode]);
 
   useEffect(() => {
     if (!room?.code) return;
@@ -151,7 +166,7 @@ export default function PartyPage() {
     try {
       const created = await partyRequest<RemoteParty>({ action: "create", name: playerName || profile?.displayName || "Host", mode, level });
       updateRemote(created); setRoomCode(created.code); setMyUid((await ensureSignedIn()).uid);
-      const url = new URL(window.location.href); url.search = `?room=${created.code}`; window.history.replaceState(null, "", url);
+      router.replace(`/party/room/${created.code}`);
     } catch (e) { setError(e instanceof Error ? e.message : "Could not create the party room."); }
     finally { setRemoteBusy(false); }
   }
@@ -161,7 +176,7 @@ export default function PartyPage() {
     try {
       const joined = await partyRequest<RemoteParty>({ action: "join", code: roomCode.trim().toUpperCase(), name: playerName || profile?.displayName || "Player" });
       updateRemote(joined); setRoomCode(joined.code); setMyUid((await ensureSignedIn()).uid);
-      const url = new URL(window.location.href); url.search = `?room=${joined.code}`; window.history.replaceState(null, "", url);
+      router.replace(`/party/room/${joined.code}`);
     } catch (e) { setError(e instanceof Error ? e.message : "Could not join the party room."); }
     finally { setRemoteBusy(false); }
   }
@@ -176,11 +191,11 @@ export default function PartyPage() {
     if (!room) return;
     try { await partyRequest({ action: "leave", code: room.code }); } catch { /* the room may already have expired */ }
     setRoom(null); setError("");
-    const url = new URL(window.location.href); url.search = ""; window.history.replaceState(null, "", url);
+    router.replace(`/party/mode/${room.mode}`);
   }
   async function shareRoom() {
     if (!room) return;
-    const url = new URL(`/party?room=${room.code}`, window.location.origin).toString();
+    const url = new URL(`/party/room/${room.code}`, window.location.origin).toString();
     try {
       if (navigator.share) await navigator.share({ title: "Join my FaithClash party", text: `Join my party with code ${room.code}`, url });
       else { await navigator.clipboard.writeText(url); setShareNote("Invite link copied!"); setTimeout(() => setShareNote(""), 2400); }
@@ -253,9 +268,9 @@ export default function PartyPage() {
         <div className="party-style-switch" role="group" aria-label="How do you want to play?"><button className={playStyle === "shared" ? "selected" : ""} onClick={() => setPlayStyle("shared")}>📱 Same device <small>Pass and play</small></button><button className={playStyle === "online" ? "selected" : ""} onClick={() => setPlayStyle("online")}>🌐 Online room <small>Everyone on their own device</small></button></div>
 
         <section className="party-section"><div className="party-section-heading"><div><span className="party-kicker">CHOOSE YOUR VIBE</span><h2>Pick a party game</h2></div><span className="party-count-pill">{Object.keys(MODE_INFO).length} MODES</span></div>
-          <div className="party-mode-grid">{(Object.keys(MODE_INFO) as Mode[]).map((key, i) => { const item = MODE_INFO[key]; return <motion.button key={key} type="button" onClick={() => setMode(key)} aria-pressed={mode === key} className={`party-mode-card party-${item.color} ${mode === key ? "is-selected" : ""}`} whileHover={{ y: -3 }} whileTap={{ scale: .98 }}>
+          <div className="party-mode-grid">{(Object.keys(MODE_INFO) as Mode[]).map((key, i) => { const item = MODE_INFO[key]; return <Link key={key} href={`/party/mode/${key}`} aria-current={mode === key ? "page" : undefined} className={`party-mode-card party-${item.color} ${mode === key ? "is-selected" : ""}`}>
             <span className="party-mode-number">0{i + 1}</span><span className="party-mode-icon">{item.icon}</span><span className="party-mode-tag">{item.tag}</span><strong>{item.name}</strong><span className="party-mode-description">{item.description}</span><span className="party-mode-check">{mode === key ? "✓ Ready to play" : "Select this game"}</span>
-          </motion.button>; })}</div>
+          </Link>; })}</div>
         </section>
 
         {playStyle === "shared" ? <section className="party-section party-roster-section"><div className="party-section-heading"><div><span className="party-kicker">MAKE IT A CREW</span><h2>Your players <span className="party-roster-count">{guests.length + 1}/9</span></h2></div><span className="party-host-pill">YOU’RE HOST ✨</span></div>

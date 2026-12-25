@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { denominationRank } from "@/lib/leaderboard";
 import { savePlayerProfile } from "@/lib/player-profile";
 import { firebaseConfigured } from "@/lib/firebase";
@@ -60,5 +61,6 @@ export default function MyDenominationRank({ profile }: { profile: Profile }) {
           : weekly ? "Play to move your church up the standings." : "Play a scored round to join the weekly standings."}</p></div>
       <span className="race-clock" aria-label="Time left this week">{remaining} left</span>
     </div>}
+    <Link href="/leaderboard" className="standing-leaderboard-link">View weekly leaderboard <span aria-hidden>↗</span></Link>
   </section>;
 }

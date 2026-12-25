@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import BrandMark from "@/components/BrandMark";
 import { DonateButton } from "@/components/AppSupport";
 import GameStatsPanel from "@/components/GameStatsPanel";
@@ -65,7 +66,7 @@ async function pageTokens<T extends { nextPageToken: string }>(known: string[], 
   return result;
 }
 
-export default function AdminPage() {
+export default function AdminPage({ sectionKey = "overview" }: { sectionKey?: string }) {
   const [auth, setAuth] = useState<"checking" | "signedOut" | "signedIn">("checking");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -117,7 +118,7 @@ export default function AdminPage() {
         onChange={(e) => setPassword(e.target.value)} className="admin-input" />
       <button disabled={busy} className="admin-primary">Sign in</button>
     </form>}
-    {auth === "signedIn" && <Dashboard onLogout={() => void logout()} />}
+    {auth === "signedIn" && <Dashboard sectionKey={sectionKey} onLogout={() => void logout()} />}
   </div>;
 }
 
@@ -150,32 +151,14 @@ function SectionIcon({ name }: { name: typeof sections[number]["icon"] }) {
   return <svg aria-hidden width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]} /></svg>;
 }
 
-function Dashboard({ onLogout }: { onLogout: () => void }) {
+function Dashboard({ sectionKey, onLogout }: { sectionKey: string; onLogout: () => void }) {
+  const router = useRouter();
   const [day, setDay] = useState(today);
-  const [tab, setTab] = useState<Section>("overview");
-  const [compactNav, setCompactNav] = useState(false);
+  const tab = (sections.some(section => section.key === sectionKey) ? sectionKey : "overview") as Section;
   const [collapsed, setCollapsed] = useState(false);
-  useEffect(() => {
-    const sync = () => {
-      const section = new URL(window.location.href).searchParams.get("section");
-      setTab(sections.find(s => s.key === section)?.key ?? "overview");
-    };
-    sync(); window.addEventListener("popstate", sync);
-    return () => window.removeEventListener("popstate", sync);
-  }, []);
   function navigate(section: Section) {
-    setTab(section);
-    const url = new URL(window.location.href);
-    if (section === "overview") url.searchParams.delete("section"); else url.searchParams.set("section", section);
-    window.history.pushState(null, "", url);
+    router.push(section === "overview" ? "/admin" : `/admin/${section}`);
   }
-  useEffect(() => {
-    const media = window.matchMedia("(max-width: 850px)");
-    const update = () => setCompactNav(media.matches);
-    update();
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
   const [report, setReport] = useState<Report | null>(null);
   const [reportError, setReportError] = useState("");
   const [visitTokens, setVisitTokens] = useState([""]);
@@ -211,26 +194,16 @@ function Dashboard({ onLogout }: { onLogout: () => void }) {
       </div>
     </div>
     <div className={`admin-workspace ${collapsed ? "nav-collapsed" : ""}`}>
-    <div className="admin-navigation" role="tablist" aria-label="Dashboard sections" aria-orientation={compactNav ? "horizontal" : "vertical"}>
+    <nav className="admin-navigation" aria-label="Admin pages">
       <button className="admin-collapse admin-button" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}>{collapsed ? "»" : "« Workspace"}</button>
-      {sections.map((section, index) => <button key={section.key} type="button" role="tab" data-section={section.key} id={`admin-tab-${section.key}`}
-        aria-selected={tab === section.key} aria-controls="admin-tab-panel" tabIndex={tab === section.key ? 0 : -1}
-        onKeyDown={e => {
-          const previous = compactNav ? "ArrowLeft" : "ArrowUp";
-          const next = compactNav ? "ArrowRight" : "ArrowDown";
-          if (![previous, next, "Home", "End"].includes(e.key)) return;
-          e.preventDefault();
-          const target = e.key === "Home" ? 0 : e.key === "End" ? sections.length - 1
-            : (index + (e.key === next ? 1 : -1) + sections.length) % sections.length;
-          navigate(sections[target].key);
-          document.getElementById(`admin-tab-${sections[target].key}`)?.focus();
-        }}
-        onClick={() => navigate(section.key)} className="admin-nav-item" title={section.label} aria-label={section.label}>
+      {sections.map((section) => <Link key={section.key} href={section.key === "overview" ? "/admin" : `/admin/${section.key}`} data-section={section.key} id={`admin-tab-${section.key}`}
+        aria-current={tab === section.key ? "page" : undefined}
+        className={`admin-nav-item ${tab === section.key ? "is-active" : ""}`} title={section.label} aria-label={section.label}>
         <span className="admin-nav-icon"><SectionIcon name={section.icon} /></span>
         <span><strong>{section.label}</strong><small>{section.description}</small></span>
-      </button>)}
-    </div>
-    <div className="admin-content" id="admin-tab-panel" role="tabpanel" aria-labelledby={`admin-tab-${tab}`} tabIndex={0}>
+      </Link>)}
+    </nav>
+    <div className="admin-content" id="admin-tab-panel" aria-label={`${sections.find(section => section.key === tab)?.label ?? "Overview"} page`}>
     {tab === "overview" && <>
       <AdminSupportStats refresh={refresh} />
       <CommunityInsights refresh={refresh} onLive={() => navigate("live")} onLog={() => navigate("logs")} />

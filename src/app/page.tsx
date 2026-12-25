@@ -92,7 +92,6 @@ export default function Home() {
           </div>
         </section>
         <MyDenominationRank profile={profile} />
-        <Link href="/leaderboard" className="weekly-link">View weekly leaderboard <span aria-hidden>↗</span></Link>
       </>}
       <SupportCard />
     </div>
