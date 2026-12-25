@@ -15,7 +15,7 @@ async function query(collectionId: string, order: string, limit: number, filter?
 export function adminLiveFeed() {
   return firestoreTransport.memoize("admin-live-feed", 5_000, async () => {
     const now = new Date();
-    const [active, recent, queue, matches, results, recorded, visits] = await Promise.all([
+    const [active, recent, queue, matches, results, recorded, visits, profiles, storyProgress, parties] = await Promise.all([
       query("gameRounds", "adminActiveUntil", 100, { fieldFilter: { field: { fieldPath: "adminActiveUntil" }, op: "GREATER_THAN", value: { timestampValue: now.toISOString() } } }),
       query("gameRounds", "adminUpdatedAt", 40),
       query("queue", "heartbeat", 100),
@@ -23,6 +23,9 @@ export function adminLiveFeed() {
       query("activities", "createdAt", 30),
       query("adminGameEvents", "createdAt", 60),
       query("visitors", "firstSeen", 15),
+      query("players", "updatedAt", 30),
+      query("storyProgress", "updatedAt", 30),
+      query("parties", "expireAt", 100),
     ]);
     const names = new Map<string, string>();
     const ids = new Set<string>();
@@ -73,6 +76,17 @@ export function adminLiveFeed() {
           denomination: d.fields.info?.mapValue?.fields?.[v.stringValue ?? ""]?.mapValue?.fields?.denomName?.stringValue ?? "Unknown" })) }));
     const completedIds = new Set(recorded.filter(d => d.fields.kind?.stringValue === "completed")
       .map(d => d.name.split("/").at(-1)!.replace(/-completed$/, "")));
+    const recentParties = parties.flatMap(d => {
+      try {
+        const state = JSON.parse(d.fields.state?.stringValue ?? "null") as {
+          code?: string; mode?: string; status?: string; players?: { name?: string }[]; updatedAt?: number;
+        } | null;
+        if (!state || !Number.isFinite(state.updatedAt) || now.getTime() - Number(state.updatedAt) > 180_000) return [];
+        return [{ id: state.code ?? d.name.split("/").at(-1)!, at: new Date(Number(state.updatedAt)).toISOString(),
+          names: (state.players ?? []).map(player => player.name).filter((value): value is string => Boolean(value)),
+          mode: state.mode ?? "Party", status: state.status ?? "active" }];
+      } catch { return []; }
+    });
     const events: FeedEvent[] = [
       ...recorded.map(d => ({ id: d.name, at: d.fields.createdAt?.timestampValue ?? "",
         type: d.fields.kind?.stringValue === "completed" ? "Game completed" : "Game started",
@@ -86,6 +100,14 @@ export function adminLiveFeed() {
         denomination: b.players.map(p => p.denomination).join(" / "), detail: "Match created" })),
       ...visits.map(d => ({ id: d.name, at: d.fields.firstSeen?.timestampValue ?? "", type: "First tracked visit",
         name: "Visitor", denomination: "Browser visit", detail: "New browser ID recorded" })),
+      ...profiles.map(d => ({ id: d.name, at: d.fields.updatedAt?.timestampValue ?? "", type: "Player profile updated",
+        name: d.fields.displayName?.stringValue || "Guest", denomination: d.fields.denomName?.stringValue ?? "Unknown church",
+        detail: d.fields.country?.stringValue ?? "Country not set" })),
+      ...storyProgress.map(d => ({ id: d.name, at: d.fields.updatedAt?.timestampValue ?? "", type: "Story progress updated",
+        name: d.fields.displayName?.stringValue || "Guest", denomination: "Scripture Trails",
+        detail: "Saved story progress" })),
+      ...recentParties.map(p => ({ id: `party-${p.id}`, at: p.at, type: "Party room activity",
+        name: p.names.join(" / ") || "Party players", denomination: "Party mode", detail: `${p.mode} · ${p.status}` })),
     ].sort((a,b) => b.at.localeCompare(a.at)).slice(0,60);
     return { updatedAt: now.toISOString(), games, waiting, battles: battles.filter(b => !finishedMatches.has(b.id)), events };
   });

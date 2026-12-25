@@ -86,7 +86,7 @@ export function ActivityLog({ refresh, compact = false, onOpen }: { refresh: num
     <div className="admin-heading"><h3 className="text-xl font-black">Platform activity log</h3>
       {compact ? <button className="admin-button" onClick={onOpen}>Open activity log</button> :
         <button className="admin-button" onClick={() => setEnabled(!enabled)}>{enabled ? "Pause updates" : "Resume updates"}</button>}</div>
-    <p className="admin-note">Recent game starts, completions, battle matches and first tracked visits. Game start and completion logging begins with this update. Refreshes every 15 seconds while visible.</p>
+    <p className="admin-note">Recent game starts and completions, battle matches, visits, player profile changes, Scripture Trails progress, and active party room activity. Refreshes every 15 seconds while visible.</p>
     {error && <p role="alert" className="admin-error">{error}</p>}
     {!feed && !error && <p className="admin-loading" role="status">Loading activity…</p>}
     <div className="overview-list">{feed?.events.slice(0, compact ? 5 : 60).map(e => <div key={e.id}>
