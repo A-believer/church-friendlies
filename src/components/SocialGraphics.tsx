@@ -159,7 +159,7 @@ export default function SocialGraphics({ refresh }: { refresh: number }) {
     if (!target || !graphic) return;
     const logo = new Image();
     logo.onload = () => drawGraphic(target, graphic, logo);
-    logo.src = "/brand/mark.svg";
+    logo.src = "/icon.svg";
     drawGraphic(target, graphic);
     return () => { logo.onload = null; };
   }, [graphic]);

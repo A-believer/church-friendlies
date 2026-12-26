@@ -9,8 +9,7 @@ self.addEventListener("push", event => {
   const allowed = ["/daily", "/solo", "/#weekly-challenges"];
   const url = allowed.includes(data.url) ? data.url : "/";
   event.waitUntil(self.registration.showNotification(data.title, {
-    body: data.body, icon: "/brand/app-192.png", badge: "/brand/app-192.png",
-    data: { url },
+    body: data.body, data: { url },
   }));
 });
 self.addEventListener("notificationclick", event => {

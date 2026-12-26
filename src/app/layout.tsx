@@ -31,13 +31,13 @@ export const metadata: Metadata = {
     title: "Church Friendlies — Play the Word",
     description: "Five questions. One friendly challenge. Test your Bible knowledge and help your church rise.",
     type: "website",
-    images: [{ url: "/promos/church-friendlies-social.png", width: 1200, height: 630, alt: "Church Friendlies Bible quiz artwork with a stained-glass book" }],
+    images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: "Church Friendlies Bible quiz artwork with a stained-glass book" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Church Friendlies — Bible Quiz Games",
     description: "Five questions. One friendly challenge.",
-    images: ["/promos/church-friendlies-social.png"],
+    images: ["/opengraph-image.png"],
   },
 };
 

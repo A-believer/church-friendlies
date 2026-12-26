@@ -44,3 +44,7 @@ yarn-error.log*
 next-env.d.ts
 
 !.env.example
+
+# local promo and brand assets (kept locally, excluded from git/Vercel)
+/public/promos/
+/public/brand/

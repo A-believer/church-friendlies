@@ -51,8 +51,8 @@ export function adminLiveFeed() {
       return found;
     }
     // Batch reads avoid a request for every participant.
-    const profiles = await batch([...ids].filter(Boolean).map(uid => `players/${uid}`));
-    for (const d of profiles) names.set(d.name.split("/").at(-1)!, d.fields.displayName?.stringValue || "Guest");
+    const participantProfiles = await batch([...ids].filter(Boolean).map(uid => `players/${uid}`));
+    for (const d of participantProfiles) names.set(d.name.split("/").at(-1)!, d.fields.displayName?.stringValue || "Guest");
     const name = (uid: string) => names.get(uid) || "Guest";
     const games = active.flatMap(d => {
       const s = summary(d);
