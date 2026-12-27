@@ -444,7 +444,7 @@ function LeaderboardTable({ refresh }: { refresh: number }) {
         <label className="admin-filter">Week starting Sunday
           <select className="admin-input" value={selectedWeek} onChange={e => { setSelectedWeek(e.target.value); setBoardEntries(null); setPage(0); }}>
             <option value="">All time</option>
-            {weeks.map((week, i) => <option value={week} key={week}>{week}{i === 0 ? " · Current" : ""}</option>)}
+            {weeks.map((week, i) => <option value={week} key={week}>{week} · {i === 0 ? "In progress" : "Completed"}</option>)}
           </select>
         </label>
         {!selectedWeek && <CountryFilter value={country} countries={insight.data?.countries ?? []} onChange={v => { setCountry(v); setBoardEntries(null); setPage(0); }} />}

@@ -11,7 +11,7 @@ const boards: Record<StandingKey, string> = {
 };
 type Kind = "leaderboard" | "games" | "community";
 type Row = { label: string; value: string; rank?: number };
-type Graphic = { title: string; subtitle: string; rows: Row[]; updated: string; note: string };
+type Graphic = { title: string; subtitle: string; rows: Row[]; note: string };
 const number = (n: number) => n.toLocaleString("en-US");
 
 async function load<T>(url: string, signal: AbortSignal): Promise<T> {
@@ -80,7 +80,6 @@ function drawGraphic(canvas: HTMLCanvasElement, graphic: Graphic, logo?: HTMLIma
   ctx.fillStyle = "#64cbbb"; ctx.fillRect(68, 1645, 944, 3);
   ctx.fillStyle = "#ffffff"; fitted(ctx, "Play. Learn. Represent your church.", 68, 1713, 940, 36, 750);
   ctx.fillStyle = "#c1c9e3"; fitted(ctx, graphic.note, 68, 1768, 940, 25, 550);
-  fitted(ctx, `Updated ${new Date(graphic.updated).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}`, 68, 1810, 940, 25, 550);
 }
 
 export default function SocialGraphics({ refresh }: { refresh: number }) {
@@ -113,7 +112,7 @@ export default function SocialGraphics({ refresh }: { refresh: number }) {
           const rows = data.entries.slice(rangeStart, rangeStart + 10).map(e => ({ label: e.name, value: number(e.points), rank: e.rank }));
           if (!rows.length) throw new Error("No standings for this selection.");
           next = { title: `Places ${rangeStart + 1}–${rangeStart + rows.length}`, subtitle: `${boards[board]} · ${country || "Worldwide"}`, rows,
-            updated: new Date().toISOString(), note: "Scores in points · Ties share a rank" };
+            note: "Scores in points · Ties share a rank" };
         } else if (kind === "games") {
           const data = await load<GameReport>("/api/admin/game-stats", signal);
           const today = data.days.at(-1);
@@ -123,12 +122,12 @@ export default function SocialGraphics({ refresh }: { refresh: number }) {
             rows.push({ label: "Active players · last 7 days", value: number(data.activePlayers) });
             rows.push({ label: "Battle results · last 7 days", value: number(data.days.reduce((sum, d) => sum + d.battle, 0)) });
           }
-          next = { title: "Game activity", subtitle: "Community stats", rows, updated: data.updatedAt,
+          next = { title: "Game activity", subtitle: "Community stats", rows,
             note: "Completed player results · Battle results count per player" };
         } else {
           const data = await load<{ updatedAt: string; periods: { key: string; players: number; results: number }[] }>("/api/admin/insights?kind=periods", signal);
           const all = data.periods.find(p => p.key === "all")!;
-          next = { title: "Thank you for playing", subtitle: "All-time participation", updated: data.updatedAt,
+          next = { title: "Thank you for playing", subtitle: "All-time participation",
             rows: [
               { label: "Unique players with completed games", value: number(all.players) },
               { label: "Completed player results", value: number(all.results) },
@@ -230,7 +229,6 @@ export default function SocialGraphics({ refresh }: { refresh: number }) {
         {!graphic && !error && <p className="admin-loading" role="status">Loading preview…</p>}
         <canvas ref={canvas} width={1080} height={1920} hidden={!graphic}
           aria-label={graphic ? `${graphic.title}. ${graphic.rows.map(r => `${r.label}: ${r.value}`).join(". ")}` : "Graphic preview"} role="img" />
-        {graphic && <p className="admin-note">Updated {new Date(graphic.updated).toLocaleString()}</p>}
       </div>
     </div>
   </section>;

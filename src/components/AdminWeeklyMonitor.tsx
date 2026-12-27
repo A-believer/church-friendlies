@@ -34,7 +34,7 @@ export default function AdminWeeklyMonitor({ refresh }: { refresh: number }) {
       <div><p className="admin-eyebrow">Weekly competition</p><h3 className="text-xl font-black">Leaderboard monitor</h3></div>
       <label className="admin-filter">Week starting Sunday
         <select className="admin-input" value={week} onChange={e => { setData(null); setPage(0); setWeek(e.target.value); }}>
-          {weeks.map((w, i) => <option value={w} key={w}>{w}{i === 0 ? " · Current" : ""}</option>)}
+          {weeks.map((w, i) => <option value={w} key={w}>{w} · {i === 0 ? "In progress" : "Completed"}</option>)}
         </select>
       </label>
     </div>
