@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTableInsight } from "@/components/AdminInsights";
 import type { BoardEntry, StandingKey } from "@/lib/admin-firestore";
 import type { GameReport } from "@/lib/game-stats";
+import { WEEK_MS, weekId, weekStart } from "@/lib/weekly-season";
 
 const boards: Record<StandingKey, string> = {
   all: "All time", solo: "Solo", battle: "Challenges", easy: "Beginner",
@@ -88,6 +89,9 @@ export default function SocialGraphics({ refresh }: { refresh: number }) {
   const [board, setBoard] = useState<StandingKey>("all");
   const [rangeStart, setRangeStart] = useState(0);
   const [leaderboardCount, setLeaderboardCount] = useState(0);
+  const [leaderboardWeek, setLeaderboardWeek] = useState("");
+  const weeks = Array.from({ length: Math.max(1, Math.floor((weekStart() - Date.parse("2026-12-20T00:00:00Z")) / WEEK_MS) + 1) }, (_, i) =>
+    weekId(weekStart() - i * WEEK_MS));
   const [country, setCountry] = useState("");
   const [auto, setAuto] = useState(true);
   const [pausedForQuota, setPausedForQuota] = useState(false);
@@ -107,11 +111,15 @@ export default function SocialGraphics({ refresh }: { refresh: number }) {
         let next: Graphic;
         if (kind === "leaderboard") {
           const params = new URLSearchParams({ board, country });
-          const data = await load<{ entries: BoardEntry[] }>(`/api/admin/graphic-leaderboard?${params}`, signal);
+          const url = leaderboardWeek
+            ? `/api/admin/leaderboard?week=${encodeURIComponent(leaderboardWeek)}`
+            : `/api/admin/graphic-leaderboard?${params}`;
+          const data = await load<{ entries: BoardEntry[] }>(url, signal);
           if (!signal.aborted) setLeaderboardCount(data.entries.length);
           const rows = data.entries.slice(rangeStart, rangeStart + 10).map(e => ({ label: e.name, value: number(e.points), rank: e.rank }));
           if (!rows.length) throw new Error("No standings for this selection.");
-          next = { title: `Places ${rangeStart + 1}–${rangeStart + rows.length}`, subtitle: `${boards[board]} · ${country || "Worldwide"}`, rows,
+          next = { title: `Places ${rangeStart + 1}–${rangeStart + rows.length}`, subtitle: leaderboardWeek
+            ? `Week of ${leaderboardWeek}` : `${boards[board]} · ${country || "Worldwide"}`, rows,
             note: "Scores in points · Ties share a rank" };
         } else if (kind === "games") {
           const data = await load<GameReport>("/api/admin/game-stats", signal);
@@ -153,7 +161,7 @@ export default function SocialGraphics({ refresh }: { refresh: number }) {
       void update();
     });
     return () => { controller.abort(); if (timer) clearTimeout(timer); };
-  }, [kind, board, rangeStart, country, auto, reload, refresh]);
+  }, [kind, board, rangeStart, country, leaderboardWeek, auto, reload, refresh]);
 
   useEffect(() => {
     const target = canvas.current;
@@ -199,17 +207,25 @@ export default function SocialGraphics({ refresh }: { refresh: number }) {
           </select>
         </label>
         {kind === "leaderboard" && <>
-          <label className="admin-filter">Leaderboard
-            <select className="admin-input" value={board} onChange={e => { setBoard(e.target.value as StandingKey); setRangeStart(0); }}>
-              {Object.entries(boards).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          <label className="admin-filter">Week
+            <select className="admin-input" value={leaderboardWeek} onChange={e => { setLeaderboardWeek(e.target.value); setRangeStart(0); }}>
+              <option value="">All time</option>
+              {weeks.map((week, i) => <option value={week} key={week}>{week} · {i === 0 ? "In progress" : "Completed"}</option>)}
             </select>
           </label>
-          <label className="admin-filter">Location
-            <select className="admin-input" value={country} onChange={e => { setCountry(e.target.value); setRangeStart(0); }}>
-              <option value="">Worldwide</option>
-              {insight.data?.countries.map(c => <option key={c}>{c}</option>)}
-            </select>
-          </label>
+          {!leaderboardWeek && <>
+            <label className="admin-filter">Leaderboard
+              <select className="admin-input" value={board} onChange={e => { setBoard(e.target.value as StandingKey); setRangeStart(0); }}>
+                {Object.entries(boards).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+              </select>
+            </label>
+            <label className="admin-filter">Location
+              <select className="admin-input" value={country} onChange={e => { setCountry(e.target.value); setRangeStart(0); }}>
+                <option value="">Worldwide</option>
+                {insight.data?.countries.map(c => <option key={c}>{c}</option>)}
+              </select>
+            </label>
+          </>}
           <label className="admin-filter">Leaderboard positions
             <select className="admin-input" value={rangeStart} onChange={e => setRangeStart(Number(e.target.value))}>
               {Array.from({ length: Math.ceil(leaderboardCount / 10) }, (_, i) => i * 10).map(start =>
