@@ -496,15 +496,23 @@ export function adminBoard(board: StandingKey, country = ""): Promise<BoardEntry
     async () => (await adminLeaderboard(country)).entries);
 }
 
-// Load only the selected board for the publishing preview.
+// Load the full selected board so the publishing preview can choose any 10-place range.
 export function graphicLeaderboard(board: StandingKey, country = "") {
   return firestoreTransport.memoize(JSON.stringify(["graphic-board", board, country]), 30_000, () => buildGraphicLeaderboard(board, country));
 }
 async function buildGraphicLeaderboard(board: StandingKey, country: string) {
   if (board === "all" && !country) {
-    const page = await firestore("/denominations?pageSize=10&orderBy=rankingPoints%20desc") as { documents?: FireDocument[] };
+    const documents: FireDocument[] = [];
+    let token = "";
+    do {
+      const params = new URLSearchParams({ pageSize: "300", orderBy: "rankingPoints desc" });
+      if (token) params.set("pageToken", token);
+      const page = await firestore(`/denominations?${params}`) as { documents?: FireDocument[]; nextPageToken?: string };
+      documents.push(...(page.documents ?? []));
+      token = page.nextPageToken ?? "";
+    } while (token);
     let previous = NaN, rank = 0;
-    return (page.documents ?? []).map(doc => ({
+    return documents.map(doc => ({
       key: doc.name.split("/").at(-1)!, name: doc.fields.name?.stringValue ?? doc.name.split("/").at(-1)!,
       points: Number(doc.fields.rankingPoints?.integerValue ?? 0), rank: 0,
     })).sort((a, b) => b.points - a.points || a.name.localeCompare(b.name) || a.key.localeCompare(b.key))

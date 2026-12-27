@@ -17,6 +17,7 @@ import { ActivityLog, CommunityInsights, LiveDetails, TableTotal, useTableInsigh
 import { COUNTRIES } from "@/lib/locations";
 import { ADMIN_PAGE_SIZE } from "@/lib/admin-pagination";
 import type { Activity, ActivitySort, BoardEntry, Standings, StandingKey } from "@/lib/admin-firestore";
+import { WEEK_MS, weekId, weekStart } from "@/lib/weekly-season";
 
 type Visitor = { id: string; firstSeen: string; day: string; played: boolean };
 type Report = { total: number; todayCount: number; dayCount: number; played: number; dayPlayed: number; sessions: number; daySessions: number; plays: number; dayPlays: number; day: string; visitors: Visitor[]; nextPageToken: string };
@@ -407,6 +408,9 @@ const boardKeys = Object.keys(boardLabels) as StandingKey[];
 
 function LeaderboardTable({ refresh }: { refresh: number }) {
   const [country, setCountry] = useState("");
+  const [selectedWeek, setSelectedWeek] = useState("");
+  const weeks = Array.from({ length: Math.max(1, Math.floor((weekStart() - Date.parse("2026-12-20T00:00:00Z")) / WEEK_MS) + 1) }, (_, i) =>
+    weekId(weekStart() - i * WEEK_MS));
   const insight = useTableInsight("activities", {}, refresh);
   const [boardEntries, setBoardEntries] = useState<BoardEntry[] | null>(null);
   const [comparison, setComparison] = useState<{ key: string; data: Standings } | null>(null);
@@ -419,11 +423,11 @@ function LeaderboardTable({ refresh }: { refresh: number }) {
   const [selected, setSelected] = useState<BoardEntry | null>(null);
   useEffect(() => {
     let active = true;
-    getJson<{ entries: BoardEntry[] }>(`/api/admin/leaderboard?country=${encodeURIComponent(country)}&board=${selectedBoard}`)
+    getJson<{ entries: BoardEntry[] }>(`/api/admin/leaderboard?country=${encodeURIComponent(selectedWeek ? "" : country)}&board=${selectedBoard}${selectedWeek ? `&week=${selectedWeek}` : ""}`)
       .then(data => { if (active) { setBoardEntries(data.entries); setError(""); } })
       .catch(e => { if (active) { setBoardEntries(null); setError(e.message); } });
     return () => { active = false; };
-  }, [country, refresh, selectedBoard]);
+  }, [country, refresh, selectedBoard, selectedWeek]);
   const entries = (boardEntries ?? []).filter(e =>
     !search.trim() || `${e.name} ${e.key}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
   const leaders = boardEntries?.filter(e => e.rank === 1) ?? [];
@@ -436,29 +440,37 @@ function LeaderboardTable({ refresh }: { refresh: number }) {
   const overallLeaders = Array.from(leadCounts.values()).filter(v => v.count === most);
   return <section className="admin-panel grid gap-4">
     <div className="admin-heading"><h3 className="text-xl font-black">Denomination standings</h3>
-      <CountryFilter value={country} countries={insight.data?.countries ?? []} onChange={v => { setCountry(v); setBoardEntries(null); setPage(0); }} />
+      <div className="flex flex-wrap gap-3">
+        <label className="admin-filter">Week starting Sunday
+          <select className="admin-input" value={selectedWeek} onChange={e => { setSelectedWeek(e.target.value); setBoardEntries(null); setPage(0); }}>
+            <option value="">All time</option>
+            {weeks.map((week, i) => <option value={week} key={week}>{week}{i === 0 ? " · Current" : ""}</option>)}
+          </select>
+        </label>
+        {!selectedWeek && <CountryFilter value={country} countries={insight.data?.countries ?? []} onChange={v => { setCountry(v); setBoardEntries(null); setPage(0); }} />}
+      </div>
     </div>
-    <p className="admin-note">Leaders include ties. Mode and level standings use completed, non-voided games with recorded scoring data.</p>
-    <label className="admin-filter">Leaderboard
+    <p className="admin-note">{selectedWeek ? "Weekly standings use completed, eligible games recorded between Sunday and the next Sunday." : "Leaders include ties. Mode and level standings use completed, non-voided games with recorded scoring data."}</p>
+    {!selectedWeek && <label className="admin-filter">Leaderboard
       <select className="admin-input" value={selectedBoard} onChange={e => { setSelectedBoard(e.target.value as StandingKey); setBoardEntries(null); setError(""); setPage(0); }}>
         {boardKeys.filter(key => key === "all" || (key === "solo" || key === "battle"
           ? insight.data?.modes.includes(key) : insight.data?.levels.includes(key))).map(key => <option key={key} value={key}>{boardLabels[key]}</option>)}
       </select>
-    </label>
+    </label>}
     {error && <p role="alert" className="admin-error">{error}</p>}
     {!boardEntries && !error && <p className="admin-loading" role="status">Loading standings…</p>}
     {boardEntries && <>
-      {!boards && <button className="admin-button" onClick={async () => {
+      {!selectedWeek && !boards && <button className="admin-button" onClick={async () => {
         try { setComparison({ key: comparisonKey, data: await getJson<Standings>(`/api/admin/leaderboard?country=${encodeURIComponent(country)}`) }); }
         catch (e) { setError(e instanceof Error ? e.message : "Could not load standings."); }
       }}>Compare leaders across boards</button>}
-      {most > 0 && <div className="rounded-xl bg-amber-50 p-3 text-amber-950">
+      {!selectedWeek && most > 0 && <div className="rounded-xl bg-amber-50 p-3 text-amber-950">
         <p className="text-xs font-bold uppercase">Leading across standings</p>
         <strong>{overallLeaders.map(v => v.name).join(", ")}</strong>
         <p className="text-sm">First in {most} of {boardKeys.length} boards, including ties.</p>
        </div>}
       <div className="overview-leader">
-        <div><p className="admin-eyebrow">{boardLabels[selectedBoard]} leader</p>
+        <div><p className="admin-eyebrow">{selectedWeek ? `${selectedWeek} weekly leader` : `${boardLabels[selectedBoard]} leader`}</p>
           <strong>{leaders.length ? leaders.map(e => e.name).join(", ") : "No scores yet"}</strong>
           {leaders.length > 0 && <p className="admin-note">{leaders[0].points.toLocaleString()} points</p>}</div>
       </div>
@@ -477,7 +489,7 @@ function LeaderboardTable({ refresh }: { refresh: number }) {
     </>}
     {selected && <Modal title="Leaderboard details" onClose={() => setSelected(null)}>
       <dl className="admin-details"><dt>Denomination</dt><dd>{selected.name}</dd><dt>Rank</dt><dd>#{selected.rank}</dd>
-        <dt>Points</dt><dd>{selected.points}</dd><dt>Board</dt><dd>{boardLabels[selectedBoard]}</dd></dl>
+        <dt>Points</dt><dd>{selected.points}</dd><dt>Board</dt><dd>{selectedWeek ? `${selectedWeek} weekly` : boardLabels[selectedBoard]}</dd></dl>
     </Modal>}
   </section>;
 }

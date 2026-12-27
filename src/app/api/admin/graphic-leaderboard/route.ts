@@ -13,7 +13,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Invalid selection." }, { status: 400, headers });
   }
   try {
-    return NextResponse.json({ entries: (await graphicLeaderboard(board, country)).slice(0, 10) }, { headers });
+    return NextResponse.json({ entries: await graphicLeaderboard(board, country) }, { headers });
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Could not load the leaderboard." }, { status: 503, headers });
   }

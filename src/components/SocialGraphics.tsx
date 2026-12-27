@@ -87,7 +87,8 @@ export default function SocialGraphics({ refresh }: { refresh: number }) {
   const insight = useTableInsight("activities", {}, refresh);
   const [kind, setKind] = useState<Kind>("leaderboard");
   const [board, setBoard] = useState<StandingKey>("all");
-  const [limit, setLimit] = useState<5 | 10>(5);
+  const [rangeStart, setRangeStart] = useState(0);
+  const [leaderboardCount, setLeaderboardCount] = useState(0);
   const [country, setCountry] = useState("");
   const [auto, setAuto] = useState(true);
   const [pausedForQuota, setPausedForQuota] = useState(false);
@@ -108,9 +109,10 @@ export default function SocialGraphics({ refresh }: { refresh: number }) {
         if (kind === "leaderboard") {
           const params = new URLSearchParams({ board, country });
           const data = await load<{ entries: BoardEntry[] }>(`/api/admin/graphic-leaderboard?${params}`, signal);
-          const rows = data.entries.slice(0, limit).map(e => ({ label: e.name, value: number(e.points), rank: e.rank }));
+          if (!signal.aborted) setLeaderboardCount(data.entries.length);
+          const rows = data.entries.slice(rangeStart, rangeStart + 10).map(e => ({ label: e.name, value: number(e.points), rank: e.rank }));
           if (!rows.length) throw new Error("No standings for this selection.");
-          next = { title: `Top ${rows.length} denominations`, subtitle: `${boards[board]} · ${country || "Worldwide"}`, rows,
+          next = { title: `Places ${rangeStart + 1}–${rangeStart + rows.length}`, subtitle: `${boards[board]} · ${country || "Worldwide"}`, rows,
             updated: new Date().toISOString(), note: "Scores in points · Ties share a rank" };
         } else if (kind === "games") {
           const data = await load<GameReport>("/api/admin/game-stats", signal);
@@ -152,7 +154,7 @@ export default function SocialGraphics({ refresh }: { refresh: number }) {
       void update();
     });
     return () => { controller.abort(); if (timer) clearTimeout(timer); };
-  }, [kind, board, limit, country, auto, reload, refresh]);
+  }, [kind, board, rangeStart, country, auto, reload, refresh]);
 
   useEffect(() => {
     const target = canvas.current;
@@ -199,19 +201,20 @@ export default function SocialGraphics({ refresh }: { refresh: number }) {
         </label>
         {kind === "leaderboard" && <>
           <label className="admin-filter">Leaderboard
-            <select className="admin-input" value={board} onChange={e => setBoard(e.target.value as StandingKey)}>
+            <select className="admin-input" value={board} onChange={e => { setBoard(e.target.value as StandingKey); setRangeStart(0); }}>
               {Object.entries(boards).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
             </select>
           </label>
           <label className="admin-filter">Location
-            <select className="admin-input" value={country} onChange={e => setCountry(e.target.value)}>
+            <select className="admin-input" value={country} onChange={e => { setCountry(e.target.value); setRangeStart(0); }}>
               <option value="">Worldwide</option>
               {insight.data?.countries.map(c => <option key={c}>{c}</option>)}
             </select>
           </label>
-          <label className="admin-filter">Number of denominations
-            <select className="admin-input" value={limit} onChange={e => setLimit(Number(e.target.value) as 5 | 10)}>
-              <option value={5}>Top 5</option><option value={10}>Top 10</option>
+          <label className="admin-filter">Leaderboard positions
+            <select className="admin-input" value={rangeStart} onChange={e => setRangeStart(Number(e.target.value))}>
+              {Array.from({ length: Math.ceil(leaderboardCount / 10) }, (_, i) => i * 10).map(start =>
+                <option value={start} key={start}>{start + 1}–{Math.min(start + 10, leaderboardCount)}</option>)}
             </select>
           </label>
         </>}

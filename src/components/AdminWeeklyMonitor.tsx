@@ -4,11 +4,13 @@ import { useEffect, useState } from "react";
 import type { WeeklyReport } from "@/lib/weekly-leaderboard";
 import { weekId, weekStart, WEEK_MS } from "@/lib/weekly-season";
 import type { SeasonPlayer } from "@/lib/weekly-season";
+import { ADMIN_PAGE_SIZE } from "@/lib/admin-pagination";
 
 export default function AdminWeeklyMonitor({ refresh }: { refresh: number }) {
   const [week, setWeek] = useState(() => weekId());
   const [data, setData] = useState<{ report: WeeklyReport; names: Record<string, string> } | null>(null);
   const [error, setError] = useState("");
+  const [page, setPage] = useState(0);
   useEffect(() => {
     let active = true;
     const load = async () => {
@@ -23,14 +25,15 @@ export default function AdminWeeklyMonitor({ refresh }: { refresh: number }) {
     const timer = setInterval(load, 60_000);
     return () => { active = false; clearInterval(timer); };
   }, [week, refresh]);
-  const weeks = Array.from({ length: 12 }, (_, i) => weekId(weekStart() - i * WEEK_MS));
+  const firstWeek = Date.parse("2026-12-20T00:00:00Z");
+  const weeks = Array.from({ length: Math.max(1, Math.floor((weekStart() - firstWeek) / WEEK_MS) + 1) }, (_, i) => weekId(weekStart() - i * WEEK_MS));
   const player = (p: SeasonPlayer | null) => p ? `${data?.names[p.uid] ?? p.uid} · ${p.points} pts · ${p.wins} wins · ${p.games} games · ${p.xp} XP` : "No player yet";
   const report = data?.report;
   return <section className="admin-panel grid gap-4">
     <div className="admin-heading">
       <div><p className="admin-eyebrow">Weekly competition</p><h3 className="text-xl font-black">Leaderboard monitor</h3></div>
       <label className="admin-filter">Week starting Sunday
-        <select className="admin-input" value={week} onChange={e => { setData(null); setWeek(e.target.value); }}>
+        <select className="admin-input" value={week} onChange={e => { setData(null); setPage(0); setWeek(e.target.value); }}>
           {weeks.map((w, i) => <option value={w} key={w}>{w}{i === 0 ? " · Current" : ""}</option>)}
         </select>
       </label>
@@ -75,8 +78,13 @@ export default function AdminWeeklyMonitor({ refresh }: { refresh: number }) {
       <p className="admin-note">Player ranking uses church points, wins, games played and earned game XP, in that order. Exact ties are resolved by player ID.</p>
       <div className="admin-table-wrap"><table className="admin-table">
         <thead><tr><th>Denomination</th><th>Points</th><th>Games</th><th>Best player</th></tr></thead>
-        <tbody>{report.churches.map(c => <tr key={c.key}><td>{c.name}</td><td>{c.points}</td><td>{c.games}</td><td>{player(c.best)}</td></tr>)}</tbody>
+        <tbody>{report.churches.slice(page * ADMIN_PAGE_SIZE, (page + 1) * ADMIN_PAGE_SIZE).map(c => <tr key={c.key}><td>{c.name}</td><td>{c.points}</td><td>{c.games}</td><td>{player(c.best)}</td></tr>)}</tbody>
       </table></div>
+      <div className="flex flex-wrap items-center gap-2" aria-label="Weekly leaderboard pagination">
+        <button className="admin-button" disabled={page === 0} onClick={() => setPage(p => Math.max(0, p - 1))}>Previous</button>
+        <span className="admin-note">Page {page + 1} of {Math.max(1, Math.ceil(report.churches.length / ADMIN_PAGE_SIZE))}</span>
+        <button className="admin-button" disabled={(page + 1) * ADMIN_PAGE_SIZE >= report.churches.length} onClick={() => setPage(p => p + 1)}>Next</button>
+      </div>
     </>}
   </section>;
 }
