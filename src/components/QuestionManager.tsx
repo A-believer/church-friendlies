@@ -5,7 +5,7 @@ import { LEVELS, LEVEL_INFO, type Difficulty, type Question } from "@/lib/questi
 import { validQuestion, type ManagedQuestion } from "@/lib/question-bank";
 import { ADMIN_PAGE_SIZE } from "@/lib/admin-pagination";
 
-const empty = (): Question => ({ id: "", difficulty: "easy", question: "", options: ["", "", "", ""], reference: "" });
+const empty = (): Question => ({ id: "", difficulty: "easy", question: "", options: ["", "", "", ""], reference: "", explanation: "" });
 const pageSize = ADMIN_PAGE_SIZE;
 
 export default function QuestionManager({ refresh }: { refresh: number }) {
@@ -50,7 +50,7 @@ export default function QuestionManager({ refresh }: { refresh: number }) {
   function open(q: ManagedQuestion | "new") {
     setEditing(q); setConfirm(null); setError(""); setNotice("");
     setDraft(q === "new" ? { ...empty(), difficulty: level === "all" ? "easy" : level }
-      : { id: q.id, difficulty: q.difficulty, question: q.question, reference: q.reference, options: [...q.options] });
+      : { id: q.id, difficulty: q.difficulty, question: q.question, reference: q.reference, options: [...q.options], explanation: q.explanation ?? "" });
   }
   async function mutate(action: "create" | "edit" | "delete" | "restore", item?: ManagedQuestion) {
     setBusy(true); setError(""); setNotice("");
@@ -109,6 +109,11 @@ export default function QuestionManager({ refresh }: { refresh: number }) {
         <input className="admin-input" required maxLength={160} placeholder="e.g. John 3:16" value={draft.reference}
           onChange={e => setDraft({ ...draft, reference: e.target.value })} />
       </label>
+      <label className="admin-filter">Why this answer is correct
+        <textarea className="admin-input" rows={3} maxLength={800} value={draft.explanation ?? ""}
+          onChange={e => setDraft({ ...draft, explanation: e.target.value })}
+          placeholder="Explain how the cited passage supports the correct answer." />
+      </label>
       <button className="admin-primary" disabled={busy}>{busy ? "Saving…" : "Save question"}</button>
     </form> : <>
       <div className="question-filters">
@@ -136,6 +141,7 @@ export default function QuestionManager({ refresh }: { refresh: number }) {
             <p className="admin-eyebrow">{LEVEL_INFO[q.difficulty].name} · {q.reference}</p>
             <h4 className="font-bold">{q.question}</h4>
             <p className="admin-note">Answer · {q.options[0]}</p>
+            {q.explanation && <p className="mt-1 text-sm text-slate-600">Why · {q.explanation}</p>}
           </div>
           {confirm?.id === q.id ? <div className="grid gap-2" role="group" aria-label="Confirm question deletion">
             <p className="font-bold">Delete this question?</p>

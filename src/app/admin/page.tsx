@@ -8,6 +8,7 @@ import { DonateButton } from "@/components/AppSupport";
 import GameStatsPanel from "@/components/GameStatsPanel";
 import SocialGraphics from "@/components/SocialGraphics";
 import QuestionManager from "@/components/QuestionManager";
+import QuestionReports from "@/components/QuestionReports";
 import AdminProgression from "@/components/AdminProgression";
 import AdminReferrals from "@/components/AdminReferrals";
 import AdminWeeklyMonitor from "@/components/AdminWeeklyMonitor";
@@ -228,7 +229,7 @@ function Dashboard({ sectionKey, onLogout }: { sectionKey: string; onLogout: () 
     {tab === "leaderboard" && <LeaderboardTable refresh={refresh} />}
     {tab === "weekly" && <AdminWeeklyMonitor refresh={refresh} />}
     {tab === "graphics" && <SocialGraphics refresh={refresh} />}
-    {tab === "questions" && <QuestionManager refresh={refresh} />}
+    {tab === "questions" && <><QuestionManager refresh={refresh} /><QuestionReports /></>}
     {tab === "visitors" && <section className="admin-panel grid gap-3">
       <h3 className="text-xl font-black">Visitors by day</h3>
       <label className="admin-filter">Date

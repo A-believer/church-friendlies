@@ -10,6 +10,8 @@ import MyDenominationRank from "@/components/MyDenominationRank";
 import HomeHero from "@/components/HomeHero";
 import GameModeArt from "@/components/GameModeArt";
 import LearningGoals from "@/components/LearningGoals";
+import QuestionReviewShortcut from "@/components/QuestionReviewShortcut";
+import HomeNextAction from "@/components/HomeNextAction";
 import { PlayerCard } from "@/components/AccountCenter";
 import InfoButton from "@/components/InfoButton";
 import { SupportCard } from "@/components/AppSupport";
@@ -69,15 +71,28 @@ export default function Home() {
           <button className="invite-trigger" onClick={clearInvite}>Dismiss</button>
         </div>
       </div>}
-      {!profile || editing ? (
+      {editing && (
         <ProfileSetup initial={invite ?? profile} onSave={save}
-          onCancel={profile ? () => { setEditing(false); clearInvite(); } : undefined} />
-      ) : <>
+          onCancel={() => { setEditing(false); clearInvite(); }} />
+      )}
+      {!editing && <HomeNextAction />}
+      {!profile && !editing ? <section id="game-modes" aria-labelledby="game-heading" className="home-games">
+        <div className="section-heading">
+          <h2 id="game-heading">Try a round first</h2>
+          <p className="text-sm text-slate-600">Play solo or take today’s challenge as a guest. You can add your name and church after your round.</p>
+        </div>
+        <div className="home-game-grid">
+          <ModeCard href="/daily" icon="daily" title="Daily challenge" description="Play today’s five questions." />
+          <ModeCard href="/solo" icon="book" title="Solo Walk" description="Practice at your own pace." />
+        </div>
+      </section> : null}
+      {profile && !editing && <>
         {syncError && <p role="alert" className="rounded-xl bg-amber-100 p-3 text-sm text-amber-900">
           Your profile is saved on this device. Cloud sync failed.{" "}
           <button className="font-bold underline" onClick={() => save(profile)}>Retry</button>
         </p>}
         <LearningGoals />
+        <QuestionReviewShortcut />
         <section id="game-modes" aria-labelledby="game-heading" className="home-games">
           <div className="section-heading">
             <h2 id="game-heading">Choose a game</h2>

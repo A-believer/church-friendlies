@@ -64,7 +64,7 @@ const medium: Entry[] = [
   ["What did Gideon put on the threshing floor as a sign?", "A wool fleece", "A bronze bowl", "A stone tablet", "A linen curtain", "Judges 6:36-40"],
   ["How many men remained in Gideon's army before the attack?", "300", "1,000", "12,000", "32,000", "Judges 7:7"],
   ["Which judge vowed to offer whoever came out of his house to meet him after victory over Ammon?", "Jephthah", "Gideon", "Barak", "Othniel", "Judges 11:30-35"],
-  ["What did Hannah promise if God gave her a son?", "To dedicate him to the Lord", "To make him king", "To send him to Egypt", "To name him David", "1 Samuel 1:11"],
+  ["Where was Eli sitting when Hannah came to pray?", "On a seat by the doorpost of the Lord’s temple", "At the entrance to Bethlehem", "Beside the ark in Jerusalem", "On a hill outside Shiloh", "1 Samuel 1:9"],
   ["Who anointed David as king in the presence of his brothers?", "Samuel", "Nathan", "Gad", "Ahijah", "1 Samuel 16:1-13"],
   ["Which friend of David was the son of King Saul?", "Jonathan", "Abner", "Ish-bosheth", "Joab", "1 Samuel 18:1-4"],
   ["Which prophet confronted David with a story about a ewe lamb?", "Nathan", "Gad", "Elijah", "Elisha", "2 Samuel 12:1-7"],

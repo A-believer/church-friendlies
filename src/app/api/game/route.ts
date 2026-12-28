@@ -1,5 +1,6 @@
 import { verifiedPlayer } from "@/lib/player-auth";
-import { GameError, startRound, answerRound, finishRound, resumeRound, learningProgress, battleConsent, battleRematch, friendlyHistory, friendlyReview } from "@/lib/game-security";
+import { GameError, startRound, answerRound, finishRound, resumeRound, learningProgress, battleConsent, battleRematch, friendlyHistory, friendlyReview,
+  questionReviewState, answerReviewQuestion } from "@/lib/game-security";
 
 const headers = { "Cache-Control": "no-store" };
 
@@ -40,6 +41,8 @@ export async function POST(request: Request) {
     const uid = await authenticated(request);
     let result;
     if (body.action === "learning-progress") result = await learningProgress(uid);
+    else if (body.action === "question-review-state") result = await questionReviewState(uid);
+    else if (body.action === "question-review-answer") result = await answerReviewQuestion(uid, body.questionId, body.correct);
     else if (body.action === "friendly-history") result = await friendlyHistory(uid);
     else if (body.action === "friendly-review") result = await friendlyReview(uid, body.matchId);
     else if (body.action === "battle-consent") result = await battleConsent(uid, body.matchId, body.decision);
@@ -47,7 +50,7 @@ export async function POST(request: Request) {
     else if (body.action === "start") result = await startRound(uid, body.level, body.matchId, body.profile, body.daily === true, body.language);
     else if (body.action === "resume") result = await resumeRound(uid, body.roundId);
     else if (body.action === "answer") result = await answerRound(uid, body.roundId, body.index, body.choice);
-    else if (body.action === "finish") result = await finishRound(uid, body.roundId);
+    else if (body.action === "finish") result = await finishRound(uid, body.roundId, body.profile);
     else throw new GameError(400, "Invalid action.");
     return Response.json(result, { headers });
   } catch (e) {

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import AdminPage from "../page";
 import { notFound } from "next/navigation";
 
@@ -6,8 +7,12 @@ const sections = new Set([
   "questions", "graphics", "visitors", "players", "progression", "referrals",
 ]);
 
-export default async function AdminSectionPage({ params }: { params: Promise<{ section: string }> }) {
+async function AdminSectionContent({ params }: { params: Promise<{ section: string }> }) {
   const { section } = await params;
   if (!sections.has(section)) notFound();
   return <AdminPage sectionKey={section} />;
+}
+
+export default function AdminSectionPage({ params }: { params: Promise<{ section: string }> }) {
+  return <Suspense fallback={<p role="status" className="admin-note">Loading admin section…</p>}><AdminSectionContent params={params} /></Suspense>;
 }

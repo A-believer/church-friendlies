@@ -54,7 +54,7 @@ const stories: Partial<Record<Difficulty, Entry[]>> = {
     ["Who helped Paul escape Damascus by lowering him in a basket?", "His disciples", "The temple guards", "Roman soldiers", "The king's servants", "Acts 9:23-25"],
     ["What did Elisha tell Naaman to do in the Jordan to be healed?", "Wash seven times", "Build an altar", "Fast for forty days", "Cross the river twice", "2 Kings 5:10-14"],
     ["Which two visitors appeared with Jesus at the Transfiguration?", "Moses and Elijah", "Abraham and Isaac", "Peter and Paul", "David and Solomon", "Matthew 17:1-3"],
-    ["What did Hannah promise to do if God gave her a son?", "Dedicate him to the Lord", "Make him king", "Send him to Egypt", "Name him Aaron", "1 Samuel 1:11"],
+    ["What did Eli mistakenly think Hannah was doing as she prayed?", "She was drunk", "She was speaking to a foreign god", "She was asleep", "She was arguing with her husband", "1 Samuel 1:13-14"],
     ["Who was the friend of David and son of King Saul?", "Jonathan", "Joab", "Abner", "Nathan", "1 Samuel 18:1-4"],
     ["Where were followers of Jesus first called Christians?", "Antioch", "Jerusalem", "Rome", "Corinth", "Acts 11:25-26"],
     ["Who hid the Israelite spies in Jericho?", "Rahab", "Deborah", "Jael", "Ruth", "Joshua 2:1-6"],

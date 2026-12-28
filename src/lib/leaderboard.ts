@@ -4,8 +4,8 @@ import { linkCompletedGame } from "./visit-tracking";
 import { trackEvent } from "./analytics";
 import { recordShareMilestone } from "./progress-sharing";
 
-export async function finishGame(roundId: string) {
-  const { activityId, xp, awarded } = await gameRequest<{ activityId: string; xp: number; awarded: boolean }>({ action: "finish", roundId });
+export async function finishGame(roundId: string, profile?: import("./profile").Profile) {
+  const { activityId, xp, awarded } = await gameRequest<{ activityId: string; xp: number; awarded: boolean }>({ action: "finish", roundId, ...(profile ? { profile } : {}) });
   try {
     const key = "churchfriendlies.analytics.game." + activityId;
     if (awarded && !sessionStorage.getItem(key)) {

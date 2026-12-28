@@ -26,7 +26,7 @@ export async function managedQuestions(): Promise<ManagedQuestion[]> {
       const f = doc.fields;
       const q = {
         id: doc.name.split("/").at(-1)!, difficulty: f.difficulty?.stringValue,
-        question: f.question?.stringValue, reference: f.reference?.stringValue,
+        question: f.question?.stringValue, reference: f.reference?.stringValue, explanation: f.explanation?.stringValue,
         options: f.options?.arrayValue?.values?.map(v => v.stringValue ?? ""),
       };
       if (!validQuestion(q)) throw new Error("A saved question is invalid. Check the question store.");
@@ -85,6 +85,7 @@ export async function saveManagedQuestion(input: {
   const fields = {
     difficulty: { stringValue: q.difficulty }, question: { stringValue: q.question },
     reference: { stringValue: q.reference }, options: { arrayValue: { values: q.options.map(stringValue => ({ stringValue })) } },
+    explanation: { stringValue: q.explanation?.trim() ?? "" },
     deleted: { booleanValue: deleted },
   };
   const params = new URLSearchParams(existing?.revision

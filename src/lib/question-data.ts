@@ -112,6 +112,19 @@ const originalQuestions: Question[] = [
 // Retired questions remain available in the admin bank for restoration.
 // Completed rounds retain their own question snapshots.
 export const RETIRED_QUESTIONS = originalQuestions.filter(q => q.difficulty === "hard" || q.difficulty === "expert");
+const QUESTION_EXPLANATIONS: Record<string, string> = {
+  "Which follower brought spices to help prepare Jesus' body for burial?":
+    "John identifies Nicodemus as the man who brought myrrh and aloes for Jesus' burial, alongside Joseph of Arimathea.",
+  "Where was Eli sitting when Hannah came to pray?":
+    "First Samuel places Eli on a seat by the doorpost of the Lord's temple at Shiloh while Hannah is praying.",
+  "What did Eli mistakenly think Hannah was doing as she prayed?":
+    "Hannah's lips were moving while her voice was not heard. Eli misread her prayer and accused her of being drunk.",
+  "Which two details does the narrator give about Hannah’s prayer at Shiloh?":
+    "The account says Hannah's lips moved but her voice was not heard, distinguishing her silent prayer from an audible one.",
+  "What did the women bring to Jesus’ tomb early on the first day of the week?":
+    "Luke says the women came to the tomb carrying the spices they had prepared.",
+};
+
 export const QUESTIONS: Question[] = [
   ...reviseLowerQuestions([
     ...originalQuestions.filter(q => q.difficulty === "easy" || q.difficulty === "medium"),
@@ -120,4 +133,4 @@ export const QUESTIONS: Question[] = [
   ...COMPLEX_QUESTIONS,
   ...EXPANSION_QUESTIONS.filter(q => q.difficulty !== "easy" && q.difficulty !== "medium"),
   ...LEARNING_QUESTIONS,
-];
+].map(question => ({ ...question, ...(QUESTION_EXPLANATIONS[question.question] ? { explanation: QUESTION_EXPLANATIONS[question.question] } : {}) }));

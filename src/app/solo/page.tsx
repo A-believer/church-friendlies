@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import QuizRunner, { type AnswerResult } from "@/components/QuizRunner";
 import { SaveStatus } from "@/components/AnswerReview";
 import ResultExtras from "@/components/ResultExtras";
@@ -9,18 +8,19 @@ import GameSetup from "@/components/GameSetup";
 import SectionArt from "@/components/SectionArt";
 import TopBar from "@/components/TopBar";
 import RoundActions from "@/components/RoundActions";
-import GameMenuLink from "@/components/GameMenuLink";
-import { QUESTIONS_PER_GAME, type Difficulty } from "@/lib/questions";
+import { LEVELS, QUESTIONS_PER_GAME, type Difficulty } from "@/lib/questions";
 import { useProfile } from "@/lib/profile";
 import { finishGame } from "@/lib/leaderboard";
 import { firebaseConfigured } from "@/lib/firebase";
+import ProfileSetup from "@/components/ProfileSetup";
+import { savePlayerProfile } from "@/lib/player-profile";
 
 import { LevelFeedback, readProgress, saveLevelResult } from "@/components/LevelExperience";
 
 type Phase = "intro" | "playing" | "done";
 
 export default function SoloPage() {
-  const { profile, loaded } = useProfile();
+  const { profile, setProfile, loaded } = useProfile();
   const [level, setLevel] = useState<Difficulty>("easy");
   const [roundLevel, setRoundLevel] = useState<Difficulty>("easy");
   const [progress, setProgress] = useState(readProgress);
@@ -30,6 +30,11 @@ export default function SoloPage() {
   const [rank, setRank] = useState<number | null>(null);
   const [roundId, setRoundId] = useState("");
   const [save, setSave] = useState<"idle" | "saving" | "saved" | "error" | "offline">("idle");
+
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("level");
+    if (LEVELS.includes(requested as Difficulty)) setLevel(requested as Difficulty);
+  }, []);
 
   const start = () => {
     setRoundLevel(level);
@@ -47,8 +52,8 @@ export default function SoloPage() {
       setResults(r);
       setScore(total);
       setPhase("done");
-      if (!profile) return;
       if (!firebaseConfigured) return setSave("offline");
+      if (!profile) return;
       setSave("saving");
       try {
         setRank(await finishGame(roundId));
@@ -62,17 +67,6 @@ export default function SoloPage() {
   );
 
   if (!loaded) return null;
-  if (!profile) {
-    return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-        <TopBar title="Solo Walk" />
-        <GameMenuLink />
-        <p className="text-slate-600">Tell us your church first.</p>
-        <Link href="/" className="rounded-2xl bg-indigo-600 px-6 py-3 font-bold text-white">Set up</Link>
-      </div>
-    );
-  }
-
   if (phase === "playing") {
     return <QuizRunner level={roundLevel} profile={profile} onFinish={finish} />;
   }
@@ -95,11 +89,25 @@ export default function SoloPage() {
         </div>
         <RoundActions level={level} onLevel={setLevel} onReplay={start} busy={save === "saving"} />
         <LevelFeedback level={roundLevel} correct={correct} progress={progress} />
-        <SaveStatus state={save} rank={rank} church={profile.denomName} onRetry={() => {
+        {!profile && <section className="rounded-2xl bg-white p-4 ring-1 ring-slate-200">
+          <h2 className="text-lg font-black">Want to save your name or score for a church?</h2>
+          <p className="my-2 text-sm text-slate-600">You can keep playing as a guest. Add a name and church to include this round in the church leaderboard.</p>
+          <ProfileSetup onSave={async p => {
+            setProfile(p);
+            if (firebaseConfigured) await savePlayerProfile(p);
+            setSave("saving");
+            try { setRank(await finishGame(roundId, p)); setSave("saved"); } catch { setSave("error"); }
+          }} />
+          <button className="mt-3 rounded-xl bg-slate-100 px-4 py-2 font-bold" disabled={save === "saving"} onClick={async () => {
+            setSave("saving");
+            try { setRank(await finishGame(roundId)); setSave("saved"); } catch { setSave("error"); }
+          }}>Continue as guest</button>
+        </section>}
+        {(profile || save !== "idle") && <SaveStatus state={save} rank={rank} church={profile?.denomName ?? "Guest"} onRetry={() => {
           setSave("saving");
-          finishGame(roundId).then(position => { setRank(position); setSave("saved"); }).catch(() => setSave("error"));
-        }} />
-        <ResultExtras results={results} profile={profile} />
+          finishGame(roundId, profile ?? undefined).then(position => { setRank(position); setSave("saved"); }).catch(() => setSave("error"));
+        }} />}
+        <ResultExtras results={results} profile={profile ?? { denomKey: "guest", denomName: "Guest", denomAbbr: "GUEST", country: "Unknown" }} />
       </div>
     );
   }

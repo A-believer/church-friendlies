@@ -12,9 +12,10 @@ export class PartyError extends Error {
 type Player = { uid: string; name: string; joinedAt: number; lastSeen: number };
 type StoredAnswer = { choice: string | null; correct: boolean; points: number; answeredAt: number };
 type PartyRecord = { playedAt: number; mode: "quickfire" | "team-rally" | "crown"; players: Array<{ uid: string; name: string; score: number; correct: number; team: number }> };
-type Party = { code: string; hostUid: string; mode: "quickfire" | "team-rally" | "crown"; level: Difficulty; status: "lobby" | "playing" | "results"; players: Player[]; questions: Question[]; displayOptions: string[][]; questionIndex: number; startsAt: number; deadline: number; pausedAt: number | null; pausedRemaining: number; answers: Record<string, StoredAnswer>; scoreByPlayer: Record<string, number>; correctByPlayer: Record<string, number>; history: PartyRecord[]; createdAt: number; updatedAt: number };
+type Party = { code: string; hostUid: string; mode: "quickfire" | "team-rally" | "crown"; level: Difficulty; status: "lobby" | "playing" | "results"; players: Player[]; questions: Question[]; displayOptions: string[][]; questionIndex: number; startsAt: number; deadline: number; pausedAt: number | null; pausedRemaining: number; answers: Record<string, StoredAnswer>; scoreByPlayer: Record<string, number>; correctByPlayer: Record<string, number>; history: PartyRecord[]; roundNumber?: number; createdAt: number; updatedAt: number };
 type Doc = { name: string; fields?: { state?: { stringValue?: string } }; updateTime: string };
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const PARTY_RETENTION_MS = 30 * 24 * 60 * 60_000;
 const validCode = (v: unknown): v is string => typeof v === "string" && /^[A-HJ-NP-Z2-9]{6}$/.test(v);
 const validUid = (v: string) => /^[A-Za-z0-9_-]{1,128}$/.test(v);
 const nameOf = (v: unknown) => typeof v === "string" ? v.trim().replace(/[\u0000-\u001f\u007f]/g, "").slice(0, 24) : "";
@@ -24,7 +25,7 @@ const read = async (code: string) => {
   catch (error) { if (error instanceof Error && error.message.includes("HTTP 404")) return null; throw error; }
 };
 async function write(doc: Doc | null, party: Party) {
-  const fields = { state: { stringValue: JSON.stringify(party) }, expireAt: { timestampValue: new Date(party.createdAt + 12 * 60 * 60_000).toISOString() } };
+  const fields = { state: { stringValue: JSON.stringify(party) }, expireAt: { timestampValue: new Date(party.updatedAt + PARTY_RETENTION_MS).toISOString() } };
   const path = doc ? `/parties/${party.code}?currentDocument.updateTime=${encodeURIComponent(doc.updateTime)}` : `/parties?documentId=${party.code}`;
   return firestore(path, { method: doc ? "PATCH" : "POST", body: JSON.stringify({ fields }) });
 }
@@ -33,7 +34,7 @@ async function change<T>(code: string, update: (party: Party) => T | Promise<T>,
     const doc = await read(code);
     if (!doc) throw new PartyError(404, "Party room not found. Check the code and try again.");
     const party = parse(doc);
-    if (Date.now() > party.createdAt + 12 * 60 * 60_000) {
+    if (Date.now() > party.updatedAt + PARTY_RETENTION_MS) {
       await firestore(`/parties/${code}`, { method: "DELETE" });
       throw new PartyError(410, "This party room has expired. Create a new room.");
     }
@@ -50,7 +51,7 @@ export async function getPartyState(uid: string, codeInput: unknown) {
   const doc = await read(code);
   if (!doc) throw new PartyError(404, "Party room not found. Check the code and try again.");
   const party = parse(doc);
-  if (Date.now() > party.createdAt + 12 * 60 * 60_000) {
+  if (Date.now() > party.updatedAt + PARTY_RETENTION_MS) {
     await firestore(`/parties/${code}`, { method: "DELETE" });
     throw new PartyError(410, "This party room has expired. Create a new room.");
   }
@@ -62,7 +63,7 @@ function requireMember(party: Party, uid: string) {
 function member(party: Party, uid: string, playerName?: string) {
   const found = party.players.find(player => player.uid === uid);
   if (found) { found.lastSeen = Date.now(); if (playerName) found.name = playerName; return found; }
-  if (party.status !== "lobby") throw new PartyError(409, "This party has already started.");
+  if (party.status === "playing") throw new PartyError(409, "This party round is in progress. Join after the round ends.");
   if (party.players.length >= 9) throw new PartyError(409, "This party is full (nine players maximum).");
   if (!playerName) throw new PartyError(400, "Enter a name to join this party.");
   const next = { uid, name: playerName, joinedAt: Date.now(), lastSeen: Date.now() };
@@ -87,7 +88,7 @@ function safeState(party: Party, uid: string) {
     status: party.status, players: party.players.map((p, index) => ({ uid: p.uid, name: p.name, team: index % 2, online: Date.now() - p.lastSeen <= 24_000,
       score: total(party, p.uid) - (!revealed && answers[p.uid] ? answers[p.uid].points : 0),
       correct: correct(party, p.uid) - (!revealed && answers[p.uid]?.correct ? 1 : 0), answered: Boolean(answers[p.uid]) })),
-    question: current, questionIndex: party.questionIndex, questionTotal: QUESTIONS_PER_GAME,
+    question: current, questionIndex: party.questionIndex, questionTotal: QUESTIONS_PER_GAME, roundNumber: party.roundNumber ?? party.history.length,
     answeredCount: Object.keys(answers).length, history: party.history, serverNow: Date.now() };
 }
 function total(p: Party, uid: string) { return p.scoreByPlayer?.[uid] ?? 0; }
@@ -104,7 +105,7 @@ export async function createParty(uid: string, nameInput: unknown, modeInput: un
     const now = Date.now();
     const party: Party = { code, hostUid: uid, mode: modeInput, level: levelInput as Difficulty, status: "lobby",
       players: [{ uid, name: playerName, joinedAt: now, lastSeen: now }], questions: [], displayOptions: [], questionIndex: 0,
-      startsAt: 0, deadline: 0, pausedAt: null, pausedRemaining: 0, answers: {}, scoreByPlayer: {}, correctByPlayer: {}, history: [], createdAt: now, updatedAt: now };
+      startsAt: 0, deadline: 0, pausedAt: null, pausedRemaining: 0, answers: {}, scoreByPlayer: {}, correctByPlayer: {}, history: [], roundNumber: 0, createdAt: now, updatedAt: now };
     try { await write(null, party); return safeState(party, uid); }
     catch (error) { if (!(error instanceof Error) || !/HTTP 409|HTTP 400|Activity changed/.test(error.message)) throw error; }
   }
@@ -220,8 +221,10 @@ export async function partyAction(uid: string, codeInput: unknown, action: unkno
 }
 
 function recordResult(party: Party, now: number) {
+  party.roundNumber = (party.roundNumber ?? party.history.length) + 1;
   party.history.push({ playedAt: now, mode: party.mode, players: party.players.map((player, index) => ({ uid: player.uid,
     name: player.name, score: total(party, player.uid), correct: correct(party, player.uid), team: index % 2 })) });
+  if (party.history.length > 200) party.history = party.history.slice(-200);
 }
 
 function shuffle<T>(items: T[]): T[] { const out = [...items]; for (let i = out.length - 1; i > 0; i--) { const j = randomInt(i + 1); [out[i], out[j]] = [out[j], out[i]]; } return out; }

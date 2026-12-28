@@ -7871,5 +7871,9 @@
   "2 Peter": "2 Pedro",
   "1 John": "1 Juan",
   "2 John": "2 Juan",
-  "3 John": "3 Juan"
+  "3 John": "3 Juan",
+  "Why this answer?": "¿Por qué esta respuesta?",
+  "No explanation has been written for this question yet. Read the cited passage in context to check how it supports “{0}.”": "Aún no se ha escrito una explicación para esta pregunta. Lee el pasaje citado en su contexto para comprobar cómo respalda “{0}.”",
+  "Read {0} in the Bible viewer": "Leer {0} en el visor bíblico",
+  "Read {0} · NKJV": "Leer {0} · NKJV"
 }

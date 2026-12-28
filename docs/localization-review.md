@@ -29,7 +29,7 @@ The Spanish USFM source had two empty verse placeholders. They are filled from t
 ## Coverage
 
 - 1,958 player-facing interface phrases, including metadata, accessibility labels, loading/error states, and generated status text.
-- 750 built-in questions, their answer options, and references.
+- 1,000 built-in questions, their answer options, and references.
 - 5 story books with 75 chapters and 527 text fields.
 - 1,875 generated story challenges with 11,250 prompts, answer options, and explanations.
 - Daily, weekly, and encouragement push reminders.

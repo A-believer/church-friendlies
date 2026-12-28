@@ -10,6 +10,7 @@ import { roundXp, dailyRoundXp } from "@/lib/player-xp";
 import { QuizQuestionCard, QuizOption } from "./QuizVisuals";
 import GameMenuLink from "./GameMenuLink";
 import { useLanguage } from "@/components/LanguageProvider";
+import QuestionLearning from "./QuestionLearning";
 
 const SOLO_REVEAL_MS = 2_500;
 
@@ -26,7 +27,7 @@ type View = { roundId: string; score: number; index: number; finished: boolean; 
   opponentAnswer?: { index: number; choice: string | null } | null };
 
 type Props = {
-  level: Difficulty; profile: Profile; matchId?: string; daily?: boolean;
+  level: Difficulty; profile?: Profile; matchId?: string; daily?: boolean;
   opponent?: { name: string; answered: number };
   onFinish: (results: AnswerResult[], score: number, roundId: string) => void;
   topSlot?: (score: number) => React.ReactNode;
@@ -63,6 +64,7 @@ export default function QuizRunner({ level, profile, matchId, daily, opponent, o
   const [reveal, setReveal] = useState<AnswerResult | null>(null);
   const [nextView, setNextView] = useState<View | null>(null);
   const [opponentChoice, setOpponentChoice] = useState<string | null>(null);
+  const [passageOpen, setPassageOpen] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [offset, setOffset] = useState(0);
@@ -85,7 +87,7 @@ export default function QuizRunner({ level, profile, matchId, daily, opponent, o
   useEffect(() => {
     let active = true;
     if (!languageReady) return () => { active = false; };
-    if (!starting.current) starting.current = gameRequest<View>({ action: "start", level, profile, daily, language, ...(matchId ? { matchId } : {}) });
+    if (!starting.current) starting.current = gameRequest<View>({ action: "start", level, ...(profile ? { profile } : {}), daily, language, ...(matchId ? { matchId } : {}) });
     starting.current.then(v => { if (active) apply(v); }).catch(e => { if (active) setError(e.message); });
     return () => { active = false; };
   }, [level, profile, matchId, daily, language, languageReady]);
@@ -111,7 +113,7 @@ export default function QuizRunner({ level, profile, matchId, daily, opponent, o
 
   // Start the next solo clock only after the answer has been visible for a moment.
   useEffect(() => {
-    if (matchId || !reveal || !nextView) return;
+    if (matchId || !reveal || !nextView || passageOpen) return;
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
     let failures = 0;
@@ -129,7 +131,7 @@ export default function QuizRunner({ level, profile, matchId, daily, opponent, o
     };
     timer = setTimeout(advance, Math.max(0, revealAt.current + SOLO_REVEAL_MS - Date.now()));
     return () => { active = false; clearTimeout(timer); };
-  }, [matchId, reveal, nextView]);
+  }, [matchId, reveal, nextView, passageOpen]);
 
   // Keep the previous question mounted while the server prepares the next slot.
   const roundId = view?.roundId;
@@ -240,8 +242,9 @@ export default function QuizRunner({ level, profile, matchId, daily, opponent, o
         </div>
       </motion.div>
     </AnimatePresence>
-    {reveal && <div role="status" className="space-y-2 text-center text-sm">
-      <p>{reveal.chosen === null ? "Time up." : reveal.correct ? "Correct!" : "Not quite."} · {reveal.question.reference}</p>
+    {reveal && <div className="space-y-2 text-center text-sm">
+      <p role="status">{reveal.chosen === null ? "Time up." : reveal.correct ? "Correct!" : "Not quite."} · {reveal.question.reference}</p>
+      {(!matchId || opponentAnswered > view.index) && <QuestionLearning question={reveal.question} compact onPassageOpenChange={setPassageOpen} />}
       {gained > 0 && <motion.p className="font-black text-amber-600"
         initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .3 }}>
         +{gained} XP toward this round

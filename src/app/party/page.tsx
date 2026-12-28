@@ -19,7 +19,8 @@ type Guest = { id: string; name: string };
 type Turn = { guest: Guest; score: number; correct: number };
 type RemotePlayer = { uid: string; name: string; team: number; online: boolean; score: number; correct: number; answered: boolean };
 type RemoteQuestion = { index: number; total: number; question: string; options: string[]; deadline: number; startsAt: number; paused: boolean; remaining: number; reference: string; correctAnswer: string | null; revealed: boolean; answered: boolean; answer: { submitted: true; choice: string | null; correct: boolean | null; points: number } | null };
-type RemoteParty = { code: string; host: boolean; hostUid: string; mode: Mode; level: Difficulty; status: "lobby" | "playing" | "results"; players: RemotePlayer[]; question: RemoteQuestion | null; questionIndex: number; questionTotal: number; answeredCount: number; history: Array<{ playedAt: number; mode: Mode; players: Array<{ uid: string; name: string; score: number; correct: number; team: number }> }>; serverNow: number };
+type PartyHistory = { playedAt: number; mode: Mode; players: Array<{ uid: string; name: string; score: number; correct: number; team: number }> };
+type RemoteParty = { code: string; host: boolean; hostUid: string; mode: Mode; level: Difficulty; status: "lobby" | "playing" | "results"; players: RemotePlayer[]; question: RemoteQuestion | null; questionIndex: number; questionTotal: number; answeredCount: number; history: PartyHistory[]; roundNumber: number; serverNow: number };
 async function partyRequest<T>(body: Record<string, unknown>): Promise<T> {
   const user = await ensureSignedIn();
   const token = await user.getIdToken();
@@ -197,7 +198,7 @@ export default function PartyPage({ initialMode = "quickfire", initialRoomCode =
     if (!room) return;
     const url = new URL(`/party/room/${room.code}`, window.location.origin).toString();
     try {
-      if (navigator.share) await navigator.share({ title: "Join my FaithClash party", text: `Join my party with code ${room.code}`, url });
+      if (navigator.share) await navigator.share({ title: "Join our weekly Church Friendlies challenge", text: `Join our group challenge with code ${room.code}`, url });
       else { await navigator.clipboard.writeText(url); setShareNote("Invite link copied!"); setTimeout(() => setShareNote(""), 2400); }
     } catch (e) { if (!(e instanceof Error && e.name === "AbortError")) setShareNote("Room code: " + room.code); }
   }
@@ -218,11 +219,12 @@ export default function PartyPage({ initialMode = "quickfire", initialRoomCode =
         <div className="party-room-code"><small>ROOM CODE</small><b>{room.code}</b><button onClick={() => void shareRoom()} aria-label="Share party invite">↗</button></div></div>
       <div className="party-online-actions"><button className="party-outline-light" onClick={() => void shareRoom()}>Invite friends <span>↗</span></button>{shareNote && <span role="status">{shareNote}</span>}<button className="party-outline-light" onClick={() => void leaveRoom()}>Leave room</button></div>
       {error && <p role="alert" className="party-error">{error}</p>}
-      {room.status === "lobby" && <section className="party-online-stage"><div className="party-online-stage-title"><span className="party-kicker">{room.players.length}/9 PLAYERS</span><h2>Waiting for the crew</h2><p>Send the code or invite link. The host starts when at least three players have joined.</p></div>
+      {room.status === "lobby" && <section className="party-online-stage"><div className="party-online-stage-title"><span className="party-kicker">WEEKLY GROUP CHALLENGE · {room.players.length}/9 PLAYERS</span><h2>Waiting for the crew</h2><p>Use this same room link for your next weekly rivalry. The host starts when at least three players have joined.</p></div>
         <div className="party-online-player-grid">{room.players.map((player, index) => <div className={`party-online-player ${player.uid === room.hostUid ? "is-host" : ""}`} key={player.uid}><span>{EMOJIS[index % EMOJIS.length]}</span><b>{player.name}</b><small>{player.uid === room.hostUid ? "HOST" : room.mode === "team-rally" ? `TEAM ${player.team ? "FLAME" : "LANTERN"}` : "READY"}</small><span className={`party-connection-dot ${player.online ? "connected" : "offline"}`} title={player.online ? "Connected" : "Reconnecting"} />{room.host && player.uid !== room.hostUid && <button className="party-kick" onClick={() => void roomAction("kick", { uid: player.uid })}>Remove</button>}</div>)}
           {Array.from({ length: Math.max(0, Math.min(3, 9 - room.players.length)) }, (_, i) => <div className="party-online-player party-empty-seat" key={`empty-${i}`}><span>＋</span><b>Open seat</b><small>INVITE A FRIEND</small></div>)}</div>
         <div className="party-lobby-bottom"><p>{room.host ? "Your room is ready when you are." : "You’re in! Hang tight for the host to start."}</p>{room.host && <button className="party-start-button" disabled={remoteBusy || room.players.length < 3} onClick={() => void roomAction("start")}><span>{remoteBusy ? "Getting ready…" : room.players.length < 3 ? "Need 3 players" : "Start the game"}</span><b>→</b></button>}</div>
       </section>}
+      {room.status === "lobby" && <WeeklyGroupStandings history={room.history} />}
       {room.status === "playing" && q && <section className="party-online-stage party-question-stage"><div className="party-online-scorebar"><div><span>QUESTION</span><b>{q.index + 1}<small> / {q.total}</small></b></div>{room.mode === "team-rally" ? <><div><span>🟣 LANTERN</span><b>{lantern}</b></div><div><span>🟡 FLAME</span><b>{flame}</b></div></> : <div><span>YOUR SCORE</span><b>{me?.score ?? 0}</b></div>}<div className={`party-online-clock ${seconds <= 4 && !q.revealed ? "is-urgent" : ""}`}><span>{q.revealed ? "REVEALED" : "TIME LEFT"}</span><b>{q.revealed ? "✓" : `${seconds}s`}</b></div></div>
         <div className="party-online-progress"><span style={{ width: `${(q.index / q.total) * 100}%` }} /></div>
         <div className="party-online-qhead"><span className="party-kicker">{q.paused ? "PAUSED BY THE HOST" : me?.answered ? "ANSWER LOCKED IN" : countIn > 0 ? `STARTING IN ${countIn}` : "EVERYONE ANSWERS"}</span><span>{room.answeredCount}/{room.players.length} answered</span></div>
@@ -237,9 +239,10 @@ export default function PartyPage({ initialMode = "quickfire", initialRoomCode =
           {!room.host && q.paused && <span className="party-answer-hint">The host paused the timer. Hang tight!</span>}
         </div>
       </section>}
-      {room.status === "results" && <section className="party-results party-remote-results"><div className="party-results-sparkle" aria-hidden>✦ ✧ ✦ ✧ ✦</div><span className="party-kicker">PARTY ROUND {room.history.length} · FINAL SCORES · {MODE_INFO[room.mode].name.toUpperCase()}</span><h1>{room.mode === "team-rally" ? lantern === flame ? "A team tie!" : lantern > flame ? "Team Lantern wins!" : "Team Flame wins!" : `${[...room.players].sort((a, b) => b.score - a.score)[0]?.name ?? "The crew"} takes the crown!`}</h1>
+      {room.status === "results" && <section className="party-results party-remote-results"><div className="party-results-sparkle" aria-hidden>✦ ✧ ✦ ✧ ✦</div><span className="party-kicker">PARTY ROUND {room.roundNumber} · FINAL SCORES · {MODE_INFO[room.mode].name.toUpperCase()}</span><h1>{room.mode === "team-rally" ? lantern === flame ? "A team tie!" : lantern > flame ? "Team Lantern wins!" : "Team Flame wins!" : `${[...room.players].sort((a, b) => b.score - a.score)[0]?.name ?? "The crew"} takes the crown!`}</h1>
         {room.mode === "team-rally" && <div className="party-team-results"><div><span>🟣</span><small>TEAM LANTERN</small><b>{lantern}</b></div><div><span>🟡</span><small>TEAM FLAME</small><b>{flame}</b></div></div>}
         <div className="party-leaderboard">{[...room.players].sort((a, b) => b.score - a.score).map((player, index) => <div key={player.uid} className={`party-result-row ${index === 0 ? "party-winner" : ""}`}><span className="party-place">{index === 0 ? "👑" : `${index + 1}.`}</span><span className="party-result-name">{player.name}<small>{player.correct}/5 correct{room.mode === "team-rally" ? ` · Team ${player.team ? "Flame" : "Lantern"}` : ""}</small></span><b>{player.score}<small>PTS</small></b></div>)}</div>
+        <WeeklyGroupStandings history={room.history} />
         <div className="party-result-actions">{room.host && <button className="party-start-button" disabled={remoteBusy} onClick={() => void roomAction("replay")}><span>Play again</span><b>↻</b></button>}<button className="party-outline-light" onClick={() => void leaveRoom()}>Leave room</button></div></section>}
     </main>;
   }
@@ -308,4 +311,29 @@ export default function PartyPage({ initialMode = "quickfire", initialRoomCode =
       </motion.section>}
     </AnimatePresence>
   </main>;
+}
+
+function WeeklyGroupStandings({ history }: { history: PartyHistory[] }) {
+  const now = new Date();
+  const weekStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  weekStart.setUTCDate(weekStart.getUTCDate() - ((weekStart.getUTCDay() + 6) % 7));
+  const standings = new Map<string, { uid: string; name: string; score: number; correct: number; rounds: number }>();
+  for (const round of history) {
+    if (round.playedAt < weekStart.getTime()) continue;
+    for (const player of round.players) {
+      const row = standings.get(player.uid) ?? { uid: player.uid, name: player.name, score: 0, correct: 0, rounds: 0 };
+      row.name = player.name; row.score += player.score; row.correct += player.correct; row.rounds++;
+      standings.set(player.uid, row);
+    }
+  }
+  const rows = [...standings.values()].sort((a, b) => b.score - a.score || b.correct - a.correct || a.name.localeCompare(b.name));
+  return <section className="party-online-stage mt-4">
+    <div className="party-online-stage-title"><span className="party-kicker">RESETS EACH MONDAY · UTC</span><h2>This week’s group standings</h2>
+      <p>Every replay adds to this week’s points. Share the same room link to bring your crew back.</p></div>
+    {rows.length ? <div className="party-leaderboard">{rows.slice(0, 9).map((player, index) => <div key={player.uid} className={`party-result-row ${index === 0 ? "party-winner" : ""}`}>
+      <span className="party-place">{index === 0 ? "👑" : `${index + 1}.`}</span>
+      <span className="party-result-name">{player.name}<small>{player.rounds} round{player.rounds === 1 ? "" : "s"} · {player.correct} correct</small></span>
+      <b>{player.score}<small>PTS</small></b>
+    </div>)}</div> : <p className="party-answer-hint">No scores yet this week. Start a round to claim the first spot.</p>}
+  </section>;
 }

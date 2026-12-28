@@ -1,5 +1,5 @@
 export type Difficulty = "easy" | "medium" | "apologist" | "hard" | "expert";
-export interface Question { id: string; difficulty: Difficulty; question: string; options: [string, string, string, string]; reference: string }
+export interface Question { id: string; difficulty: Difficulty; question: string; options: [string, string, string, string]; reference: string; explanation?: string }
 /** Seconds allowed per question. */
 export const TIME_LIMIT: Record<Difficulty, number> = {
   easy: 15,

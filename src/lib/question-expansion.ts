@@ -34,7 +34,7 @@ What did Peter begin to do when he saw the wind on the water?|Sink|Row the boat|
 What did Jesus use to wash His disciples' feet?|Water in a basin|Oil in a bowl|Wine in a cup|Dust in a jar|John 13:4-5
 What kind of tree did Zacchaeus climb?|A sycamore tree|An olive tree|A fig tree|A cedar|Luke 19:4
 What were the names of Simon of Cyrene's sons in Mark's account?|Alexander and Rufus|James and John|Andrew and Philip|Jude and Thomas|Mark 15:21
-Who asked Pilate for Jesus' body?|Joseph of Arimathea|Simon Peter|Nicodemus alone|Jairus|Mark 15:42-46
+Which follower brought spices to help prepare Jesus' body for burial?|Nicodemus|Simon Peter|Gamaliel|Jairus|John 19:39
 Who saw Jesus on the road to Damascus?|Saul|Barnabas|Stephen|Apollos|Acts 9:1-6
 What did Lydia sell?|Purple cloth|Olive oil|Fish|Wheat|Acts 16:14
 Where were Paul and Silas singing when an earthquake struck?|In prison|In the marketplace|On a ship|At the temple|Acts 16:25-26

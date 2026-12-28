@@ -1644,6 +1644,98 @@ details > summary:focus-visible { outline: 2px solid var(--accent); outline-offs
 @media (prefers-reduced-motion: reduce) {
   .party-live-dot, .party-sunburst, .party-art-crown, .party-art-book, .party-art-star, .party-ready-avatar { animation: none !important; }
 }
+
+/* Responsive pass: keep dense controls and game panels usable on touch screens. */
+@media (max-width: 900px) {
+  .home-header { align-items: flex-start; flex-wrap: wrap; }
+  .home-player { flex: 1 1 100%; }
+  .admin-page-heading { align-items: flex-start; }
+  .admin-workspace, .admin-workspace.nav-collapsed { grid-template-columns: minmax(0, 1fr); }
+  .admin-navigation { position: sticky; top: 8px; z-index: 20; height: auto; max-width: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+  .admin-nav-item { min-height: 44px; }
+  .admin-content, .admin-panel, .admin-table-wrap { min-width: 0; }
+  .party-mode-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  main:not(:has(.admin-shell)) { padding-inline: 12px; padding-top: 12px; }
+  main:not(:has(.admin-shell)) > div > footer { align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+  main:not(:has(.admin-shell)) > div > footer > div { display: flex; flex-wrap: wrap; gap: 8px; }
+  .home-header { align-items: stretch; gap: 10px; }
+  .home-brand { min-width: 0; }
+  .home-brand h1 { overflow-wrap: anywhere; }
+  .home-player { width: 100%; flex: 0 1 auto; }
+  .home-player .player-details { min-width: 0; }
+  .home-games, .standing-summary { width: 100%; }
+  .home-game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-game-tile { min-width: 0; min-height: 0; aspect-ratio: 1 / .92; padding: 10px; }
+  .home-game-tile.tile-rivals { min-height: 74px; }
+  .game-tile-copy { min-width: 0; }
+  .game-tile-copy strong, .game-tile-copy > span { overflow-wrap: anywhere; }
+  .home-hero, .party-hero { grid-template-columns: minmax(0, 1fr); }
+  .hero-art { max-height: 190px; }
+  .section-heading, .admin-heading { align-items: flex-start; }
+  .admin-topbar { min-height: 54px; height: auto; gap: 8px; }
+  .admin-brand { min-width: 0; }
+  .admin-topbar-label { text-align: right; }
+  .admin-page-heading { display: grid; gap: 12px; padding: 14px; }
+  .admin-heading-copy { min-width: 0; }
+  .admin-heading-copy > div { min-width: 0; }
+  .admin-heading-copy h2 { overflow-wrap: anywhere; }
+  .admin-content { padding: 10px; gap: 10px; }
+  .admin-panel { padding: 14px; border-radius: 16px; }
+  .admin-stats, .admin-stats.audience-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-stat { min-width: 0; display: grid; align-content: start; gap: 4px; padding: 12px; }
+  .admin-stat p { overflow-wrap: anywhere; }
+  .admin-table-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
+  .admin-table-filters .admin-filter, .admin-table-filters .admin-filter:has(input[type="search"]) { min-width: 0; width: 100%; }
+  .admin-table-filters .admin-filter:has(input[type="search"]) { grid-column: 1 / -1; }
+  .admin-pager { flex-wrap: wrap; justify-content: center; }
+  .admin-pager > label { flex-wrap: wrap; justify-content: center; }
+  .admin-table-wrap { max-width: 100%; overscroll-behavior-inline: contain; }
+  .admin-modal { width: min(94vw, 30rem); max-height: 90dvh; padding: 16px; }
+  .admin-button, .admin-primary, .admin-input { min-height: 42px; }
+  .party-page { gap: 14px; }
+  .party-launch-row { flex-direction: column; align-items: stretch; }
+  .party-difficulty select, .party-launch-row .party-start-button { width: 100%; }
+  .party-live-teams { flex-wrap: wrap; }
+  .party-online-scorebar { flex-wrap: wrap; }
+  .party-online-scorebar > div { flex: 1 1 28%; min-width: 0; }
+  .party-online-clock { margin-left: 0; }
+  .battle-consent-actions, .compact-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .battle-consent-actions > *, .compact-actions > * { width: 100%; }
+  .round-actions, .quiz-question, .profile-setup { min-width: 0; }
+  .round-actions .compact-actions { grid-template-columns: minmax(0, 1fr); }
+  .weekly-mode-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 390px) {
+  .home-game-grid { grid-template-columns: minmax(0, 1fr); }
+  .home-game-tile { aspect-ratio: auto; min-height: 165px; }
+  .home-game-tile.tile-rivals { min-height: 74px; }
+  .admin-stats, .admin-stats.audience-stats { grid-template-columns: minmax(0, 1fr); }
+  .admin-table-filters { grid-template-columns: minmax(0, 1fr); }
+  .admin-table-filters .admin-filter:has(input[type="search"]) { grid-column: auto; }
+  .party-mode-grid, .weekly-mode-grid { grid-template-columns: minmax(0, 1fr); }
+  .party-online-player-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.account-notice-banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: min(92vw, 500px); margin: 12px auto 0; padding: 12px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); box-shadow: 0 8px 28px #21152f33; }
+.account-notice-banner > span { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  .account-notice-banner { gap: 8px; padding: 10px; font-size: .86rem; }
+  .account-notice-banner .account-button { min-height: 40px; padding-inline: 10px; }
+}
+@media (max-width: 360px) {
+  .app-topbar { gap: 6px; padding: 8px; }
+  .app-topbar .compact-button.icon-button { width: 38px; height: 38px; flex: 0 0 38px; }
+  .app-topbar h1 { min-width: 0; font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .app-topbar .header-donate { gap: 4px; min-height: 38px; padding: 6px 8px; font-size: .72rem; }
+  .app-topbar > img { width: 26px; height: 26px; }
+  .admin-topbar { flex-wrap: wrap; justify-content: flex-start; gap: 6px 8px; padding: 8px 10px; }
+  .admin-brand { min-width: 0; flex: 1 1 130px; gap: 6px; font-size: .88rem; }
+  .admin-brand img { width: 26px; height: 26px; }
+  .admin-brand span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .admin-topbar .header-donate { min-height: 38px; padding: 6px 8px; font-size: .72rem; }
+  .admin-topbar-label { order: 3; flex-basis: 100%; text-align: right; }
+}
 .party-kick { padding: 3px 8px; border: 1px solid #ffffff30; border-radius: 8px; color: #f6d9dc; background: #ffffff0d; font-size: .57rem; font-weight: 850; }.party-kick:hover { background: #ab4f614c; }
 .party-remote-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }.party-remote-controls .party-next-button { margin-left: 3px; }
 .party-online-player > .party-connection-dot { width: 8px; height: 8px; border-radius: 50%; background: #80dc9e; box-shadow: 0 0 0 3px #7fe19a25; }.party-online-player > .party-connection-dot.offline { background: #e7b674; box-shadow: 0 0 0 3px #e7b67428; }

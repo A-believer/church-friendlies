@@ -30,6 +30,8 @@ The Question bank tab lets administrators search and filter the active bank, cre
 
 Run `npm run test:question-bank` to validate the question manager and its storage logic with a simulated Firestore store. Without a service account, local play uses the built-in bank and admin editing is unavailable.
 
+Players can report unclear questions, suspected wrong answers and questionable references from answer review. Reports store a snapshot of the question and an optional note without a player account identifier. Administrators can review or reopen reports in Admin → Question bank.
+
 Type `/admin` into the address bar. The app has no admin navigation link. Set these server-only environment variables in `.env.local` and in your deployment environment.
 
 - `ADMIN_PASSWORD` must be at least 12 characters. Use a unique password.
@@ -106,9 +108,11 @@ An administrator can suspend or restore an inviter ID, approve or reject a pendi
 
 Each correct answer earns 1, 2, 3, 4 or 5 points according to the selected level. Each game has five questions. There is no speed or win bonus. Tied churches share a position.
 
-The built-in playable bank contains 750 questions, with 150 each for Beginner, Enthusiast, Apologist, Theologian and Elder. Apologist sits between Enthusiast and Theologian. Higher levels emphasize connections between passages, biblical arguments and precise textual details. The higher levels allow additional reading time. Older retired questions remain available for restoration in the admin question bank. Existing rounds retain their question snapshots.
+The built-in playable bank contains 1,000 questions, with 200 each for Beginner, Enthusiast, Apologist, Theologian and Elder. Apologist sits between Enthusiast and Theologian. Higher levels emphasize connections between passages, biblical arguments and precise textual details. The higher levels allow additional reading time. Older retired questions remain available for restoration in the admin question bank. Existing rounds retain their question snapshots.
 
-Run `npm run test:questions` to validate counts, IDs, answer options and selection. Firestore overrides can change the live active count.
+Run `npm run test:questions` to validate counts, IDs, answer options and selection. Run `npm run audit:questions` for automated review hints, including repeated prompt patterns. Player reports are reviewed under Admin → Question bank. Firestore overrides can change the live active count. See [question quality review](docs/question-quality.md) for the editorial checklist and limits of automated checks.
+
+Answer review opens the cited passage in the built-in Bible viewer. Administrators can add question-specific explanations in the Question bank editor. Questions without an authored explanation say so and still offer the passage. Missed questions are saved for review, synced to the player account when the secure game service is available, and return the following day after another miss. A correct answer removes the question from the review queue.
 
 ## Vertical promotions
 
@@ -123,7 +127,7 @@ Party mode supports both a shared-device gathering and a live room for three to 
 - **Team Rally:** players alternate between Team Lantern and Team Flame. Their five-question scores add to their team total.
 - **Crown Chase:** everyone takes a turn, then the highest individual score claims the crown.
 
-Online rounds show the same timed question to everyone, lock each answer once submitted, and reveal the answer after everyone responds or time runs out. Hosts can pause, resume, remove lobby players, end a round or start a rematch. Rematch results stay in the room history while the room remains available. Party scores do not add guests to church standings. Secure online rooms use the same Firebase service-account configuration as the secure game API.
+Online rounds show the same timed question to everyone, lock each answer once submitted, and reveal the answer after everyone responds or time runs out. Hosts can pause, resume, remove lobby players, end a round or start a rematch. The room link stays active while the group returns, up to 30 days after its last activity. Results keep the latest 200 rounds; the shared standings total each player’s points for the current Monday-to-Monday UTC week. Invite friends with the same link and replay to add to that week’s rivalry. Party scores do not add guests to church standings. Secure online rooms use the same Firebase service-account configuration as the secure game API.
 
 ### NKJV review
 

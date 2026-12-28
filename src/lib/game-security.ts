@@ -1,6 +1,6 @@
 import { createHash, createSign, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import { firestore } from "./admin-firestore";
-import { gameQuestions } from "./question-store";
+import { gameQuestions, managedQuestions } from "./question-store";
 import { selectQuestions } from "./question-bank";
 import { LEVELS, TIME_LIMIT, LEVEL_INFO, QUESTIONS_PER_GAME, type Difficulty, type Question } from "./questions";
 import { BATTLE_REVEAL_MS, BATTLE_START_DELAY_MS } from "./battle-timing";
@@ -10,6 +10,7 @@ import { ID_FIRST_WORDS, ID_WORDS, simpleGamerId, normalizeGamerId, validGamerId
 import { currentRetention, emptyRetention, recordLearning, type Retention } from "./learning-retention";
 import { sharedMissAdjustment } from "./weekly-season";
 import { emptyDuelHistory, recordDuel, type DuelHistory, type DuelReview } from "./duel-history";
+import { addMissedQuestions, normalizeReviewQueue, recordQuestionReview, type QuestionReviewItem } from "./question-review-state";
 
 // All documents in gameRounds and battleQuestionSets are server-only.
 type Fields = Record<string, { stringValue?: string; integerValue?: string; booleanValue?: boolean; timestampValue?: string; arrayValue?: { values?: { stringValue?: string }[] }; mapValue?: { fields: Fields } }>;
@@ -40,6 +41,35 @@ export async function learningProgress(uid: string) {
   const doc = await read(`learningRetention/${uid}`);
   return currentRetention(retentionState(doc), Date.now());
 }
+function reviewQueue(doc: Doc | null): QuestionReviewItem[] {
+  if (!doc?.fields.state?.stringValue) return [];
+  try { return normalizeReviewQueue(JSON.parse(doc.fields.state.stringValue)); } catch { return []; }
+}
+export async function questionReviewState(uid: string) {
+  const [doc, bank] = await Promise.all([read(`questionReviewQueues/${uid}`), managedQuestions()]);
+  const questions = new Map(bank.map(q => [q.id, q]));
+  return { items: reviewQueue(doc).flatMap(item => {
+    const question = questions.get(item.questionId);
+    return question ? [{ ...item, question: { id: question.id, difficulty: question.difficulty, question: question.question,
+      options: question.options, reference: question.reference, ...(question.explanation ? { explanation: question.explanation } : {}) } }] : [];
+  }) };
+}
+export async function answerReviewQuestion(uid: string, idValue: unknown, correctValue: unknown, attempt = 0) {
+  if (typeof idValue !== "string" || !/^[a-zA-Z0-9_-]{1,100}$/.test(idValue) || typeof correctValue !== "boolean") {
+    throw new GameError(400, "Invalid review answer.");
+  }
+  const path = `questionReviewQueues/${uid}`;
+  const doc = await read(path);
+  const current = reviewQueue(doc);
+  if (!current.some(item => item.questionId === idValue)) throw new GameError(404, "Review question unavailable.");
+  const next = recordQuestionReview(current, idValue, correctValue);
+  try { await commit([stateWrite(path, next, doc ? { updateTime: doc.updateTime } : { exists: false })]); }
+  catch (error) {
+    if (attempt < 3 && error instanceof Error && /Activity changed/.test(error.message)) return answerReviewQuestion(uid, idValue, correctValue, attempt + 1);
+    throw error;
+  }
+  return questionReviewState(uid);
+}
 export async function friendlyHistory(uid: string): Promise<DuelHistory> {
   const doc = await read(`friendlyDuelStats/${uid}`);
   return doc?.fields.state?.stringValue ? JSON.parse(doc.fields.state.stringValue) as DuelHistory : emptyDuelHistory();
@@ -58,7 +88,7 @@ export async function friendlyReview(uid: string, matchId: unknown): Promise<Due
   if (!mine || !theirs || !state(mine).finished || !state(theirs).finished) throw new GameError(409, "Duel is incomplete.");
   const opponent = state(theirs);
   return state(mine).answers.map((a, i) => ({
-    question: a.question.question, reference: a.question.reference, yourAnswer: a.chosen,
+    questionId: a.question.id, question: a.question.question, reference: a.question.reference, yourAnswer: a.chosen,
     friendAnswer: opponent.answers[i]?.chosen ?? null, correctAnswer: a.question.options[0],
     yourCorrect: a.correct, friendCorrect: Boolean(opponent.answers[i]?.correct),
   }));
@@ -359,6 +389,7 @@ async function requireDifficulty(uid: string, level: Difficulty) {
   }
 }
 function validateProfile(profile: unknown): GameProfile {
+  if (profile === undefined || profile === null) return { denomKey: "guest", denomName: "Guest", denomAbbr: "GUEST", country: "Unknown" };
   if (!profile || typeof profile !== "object") throw new GameError(400, "Invalid profile.");
   const p = profile as Record<string, unknown>;
   const clean = (v: unknown, max: number): v is string => typeof v === "string" && v.trim() === v && v.length > 0 && v.length <= max;
@@ -624,17 +655,19 @@ export async function resumeRound(uid: string, id: unknown) {
   return view(id, r);
 }
 
-export async function finishRound(uid: string, id: unknown, attempt = 0): Promise<{ activityId: string; xp: number; awarded: boolean }> {
+export async function finishRound(uid: string, id: unknown, profileValue?: unknown, attempt = 0): Promise<{ activityId: string; xp: number; awarded: boolean }> {
   if (!validId(id)) throw new GameError(400, "Invalid game.");
   const doc = await read(roundPath(id));
   if (!doc) throw new GameError(404, "Round not found.");
   const r = state(doc);
   if (r.uid !== uid) throw new GameError(403, "Round unavailable.");
-  const p = validateProfile(r.profile);
+  const requestedProfile = profileValue === undefined ? r.profile : validateProfile(profileValue);
+  const p = validateProfile(requestedProfile);
   if (!r.finished) throw new GameError(409, "Round is incomplete.");
   const correct = r.answers.filter(a => a.correct).length;
   let xp = r.daily ? dailyRoundXp(correct, r.score) : roundXp(LEVEL_INFO[r.level].weight, correct);
   if (r.activityId) return { activityId: r.activityId, xp: r.xpAwarded ?? 0, awarded: false };
+  r.profile = p;
   let won = false;
   let friendly = false;
   const duelWrites: object[] = [];
@@ -684,8 +717,9 @@ export async function finishRound(uid: string, id: unknown, attempt = 0): Promis
       }
     }
   }
+  const attributed = p.denomKey !== "guest";
   const denomPath = `denominations/${p.denomKey}`;
-  const denom = friendly ? null : await read(denomPath);
+  const denom = friendly || !attributed ? null : await read(denomPath);
   const denomName = denom?.fields.name?.stringValue ?? p.denomName;
   const denomAbbr = denom?.fields.abbr?.stringValue ?? p.denomAbbr;
   const activity = {
@@ -736,12 +770,22 @@ export async function finishRound(uid: string, id: unknown, attempt = 0): Promis
   const retentionPath = `learningRetention/${uid}`;
   const retentionDoc = await read(retentionPath);
   const retention = recordLearning(retentionState(retentionDoc), Date.now(), correct, { ...r, won });
+  const missedQuestionIds = r.answers.filter(answer => !answer.correct).map(answer => answer.questionId);
+  const questionReviewPath = `questionReviewQueues/${uid}`;
+  const questionReviewDoc = await read(questionReviewPath);
+  let nextQuestionReview = reviewQueue(questionReviewDoc);
+  for (const answer of r.answers) if (answer.correct) nextQuestionReview = recordQuestionReview(nextQuestionReview, answer.questionId, true);
+  nextQuestionReview = addMissedQuestions(nextQuestionReview, missedQuestionIds);
+  const reviewQueueWrite = questionReviewDoc || missedQuestionIds.length
+    ? [stateWrite(questionReviewPath, nextQuestionReview, questionReviewDoc ? { updateTime: questionReviewDoc.updateTime } : { exists: false })]
+    : [];
   r.activityId = id;
   r.xpAwarded = xp;
   try {
     await commit([
       stateWrite(roundPath(id), r, { updateTime: doc.updateTime }),
       stateWrite(retentionPath, retention, retentionDoc ? { updateTime: retentionDoc.updateTime } : { exists: false }),
+      ...reviewQueueWrite,
       adminEventWrite(id, "completed", r),
       { update: { name: name(`activities/${id}`), fields: activity },
         updateTransforms: [{ fieldPath: "createdAt", setToServerValue: "REQUEST_TIME" }], currentDocument: { exists: false } },
@@ -751,7 +795,7 @@ export async function finishRound(uid: string, id: unknown, attempt = 0): Promis
           { fieldPath: "games", increment: int(1) },
           { fieldPath: "updatedAt", setToServerValue: "REQUEST_TIME" },
         ] },
-      ...(friendly ? [] : [denomWrite]),
+      ...(friendly || !attributed ? [] : [denomWrite]),
       ...duelWrites,
       ...penaltyWrites,
       ...referralWrites,
@@ -759,7 +803,7 @@ export async function finishRound(uid: string, id: unknown, attempt = 0): Promis
   } catch (e) {
     if (attempt < 4 && e instanceof Error && /Activity changed/.test(e.message)) {
       await new Promise(resolve => setTimeout(resolve, 30 + randomInt(100) * (attempt + 1)));
-      return finishRound(uid, id, attempt + 1);
+      return finishRound(uid, id, profileValue, attempt + 1);
     }
     throw e;
   }

@@ -7,6 +7,7 @@ export type DuelHistory = {
   xpDay: string; xpCount: number; recent: DuelResult[];
 };
 export type DuelReview = {
+  questionId: string;
   question: string; reference: string; yourAnswer: string | null; friendAnswer: string | null;
   correctAnswer: string; yourCorrect: boolean; friendCorrect: boolean;
 }[];

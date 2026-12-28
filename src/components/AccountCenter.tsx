@@ -224,7 +224,7 @@ export default function AccountCenter() {
     setNotice("");
   }
   return <>
-  {notice && !pathname.startsWith("/story/book/") && <div className="referral-banner" role="status">
+  {notice && !pathname.startsWith("/story/book/") && <div className="account-notice-banner" role="status">
     <span>{notice}</span>
     <button className="account-button" onClick={() => { dismissNotice(); openAccount(); }}>Player profile</button>
     <button className="account-button" onClick={dismissNotice} aria-label="Dismiss profile notice">×</button>
