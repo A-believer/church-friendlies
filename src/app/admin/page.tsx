@@ -19,7 +19,7 @@ import { ActivityLog, CommunityInsights, LiveDetails, TableTotal, useTableInsigh
 import { COUNTRIES } from "@/lib/locations";
 import { ADMIN_PAGE_SIZE } from "@/lib/admin-pagination";
 import type { Activity, ActivitySort, BoardEntry, Standings, StandingKey } from "@/lib/admin-firestore";
-import { WEEK_MS, weekId, weekStart } from "@/lib/weekly-season";
+import { seasonWeekNumber, WEEK_MS, weekId, weekStart } from "@/lib/weekly-season";
 
 type Visitor = { id: string; firstSeen: string; day: string; played: boolean };
 type Report = { total: number; todayCount: number; dayCount: number; played: number; dayPlayed: number; sessions: number; daySessions: number; plays: number; dayPlays: number; day: string; visitors: Visitor[]; nextPageToken: string };
@@ -436,7 +436,7 @@ function LeaderboardTable({ refresh }: { refresh: number }) {
         <label className="admin-filter">Week starting Sunday
           <select className="admin-input" value={selectedWeek} onChange={e => { setSelectedWeek(e.target.value); setBoardEntries(null); setPage(0); }}>
             <option value="">All time</option>
-            {weeks.map((week, i) => <option value={week} key={week}>{week} · {i === 0 ? "In progress" : "Completed"}</option>)}
+            {weeks.map((week, i) => <option value={week} key={week}>Week {seasonWeekNumber(week) ?? weeks.length - i} · {i === 0 ? "In progress" : "Completed"}</option>)}
           </select>
         </label>
         {!selectedWeek && <CountryFilter value={country} countries={insight.data?.countries ?? []} onChange={v => { setCountry(v); setBoardEntries(null); setPage(0); }} />}
@@ -462,7 +462,7 @@ function LeaderboardTable({ refresh }: { refresh: number }) {
         <p className="text-sm">First in {most} of {boardKeys.length} boards, including ties.</p>
        </div>}
       <div className="overview-leader">
-        <div><p className="admin-eyebrow">{selectedWeek ? `${selectedWeek} weekly leader` : `${boardLabels[selectedBoard]} leader`}</p>
+        <div><p className="admin-eyebrow">{selectedWeek ? `Week ${seasonWeekNumber(selectedWeek) ?? 1} weekly leader` : `${boardLabels[selectedBoard]} leader`}</p>
           <strong>{leaders.length ? leaders.map(e => e.name).join(", ") : "No scores yet"}</strong>
           {leaders.length > 0 && <p className="admin-note">{leaders[0].points.toLocaleString()} points</p>}</div>
       </div>
@@ -481,7 +481,7 @@ function LeaderboardTable({ refresh }: { refresh: number }) {
     </>}
     {selected && <Modal title="Leaderboard details" onClose={() => setSelected(null)}>
       <dl className="admin-details"><dt>Denomination</dt><dd>{selected.name}</dd><dt>Rank</dt><dd>#{selected.rank}</dd>
-        <dt>Points</dt><dd>{selected.points}</dd><dt>Board</dt><dd>{selectedWeek ? `${selectedWeek} weekly` : boardLabels[selectedBoard]}</dd></dl>
+        <dt>Points</dt><dd>{selected.points}</dd><dt>Board</dt><dd>{selectedWeek ? `Week ${seasonWeekNumber(selectedWeek) ?? 1}` : boardLabels[selectedBoard]}</dd></dl>
     </Modal>}
   </section>;
 }

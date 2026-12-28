@@ -5,7 +5,7 @@ import TopBar from "@/components/TopBar";
 import FeatureBanner from "@/components/FeatureBanner";
 import SectionArt from "@/components/SectionArt";
 import { SupportCard } from "@/components/AppSupport";
-import { seasonWeekNumber, weekId } from "@/lib/weekly-season";
+import { weekId } from "@/lib/weekly-season";
 
 type Church = { key: string; name: string; points: number };
 type AllTimeEntry = Church & { rank: number };
@@ -46,7 +46,7 @@ export default function LeaderboardPage() {
     <label className="admin-filter">Leaderboard period
       <select className="admin-input" value={view} onChange={e => { setBoard(null); setAllTime(null); setView(e.target.value as "all-time" | "current-week"); }}>
         <option value="all-time">All time</option>
-        <option value="current-week">Week {seasonWeekNumber(week) ?? 1}</option>
+        <option value="current-week">Current week</option>
       </select>
     </label>
     {error && <p role="alert" className="admin-error">{error} <button className="underline" onClick={() => setRefresh(n => n + 1)}>Retry</button></p>}
@@ -61,7 +61,7 @@ export default function LeaderboardPage() {
     </section>}
     {view === "current-week" && board && <>
       <section className="admin-panel grid gap-3">
-        <div className="section-title"><SectionArt kind="standing" /><h3 className="text-xl font-black">Top 10 · Week {seasonWeekNumber(board.week) ?? 1}</h3></div>
+        <div className="section-title"><SectionArt kind="standing" /><h3 className="text-xl font-black">Top 10 · Current week</h3></div>
         <p className="admin-note">This week ends {new Date(board.endsAt).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}</p>
         {!board.churches.length && <p>No church scores yet. Play a game to get started.</p>}
         {board.churches.slice(0, 10).map(c => {

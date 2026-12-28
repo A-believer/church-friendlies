@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { WeeklyReport } from "@/lib/weekly-leaderboard";
-import { weekId, weekStart, WEEK_MS } from "@/lib/weekly-season";
+import { seasonWeekNumber, weekId, weekStart, WEEK_MS } from "@/lib/weekly-season";
 import type { SeasonPlayer } from "@/lib/weekly-season";
 import { ADMIN_PAGE_SIZE } from "@/lib/admin-pagination";
 
@@ -32,9 +32,9 @@ export default function AdminWeeklyMonitor({ refresh }: { refresh: number }) {
   return <section className="admin-panel grid gap-4">
     <div className="admin-heading">
       <div><p className="admin-eyebrow">Weekly competition</p><h3 className="text-xl font-black">Leaderboard monitor</h3></div>
-      <label className="admin-filter">Week starting Sunday
+      <label className="admin-filter">Competition week
         <select className="admin-input" value={week} onChange={e => { setData(null); setPage(0); setWeek(e.target.value); }}>
-          {weeks.map((w, i) => <option value={w} key={w}>{w} · {i === 0 ? "In progress" : "Completed"}</option>)}
+          {weeks.map((w, i) => <option value={w} key={w}>Week {seasonWeekNumber(w) ?? weeks.length - i} · {i === 0 ? "In progress" : "Completed"}</option>)}
         </select>
       </label>
     </div>

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTableInsight } from "@/components/AdminInsights";
 import type { BoardEntry, StandingKey } from "@/lib/admin-firestore";
 import type { GameReport } from "@/lib/game-stats";
-import { WEEK_MS, weekId, weekStart } from "@/lib/weekly-season";
+import { seasonWeekNumber, WEEK_MS, weekId, weekStart } from "@/lib/weekly-season";
 
 const boards: Record<StandingKey, string> = {
   all: "All time", solo: "Solo", battle: "Challenges", easy: "Beginner",
@@ -119,7 +119,7 @@ export default function SocialGraphics({ refresh }: { refresh: number }) {
           const rows = data.entries.slice(rangeStart, rangeStart + 10).map(e => ({ label: e.name, value: number(e.points), rank: e.rank }));
           if (!rows.length) throw new Error("No standings for this selection.");
           next = { title: `Places ${rangeStart + 1}–${rangeStart + rows.length}`, subtitle: leaderboardWeek
-            ? `Week of ${leaderboardWeek}` : `${boards[board]} · ${country || "Worldwide"}`, rows,
+            ? `Week ${seasonWeekNumber(leaderboardWeek) ?? 1}` : `${boards[board]} · ${country || "Worldwide"}`, rows,
             note: "Scores in points · Ties share a rank" };
         } else if (kind === "games") {
           const data = await load<GameReport>("/api/admin/game-stats", signal);
@@ -210,7 +210,7 @@ export default function SocialGraphics({ refresh }: { refresh: number }) {
           <label className="admin-filter">Week
             <select className="admin-input" value={leaderboardWeek} onChange={e => { setLeaderboardWeek(e.target.value); setRangeStart(0); }}>
               <option value="">All time</option>
-              {weeks.map((week, i) => <option value={week} key={week}>{week} · {i === 0 ? "In progress" : "Completed"}</option>)}
+              {weeks.map((week, i) => <option value={week} key={week}>Week {seasonWeekNumber(week) ?? weeks.length - i} · {i === 0 ? "In progress" : "Completed"}</option>)}
             </select>
           </label>
           {!leaderboardWeek && <>
