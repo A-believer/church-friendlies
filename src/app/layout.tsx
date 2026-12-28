@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
-import { Nunito } from "next/font/google";
 import Preferences from "@/components/Preferences";
 import LanguageSelector from "@/components/LanguageSelector";
 import ProgressSync from "@/components/ProgressSync";
@@ -19,8 +18,6 @@ import { LanguageProvider } from "@/components/LanguageProvider";
 import Link from "next/link";
 import "./globals.css";
 import "./story-mode.css";
-
-const nunito = Nunito({ variable: "--font-nunito", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://church-friendlies.vercel.app"),
@@ -52,7 +49,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${nunito.variable} h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning className="h-full antialiased">
       <head>
         <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem('churchfriendlies.theme');document.documentElement.dataset.theme=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}catch(e){}` }} />
       </head>

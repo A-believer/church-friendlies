@@ -21,10 +21,12 @@ export default function HomeNextAction() {
   const [story, setStory] = useState<ReturnType<typeof readStoryProgress> | null>(null);
   const [reviews, setReviews] = useState<ReviewRecord[]>([]);
   const [retention, setRetention] = useState<Retention | null>(null);
+  const [now, setNow] = useState(0);
   const [ready, setReady] = useState(false);
   const { level } = usePlayerLevel();
 
   const refresh = useCallback(async () => {
+    setNow(Date.now());
     try { setStory(readStoryProgress(localStorage.getItem(STORY_STORAGE))); }
     catch { setStory(readStoryProgress(null)); }
     let local: ReviewRecord[] = [];
@@ -45,7 +47,7 @@ export default function HomeNextAction() {
   }, []);
 
   useEffect(() => {
-    void refresh();
+    queueMicrotask(() => void refresh());
     window.addEventListener("focus", refresh);
     window.addEventListener("storage", refresh);
     window.addEventListener("scripture-progress-change", refresh);
@@ -73,7 +75,7 @@ export default function HomeNextAction() {
     recommendation = { title: `Continue ${storyToContinue.title}`, reason: chapter ? `Pick up with “${chapter.title}.”` : "Continue the story you started.",
       href: chapter ? `/story/book/${librarySlug(storyToContinue.title)}/${chapter.id}` : `/story/book/${librarySlug(storyToContinue.title)}`, label: "Continue story" };
   } else {
-    const dueCount = reviews.filter(item => item.dueAt <= Date.now()).length;
+    const dueCount = reviews.filter(item => item.dueAt <= now).length;
     if (dueCount) recommendation = { title: `Review ${dueCount} missed question${dueCount === 1 ? "" : "s"}`, reason: "A short retry helps the answer stick.", href: "/review", label: "Start review" };
   }
 

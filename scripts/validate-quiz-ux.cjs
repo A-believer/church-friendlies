@@ -1,6 +1,8 @@
 // Exercise the real quiz component with an isolated, deterministic game service.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const path = require("node:path");
+const { createRequire } = require("node:module");
 const ts = require("typescript");
 const { JSDOM } = require("jsdom");
 const dom = new JSDOM("<!doctype html><html><body></body></html>", { url: "http://localhost" });
@@ -13,11 +15,12 @@ const React = require("react");
 const { act } = React;
 const { createRoot } = require("react-dom/client");
 function load(file, deps = {}) {
+  const localRequire = createRequire(path.resolve(file));
   const js = ts.transpileModule(fs.readFileSync(file, "utf8"), {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
   }).outputText;
   const exports = {};
-  new Function("exports", "require", js)(exports, name => name in deps ? deps[name] : require(name));
+  new Function("exports", "require", js)(exports, name => name in deps ? deps[name] : localRequire(name));
   return exports;
 }
 const questions = load("src/lib/questions.ts");
@@ -96,6 +99,12 @@ const Quiz = load("src/components/QuizRunner.tsx", {
   },
   "@/lib/game-client": { gameRequest }, "@/lib/questions": questions, "@/lib/battle-timing": timing,
   "@/lib/player-xp": xp,
+  "./QuizVisuals": {
+    QuizQuestionCard: ({ children, headingRef }) => React.createElement("h2", { ref: headingRef, tabIndex: -1 }, children),
+    QuizOption: ({ children, onClick, disabled, extra }) => React.createElement("button", { onClick, disabled }, children, extra),
+  },
+  "@/components/LanguageProvider": { useLanguage: () => ({ language: "en", ready: true }) },
+  "./QuestionLearning": { default: () => null },
   "./SectionArt": sectionArt,
   "./GameMenuLink": { default: () => null },
 }).default;

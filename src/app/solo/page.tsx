@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import QuizRunner, { type AnswerResult } from "@/components/QuizRunner";
 import { SaveStatus } from "@/components/AnswerReview";
 import ResultExtras from "@/components/ResultExtras";
@@ -31,13 +31,11 @@ export default function SoloPage() {
   const [roundId, setRoundId] = useState("");
   const [save, setSave] = useState<"idle" | "saving" | "saved" | "error" | "offline">("idle");
 
-  useEffect(() => {
-    const requested = new URLSearchParams(window.location.search).get("level");
-    if (LEVELS.includes(requested as Difficulty)) setLevel(requested as Difficulty);
-  }, []);
-
   const start = () => {
-    setRoundLevel(level);
+    const requested = new URLSearchParams(window.location.search).get("level");
+    const selectedLevel = LEVELS.includes(requested as Difficulty) ? requested as Difficulty : level;
+    setLevel(selectedLevel);
+    setRoundLevel(selectedLevel);
     setResults([]);
     setScore(0);
     setRank(null);
@@ -68,7 +66,7 @@ export default function SoloPage() {
 
   if (!loaded) return null;
   if (phase === "playing") {
-    return <QuizRunner level={roundLevel} profile={profile} onFinish={finish} />;
+    return <QuizRunner level={roundLevel} profile={profile ?? undefined} onFinish={finish} />;
   }
 
   if (phase === "done") {

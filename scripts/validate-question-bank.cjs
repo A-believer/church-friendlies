@@ -24,6 +24,7 @@ const questions = load("src/lib/question-data.ts", {
   "./level-questions": load("src/lib/level-questions.ts"),
   "./story-questions": load("src/lib/story-questions.ts"),
   "./faith-questions": load("src/lib/faith-questions.ts"),
+  "./learning-questions": load("src/lib/learning-questions.ts"),
 });
 const shared = load("src/lib/questions.ts");
 const bank = load("src/lib/question-bank.ts", { "./questions": shared, "node:crypto": require("node:crypto") });

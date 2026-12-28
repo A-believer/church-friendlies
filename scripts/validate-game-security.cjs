@@ -55,7 +55,7 @@ async function firestore(path, init = {}) {
 const shared = load("src/lib/questions.ts");
 const bank = shared.LEVELS.flatMap(difficulty =>
   Array.from({ length: 12 }, (_, i) => ({
-    id: difficulty + i, difficulty, question: "Question " + i, options: ["right", "a", "b", "c"], reference: "Ref " + i,
+    id: difficulty + i, difficulty, question: "Question " + i, options: ["right", "a", "b", "c"], reference: "Ref " + i, source: "built-in",
   })));
 const selector = load("src/lib/question-bank.ts", { "./questions": shared });
 const xpRules = load("src/lib/player-xp.ts");
@@ -107,13 +107,14 @@ assert.equal(xpRules.xpProgress(58410).level, 100);
 assert.equal(xpRules.xpProgress(999999).level, 100);
 assert.equal(xpRules.xpProgress(999999).fraction, 1);
 assert.equal(xpRules.roundXp(1, 5, true), 110);
-const game = load("src/lib/game-security.ts", { "./admin-firestore": { firestore }, "./question-store": { gameQuestions: async () => bank },
+const game = load("src/lib/game-security.ts", { "./admin-firestore": { firestore }, "./question-store": { gameQuestions: async () => bank, managedQuestions: async () => bank },
   "./duel-history": load("src/lib/duel-history.ts"),
   "./weekly-season": seasons,
   "./learning-retention": load("src/lib/learning-retention.ts"),
   "./question-bank": selector, "./questions": shared, "./battle-timing": load("src/lib/battle-timing.ts"),
   "./gamer-id": load("src/lib/gamer-id.ts"),
-  "./player-xp": xpRules, "./game-unlocks": load("src/lib/game-unlocks.ts", { "./player-xp": xpRules }) });
+  "./player-xp": xpRules, "./question-review-state": load("src/lib/question-review-state.ts"),
+  "./game-unlocks": load("src/lib/game-unlocks.ts", { "./player-xp": xpRules }) });
 async function main() {
   const profile = { denomKey: "church", denomName: "Church", denomAbbr: "CH", country: "Ghana" };
   const first = await game.startRound("alice", "easy", undefined, profile);

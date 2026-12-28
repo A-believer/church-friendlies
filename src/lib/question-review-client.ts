@@ -43,7 +43,7 @@ export function addLocalQuestionMisses(uid: string, questions: Question[]) {
 }
 
 export function mergeQuestionReviews(remote: ReviewRecord[], local: ReviewRecord[]) {
-  const merged = new Map(remote.map(item => [item.questionId, { ...item, synced: true }]));
+  const merged = new Map<string, ReviewRecord>(remote.map(item => [item.questionId, { ...item, synced: true }]));
   for (const item of local) if (!item.synced && !merged.has(item.questionId)) merged.set(item.questionId, item);
   return [...merged.values()].sort((a, b) => a.dueAt - b.dueAt);
 }

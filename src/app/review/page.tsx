@@ -31,12 +31,14 @@ export default function ReviewPage() {
   const [selected, setSelected] = useState("");
   const [answeredQuestion, setAnsweredQuestion] = useState<ReviewRecord | null>(null);
   const [reload, setReload] = useState(0);
+  const [now, setNow] = useState(0);
 
   useEffect(() => {
     let active = true;
     void ensureSignedIn().then(async user => {
       if (active) setPlayerUid(user.uid);
       const local = readLocalQuestionReviews(user.uid);
+      setNow(Date.now());
       if (active) setItems(local);
       try {
         for (const pending of readPendingReviewAnswers(user.uid)) {
@@ -55,20 +57,25 @@ export default function ReviewPage() {
     return () => { active = false; };
   }, [reload]);
 
-  const due = items.filter(item => item.dueAt <= Date.now() && !seen.includes(item.questionId));
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const due = items.filter(item => item.dueAt <= now && !seen.includes(item.questionId));
   const current = due[0] ?? null;
   const activeQuestion = answeredQuestion ?? current;
-  const options = useMemo(() => activeQuestion ? shuffledOptions(activeQuestion.question.options) : [], [activeQuestion?.questionId]);
+  const options = useMemo(() => activeQuestion ? shuffledOptions(activeQuestion.question.options) : [], [activeQuestion]);
 
   async function answer(choice: string) {
     if (!current || busy) return;
     const correct = choice === current.question.options[0];
+    const user = playerUid ? { uid: playerUid } : await ensureSignedIn();
     setAnsweredQuestion(current);
     setBusy(true); setSelected(choice); setFeedback(correct ? "Correct. This question is out of your review queue." : "Not quite. We’ll bring it back tomorrow.");
-    const next = updateLocalQuestionReview(current.questionId, correct);
+    const next = updateLocalQuestionReview(user.uid, current.questionId, correct);
     setItems(next); setSeen(old => [...old, current.questionId]);
     try {
-      const user = playerUid ? { uid: playerUid } : await ensureSignedIn();
       queuePendingReviewAnswer(user.uid, current.questionId, correct);
       const remote = await gameRequest<QueueResponse>({ action: "question-review-answer", questionId: current.questionId, correct });
       clearPendingReviewAnswer(user.uid, current.questionId);
