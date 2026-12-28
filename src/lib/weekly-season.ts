@@ -1,4 +1,5 @@
 export const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+export const SEASON_START = Date.parse("2026-12-20T00:00:00Z");
 
 // Seasons begin at Sunday 00:00 UTC.
 export function weekStart(at: number = Date.now()) {
@@ -11,6 +12,11 @@ export function weekId(at: number = Date.now()) {
 export function validWeek(id: string) {
   const at = Date.parse(id + "T00:00:00Z");
   return /^\d{4}-\d{2}-\d{2}$/.test(id) && Number.isFinite(at) && weekId(at) === id;
+}
+
+export function seasonWeekNumber(id: string) {
+  if (!validWeek(id) || Date.parse(id + "T00:00:00Z") < SEASON_START) return null;
+  return Math.floor((Date.parse(id + "T00:00:00Z") - SEASON_START) / WEEK_MS) + 1;
 }
 
 // Count only question positions missed by both players.

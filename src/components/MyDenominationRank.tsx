@@ -4,6 +4,7 @@ import Link from "next/link";
 import { denominationRank } from "@/lib/leaderboard";
 import { savePlayerProfile } from "@/lib/player-profile";
 import { firebaseConfigured } from "@/lib/firebase";
+import { seasonWeekNumber, weekId } from "@/lib/weekly-season";
 import type { Profile } from "@/lib/profile";
 import SectionArt from "./SectionArt";
 
@@ -50,7 +51,7 @@ export default function MyDenominationRank({ profile }: { profile: Profile }) {
   const remaining = `${Math.floor(minutes / 1440)}d ${Math.floor(minutes % 1440 / 60)}h ${minutes % 60}m`;
   return <section className="standing-summary" aria-label="Church leaderboard standing">
     <SectionArt kind="standing" />
-    <div className="standing-copy"><p className="standing-label">{view === "weekly" ? "This week’s church standing" : "All-time church standing"}</p>
+    <div className="standing-copy"><p className="standing-label">{view === "weekly" ? `Week ${seasonWeekNumber(weekId()) ?? 1} church standing` : "All-time church standing"}</p>
       <strong>{profile.denomName}</strong>
       <p>{view === "weekly" ? (!firebaseConfigured ? "Online rankings unavailable" : weekly ? `${weekly.points.toLocaleString()} weekly points` : "Play a scored round to join this week’s standings")
         : (!firebaseConfigured ? "Online rankings unavailable" : status === "loading" ? "Loading rank…" :
