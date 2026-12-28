@@ -34,15 +34,17 @@ export default function QuestionLearning({ question, compact = false, onPassageO
   const { t } = useLanguage();
   const passage = passageStart(question.reference);
   return <>
-    <section className={`grid gap-1 rounded-xl bg-indigo-50 p-3 text-left text-sm text-indigo-950 ${compact ? "text-xs" : ""}`}>
-      <p className="font-extrabold text-indigo-800">{t("Why this answer?")}</p>
+    <details className={`why-answer ${compact ? "why-answer-compact" : ""}`}>
+      <summary><span>{t("Why this answer?")}</span><span className="why-answer-toggle" aria-hidden>⌄</span></summary>
+      <div className="why-answer-content">
       <p>{questionExplanation(question, t)}</p>
-      {passage ? <button type="button" className="w-fit font-bold text-indigo-800 underline" onClick={() => { setOpen(true); onPassageOpenChange?.(true); }}>
+      {passage ? <button type="button" className="w-fit font-bold underline" onClick={() => { setOpen(true); onPassageOpenChange?.(true); }}>
         {t("Read {0} in the Bible viewer").replace("{0}", question.reference)}
       </button> : <a className="w-fit font-bold text-indigo-800 underline" href={`https://www.biblegateway.com/passage/?search=${encodeURIComponent(question.reference)}&version=NKJV`} target="_blank" rel="noreferrer">
         {t("Read {0} · NKJV").replace("{0}", question.reference)}
       </a>}
-    </section>
+      </div>
+    </details>
     {open && passage && <BiblePassage book={passage.book} start={passage.chapter} end={passage.chapter} close={() => { setOpen(false); onPassageOpenChange?.(false); }} />}
   </>;
 }

@@ -32,6 +32,7 @@ export default function ReviewPage() {
   const [answeredQuestion, setAnsweredQuestion] = useState<ReviewRecord | null>(null);
   const [reload, setReload] = useState(0);
   const [now, setNow] = useState(0);
+  const [showCaughtUp, setShowCaughtUp] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -97,20 +98,24 @@ export default function ReviewPage() {
         <h2 className="mt-3 text-xl font-black">{activeQuestion.question.question}</h2>
         <div className="mt-4 grid gap-2">
           {options.map((option, index) => <button key={`${activeQuestion.questionId}-${option}`} type="button" disabled={busy || Boolean(feedback)}
-            onClick={() => void answer(option)} className={`rounded-xl border p-3 text-left font-semibold ${feedback && option === activeQuestion.question.options[0] ? "border-emerald-500 bg-emerald-50" : feedback && option === selected ? "border-rose-400 bg-rose-50" : "border-slate-200 bg-white"}`}>
+            onClick={() => void answer(option)} className={`rounded-xl border p-3 text-left font-semibold text-slate-900 dark:text-slate-100 ${feedback && option === activeQuestion.question.options[0] ? "border-emerald-500 bg-emerald-50 dark:border-emerald-400 dark:bg-emerald-900 dark:text-emerald-50" : feedback && option === selected ? "border-rose-400 bg-rose-50 dark:border-rose-400 dark:bg-rose-950 dark:text-rose-50" : "border-slate-200 bg-white dark:border-slate-600 dark:bg-slate-800"}`}>
             <span className="mr-2 text-xs font-black text-slate-400">{String.fromCharCode(65 + index)}</span>{option}
           </button>)}
         </div>
         {feedback && <div className="mt-3 grid gap-2"><p role="status" className="font-bold">{feedback}</p>
           <QuestionLearning question={activeQuestion.question} compact />
-          <button type="button" className="w-fit rounded-xl bg-indigo-700 px-4 py-2 font-bold text-white" onClick={() => { setFeedback(""); setSelected(""); setAnsweredQuestion(null); }}>Next question</button>
+          <button type="button" className="w-fit rounded-xl bg-indigo-700 px-4 py-2 font-bold text-white" onClick={() => {
+            const remaining = items.some(item => item.dueAt <= now && !seen.includes(item.questionId) && item.questionId !== activeQuestion.questionId);
+            setShowCaughtUp(!remaining); setFeedback(""); setSelected(""); setAnsweredQuestion(null);
+          }}>Next question</button>
         </div>}
       </>}
-      {!loading && !error && !current && <div className="mt-3 grid gap-2">
+      {!loading && !error && !current && showCaughtUp && <div className="mt-3 grid gap-2">
         {items.length ? <><h2 className="text-xl font-black">You’re caught up for now.</h2><p className="text-sm text-slate-600">Missed questions return tomorrow if they need another review.</p></>
           : <><h2 className="text-xl font-black">Your queue is clear.</h2><p className="text-sm text-slate-600">Missed questions from your next round will appear here.</p></>}
         <Link href="/" className="mt-2 w-fit rounded-xl bg-indigo-700 px-4 py-2 font-bold text-white">Back home</Link>
       </div>}
+      {!loading && !error && !current && !showCaughtUp && !answeredQuestion && <p className="mt-3 text-sm text-slate-600">Questions you miss in future rounds will appear here.</p>}
     </section>
   </div>;
 }

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import TopBar from "./TopBar";
 import { ensureSignedIn, firebaseConfigured, getFirebase } from "@/lib/firebase";
 import type { ReminderPreferences } from "@/lib/push-reminders";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -34,7 +36,6 @@ async function messagingToken() {
 
 export default function AppReminders() {
   const { language, ready: languageReady } = useLanguage();
-  const dialog = useRef<HTMLDialogElement>(null);
   const [prompt, setPrompt] = useState<InstallPrompt | null>(null);
   const [installed, setInstalled] = useState(false);
   const [enabled, setEnabled] = useState(false);
@@ -138,24 +139,23 @@ export default function AppReminders() {
     finally { setBusy(false); }
   }
 
-  return <>
-    <button type="button" className="compact-button" onClick={() => { setMessage(""); dialog.current?.showModal(); }}>
-      App &amp; reminders
-    </button>
-    <dialog ref={dialog} className="account-dialog" onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }}>
-      <div className="grid gap-4">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-xl font-black">App &amp; reminders</h2>
-          <button className="account-button" aria-label="Close settings" onClick={() => dialog.current?.close()}>✕</button>
-        </div>
-        {!installed && <section className="grid gap-2">
-          <h3 className="font-bold">Install on your phone</h3>
-          <p>Add Church Friendlies to your Home Screen for an app-like experience.</p>
-          <button className="invite-action" onClick={() => void install()}>Add to Home Screen</button>
-        </section>}
-        {installed && <p>Church Friendlies is installed.</p>}
-        <section className="grid gap-2">
-          <h3 className="font-bold">Play reminders</h3>
+  return <div className="app-settings-page">
+      <TopBar title="App & reminders" />
+      <section className="app-settings-hero">
+        <div className="app-settings-illustration" aria-hidden><span>✦</span><b>✧</b><i>◖</i></div>
+        <div><p className="admin-eyebrow">Make it yours</p><h2>Keep your next round close.</h2><p>Install Church Friendlies and choose a gentle nudge when a new challenge is waiting.</p></div>
+      </section>
+      <div className="app-settings-grid">
+        <section className="app-settings-card">
+          <div className="app-settings-card-icon">⌂</div><div className="grid gap-2">
+          <h3>{installed ? "App installed" : "Install on your phone"}</h3>
+          <p>{installed ? "Church Friendlies is ready on your Home Screen." : "Add Church Friendlies to your Home Screen for quick, app-like access."}</p>
+          {!installed && <button className="invite-action justify-self-start" onClick={() => void install()}>Add to Home Screen</button>}
+          </div>
+        </section>
+        <section className="app-settings-card app-settings-reminders">
+          <div className="app-settings-card-icon">♧</div><div className="grid gap-2">
+          <h3>Play reminders</h3>
           <p>Choose what you receive. Times follow your device’s time zone.</p>
           {([
             ["daily", "Daily challenge · 9 am"],
@@ -171,9 +171,10 @@ export default function AppReminders() {
           </> : <button className="invite-action" disabled={busy || !Object.values(preferences).some(Boolean)}
             onClick={() => void enable()}>Enable push reminders</button>}
           <p className="text-sm">On iPhone or iPad, install the app first and open it from the Home Screen to receive push notifications.</p>
+          </div>
         </section>
-        {message && <p role="status">{message}</p>}
       </div>
-    </dialog>
-  </>;
+      {message && <p role="status" className="app-settings-message">{message}</p>}
+      <Link href="/" className="account-button justify-self-start">Back to game</Link>
+    </div>;
 }

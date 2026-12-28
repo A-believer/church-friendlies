@@ -13,6 +13,7 @@ import AdminProgression from "@/components/AdminProgression";
 import AdminReferrals from "@/components/AdminReferrals";
 import AdminWeeklyMonitor from "@/components/AdminWeeklyMonitor";
 import AdminSupportStats from "@/components/AdminSupportStats";
+import AdminDenominationChanges from "@/components/AdminDenominationChanges";
 import SectionArt from "@/components/SectionArt";
 import { ActivityLog, CommunityInsights, LiveDetails, TableTotal, useTableInsight } from "@/components/AdminInsights";
 import { COUNTRIES } from "@/lib/locations";
@@ -124,6 +125,7 @@ const sections = [
   { key: "graphics", label: "Social graphics", description: "Create shareable stats", icon: "chart" },
   { key: "visitors", label: "Visitors", description: "Traffic and browser IDs", icon: "visitors" },
   { key: "players", label: "Players", description: "Player profiles", icon: "person" },
+  { key: "denominations", label: "Denomination changes", description: "Review church changes", icon: "person" },
   { key: "progression", label: "XP & referrals", description: "Levels and rewards", icon: "trophy" },
   { key: "referrals", label: "Referral controls", description: "Manage links and rewards", icon: "person" },
 ] as const;
@@ -216,6 +218,7 @@ function Dashboard({ sectionKey, onLogout }: { sectionKey: string; onLogout: () 
     {tab === "activities" && <ActivityTable refresh={refresh} />}
     {tab === "leaderboard" && <LeaderboardTable refresh={refresh} />}
     {tab === "weekly" && <AdminWeeklyMonitor refresh={refresh} />}
+    {tab === "denominations" && <AdminDenominationChanges refresh={refresh} />}
     {tab === "graphics" && <SocialGraphics refresh={refresh} />}
     {tab === "questions" && <><QuestionManager refresh={refresh} /><QuestionReports /></>}
     {tab === "visitors" && <section className="admin-panel grid gap-3">

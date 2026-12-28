@@ -70,10 +70,10 @@ export default function ProfileSetup({ initial, onSave, onCancel }: Props) {
       <div className="section-title"><SectionArt kind="profile" />
         <h2 className="text-xl font-extrabold text-slate-800">Which church do you play for?</h2></div>
       {firebaseConfigured && <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" className="account-button" onClick={openResume}>Restore saved progress</button>
-        <button type="button" className="account-button" onClick={openAccount}>Save progress with Google</button>
+        <button type="button" className="invite-action" onClick={openAccount}>Protect progress with Google</button>
+        <button type="button" className="account-button" onClick={openResume}>Restore with profile ID</button>
       </div>}
-      {firebaseConfigured && <p className="mt-2 text-sm text-slate-500">You can keep playing as a guest. Google or a saved recovery key lets you restore progress on another device.</p>}
+      {firebaseConfigured && <p className="mt-2 text-sm text-slate-500">You can keep playing as a guest. Link Google to restore this same progress on another device. A profile ID and recovery key are available as an optional backup.</p>}
       <p className="mt-1 text-sm text-slate-500">
         Choose a listed denomination or enter your own church. If you allow location access, a location service will find your country. You can decline and still play.
       </p>

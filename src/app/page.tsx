@@ -17,7 +17,7 @@ import InfoButton from "@/components/InfoButton";
 import { SupportCard } from "@/components/AppSupport";
 import { trackEvent } from "@/lib/analytics";
 import { useProfile, type Profile } from "@/lib/profile";
-import { firebaseConfigured } from "@/lib/firebase";
+import { ensureSignedIn, firebaseConfigured } from "@/lib/firebase";
 import { savePlayerProfile } from "@/lib/player-profile";
 import { customDenomination, resolveDenomination } from "@/lib/denominations";
 
@@ -27,6 +27,8 @@ export default function Home() {
   const [editing, setEditing] = useState(false);
   const [syncError, setSyncError] = useState(false);
   const [invite, setInvite] = useState<Profile | null>(null);
+  const [denomNotice, setDenomNotice] = useState("");
+  const [denomError, setDenomError] = useState("");
 
   useEffect(() => {
     // Restore the requested edit screen from the browser URL on mount.
@@ -39,6 +41,19 @@ export default function Home() {
     setInvite({ denomKey: d.key, denomName: d.name, denomAbbr: d.abbr, country: "Unknown" });
   }, []);
 
+  useEffect(() => {
+    if (!loaded || !profile || !firebaseConfigured) return;
+    let active = true;
+    void ensureSignedIn().then(async user => {
+      const response = await fetch("/api/denomination-change", { headers: { Authorization: `Bearer ${await user.getIdToken()}` }, cache: "no-store" });
+      if (!response.ok) return;
+      const data = await response.json() as { profile?: Profile | null };
+      const remote = data.profile;
+      if (active && remote && remote.denomKey !== profile.denomKey) setProfile({ ...remote, displayName: profile.displayName ?? remote.displayName });
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [loaded, profile, setProfile]);
+
   function clearInvite() {
     setInvite(null);
     const url = new URL(window.location.href);
@@ -48,7 +63,25 @@ export default function Home() {
     }
   }
 
-  const save = (p: Profile) => {
+  const save = async (p: Profile) => {
+    if (profile && profile.denomKey !== p.denomKey && firebaseConfigured) {
+      const confirmed = window.confirm(`Request a change from ${profile.denomName} to ${p.denomName}? Your previous church’s points will stay with ${profile.denomName} and will not move to ${p.denomName}.`);
+      if (!confirmed) return;
+      setDenomError(""); setDenomNotice("Sending your denomination change request…");
+      try {
+        const user = await ensureSignedIn();
+        const response = await fetch("/api/denomination-change", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${await user.getIdToken()}` },
+          body: JSON.stringify({ toKey: p.denomKey, toName: p.denomName, toAbbr: p.denomAbbr, country: p.country, displayName: p.displayName ?? profile.displayName ?? "Player" }) });
+        const result = await response.json() as { status?: string; error?: string };
+        if (!response.ok) throw new Error(result.error || "Could not send your request.");
+        if (result.status === "approved") {
+          void trackEvent("player_profile_saved"); setProfile(p); setEditing(false); clearInvite(); setDenomNotice("Your denomination was updated. Any previous church points remain with your former church.");
+        } else if (result.status === "pending") {
+          setEditing(false); clearInvite(); setDenomNotice("Your change request was sent to the admin team. Your current church remains active until it is approved.");
+        } else setDenomNotice("You already play for this denomination.");
+      } catch (cause) { setDenomNotice(""); setDenomError(cause instanceof Error ? cause.message : "Could not send your request."); }
+      return;
+    }
     void trackEvent("player_profile_saved");
     setProfile(p);
     setEditing(false);
@@ -76,6 +109,8 @@ export default function Home() {
           onCancel={() => { setEditing(false); clearInvite(); }} />
       )}
       {!editing && <HomeNextAction />}
+      {denomNotice && <p className="denomination-change-notice" role="status">{denomNotice}</p>}
+      {denomError && <p className="denomination-change-notice error" role="alert">{denomError}</p>}
       {!profile && !editing ? <section id="game-modes" aria-labelledby="game-heading" className="home-games">
         <div className="section-heading">
           <h2 id="game-heading">Try a round first</h2>

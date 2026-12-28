@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { onAuthStateChanged, type OAuthCredential } from "firebase/auth";
+import { onAuthStateChanged, signOut, type OAuthCredential } from "firebase/auth";
 import { doc, onSnapshot } from "firebase/firestore";
 import { ensureSignedIn, firebaseConfigured, getFirebase } from "@/lib/firebase";
 import { googleAccount, googleConflict, restoreAccount, switchGoogle } from "@/lib/account";
@@ -26,6 +26,13 @@ export function PlayerCard({ profile, onEdit }: { profile: Profile; onEdit: () =
   const menu = useRef<HTMLDetailsElement>(null);
   const [xp, setXp] = useState(0);
   const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const closeOutside = (event: PointerEvent) => { if (!menu.current?.contains(event.target as Node)) menu.current?.removeAttribute("open"); };
+    const closeOnBlur = (event: FocusEvent) => { if (!menu.current?.contains(event.relatedTarget as Node | null)) menu.current?.removeAttribute("open"); };
+    document.addEventListener("pointerdown", closeOutside);
+    menu.current?.addEventListener("focusout", closeOnBlur);
+    return () => { document.removeEventListener("pointerdown", closeOutside); menu.current?.removeEventListener("focusout", closeOnBlur); };
+  }, []);
   useEffect(() => {
     if (!firebaseConfigured) return;
     let stop: (() => void) | undefined;
@@ -69,6 +76,10 @@ export function PlayerCard({ profile, onEdit }: { profile: Profile; onEdit: () =
           <button onClick={() => select(openAccount)}>Player profile</button>
           <button onClick={() => select(onEdit)}>Change denomination</button>
           {firebaseConfigured && <button onClick={() => select(openReferrals)}>Share ID & earn XP</button>}
+          <button onClick={() => select(() => {
+            if (firebaseConfigured) void signOut(getFirebase().auth).finally(() => window.location.assign("/"));
+            else window.location.assign("/");
+          })}>Sign out</button>
         </div>
       </details>
     </div>
@@ -243,7 +254,7 @@ export default function AccountCenter() {
     <div className="grid gap-4">
       <div className="flex items-center justify-between gap-3"><div><p className="admin-eyebrow">Account & progress</p><h1 className="text-xl font-black">Player profile</h1></div>
         {pageMode ? <a className="account-button" href="/">Back to game</a> : <button className="account-button" onClick={() => dialog.current?.close()} aria-label="Close profile">✕</button>}</div>
-      {firebaseConfigured && !resume && <p className="text-sm">Your progress is saved automatically on this device. Link Google or save your recovery key to restore it on another device.</p>}
+      {firebaseConfigured && !resume && <p className="text-sm">Your progress is saved automatically on this device. Link Google to restore it easily on another device; the profile ID and recovery key are an optional backup.</p>}
       {firebaseConfigured && resume ? <form className="grid gap-2" onSubmit={e => { e.preventDefault(); void resumeAccount(); }}>
         <p>Enter your profile ID and private recovery key to open saved progress on this device. Your current profile will remain separate.</p>
         <label htmlFor="resume-id">Profile ID</label>
@@ -261,7 +272,15 @@ export default function AccountCenter() {
         <input id="account-name" className="admin-input" maxLength={40} value={name} onChange={e => setName(e.target.value)} required />
         <button className="invite-action" disabled={busy || !name.trim()}>Save name</button>
       </form>
+      {firebaseConfigured && <section className="account-protection-card grid gap-2">
+        <p className="admin-eyebrow">Recommended</p>
+        <h2 className="font-black">Protect progress with Google</h2>
+        <p className="text-sm">Link Google to this profile so you can restore this same progress on another device.</p>
+        {google ? <p role="status" className="font-bold">Google is linked. Your progress is protected.</p> :
+          <button className="invite-action justify-self-start" disabled={busy} onClick={() => void login()}>{busy ? "Connecting…" : "Protect progress with Google"}</button>}
+      </section>}
       {firebaseConfigured && <section className="grid gap-2">
+        <h2 className="font-black">Optional backup: profile ID and recovery key</h2>
         <div className="referral-id"><small>Profile ID · also your referral ID</small><strong>{profileId || "Unavailable"}</strong></div>
         {!profileId && <button className="account-button" disabled={busy} onClick={() => void retryProfileId()}>Sync profile ID</button>}
         <p className="text-sm">Save your private recovery key somewhere private to resume on another device. Share only your profile ID with friends. Replacing the key makes the old one unusable.</p>
@@ -273,7 +292,6 @@ export default function AccountCenter() {
         <button className="account-button" disabled={busy || !profileId} onClick={() => void renewKey()}>{recoveryKey ? "Replace recovery key" : "Create recovery key"}</button>
         <button className="account-button" onClick={() => { setResume(true); setError(""); setStatus(""); }}>Resume with a profile ID</button>
       </section>}
-      {firebaseConfigured && !google && <button className="account-button" disabled={busy} onClick={() => void login()}>{busy ? "Connecting…" : "Continue with Google"}</button>}
       {firebaseConfigured && <button className="account-button" onClick={() => {
         if (pageMode) window.location.assign("/?openReferrals=1");
         else { dialog.current?.close(); openReferrals(); }

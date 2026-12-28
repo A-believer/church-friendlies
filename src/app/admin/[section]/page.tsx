@@ -3,7 +3,7 @@ import AdminPage from "../page";
 import { notFound } from "next/navigation";
 
 const sections = new Set([
-  "overview", "stats", "live", "logs", "activities", "leaderboard", "weekly",
+  "overview", "stats", "live", "logs", "activities", "leaderboard", "weekly", "denominations",
   "questions", "graphics", "visitors", "players", "progression", "referrals",
 ]);
 

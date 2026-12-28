@@ -13,7 +13,6 @@ import XpCelebration from "@/components/XpCelebration";
 import ReferralCenter from "@/components/ReferralCenter";
 import ProgressSharePrompt from "@/components/ProgressShare";
 import SupportPrompt from "@/components/AppSupport";
-import AppReminders from "@/components/AppReminders";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import Link from "next/link";
 import "./globals.css";
@@ -69,7 +68,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <AppMotion>{children}</AppMotion>
           <footer className="mt-6 flex items-end justify-between">
             <Link href="/privacy" className="text-sm font-semibold text-slate-500">Privacy</Link>
-            <div className="flex items-center gap-3"><AppReminders /><MusicPlayer /><LanguageSelector /><Preferences /></div>
+            <div className="flex items-center gap-3"><Link href="/app-reminders" className="compact-button">App &amp; reminders</Link><MusicPlayer /><LanguageSelector /><Preferences /></div>
           </footer>
         </main>
         </LanguageProvider>

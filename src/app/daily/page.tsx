@@ -43,7 +43,7 @@ export default function DailyPage() {
     </FeatureBanner>
     {profile && firebaseConfigured && <section className="rounded-2xl bg-white p-4 ring-1 ring-slate-200">
       <h2 className="font-black">Take your progress to another device</h2>
-      <p className="my-2 text-sm text-slate-600">Link Google or save a private recovery key for this profile.</p>
+      <p className="my-2 text-sm text-slate-600">Link Google to restore this progress on another device. A recovery key is available as an optional backup.</p>
       <Link className="account-button inline-block" href="/account">Save or restore progress</Link>
     </section>}
     {!profile && <section className="rounded-2xl bg-white p-4 ring-1 ring-slate-200">
