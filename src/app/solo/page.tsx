@@ -85,6 +85,11 @@ export default function SoloPage() {
           <p className="mt-1 font-bold">{correct}/{QUESTIONS_PER_GAME} correct</p>
           <p className="mt-2 text-sm text-indigo-100">{msg}</p>
         </div>
+        {profile && firebaseConfigured && <section className="rounded-2xl bg-white p-4 ring-1 ring-slate-200">
+          <h2 className="font-black">Take your progress to another device</h2>
+          <p className="my-2 text-sm text-slate-600">Link Google or save a private recovery key for this profile.</p>
+          <a className="account-button inline-block" href="/account">Save or restore progress</a>
+        </section>}
         <RoundActions level={level} onLevel={setLevel} onReplay={start} busy={save === "saving"} />
         <LevelFeedback level={roundLevel} correct={correct} progress={progress} />
         {!profile && <section className="rounded-2xl bg-white p-4 ring-1 ring-slate-200">

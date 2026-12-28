@@ -69,32 +69,27 @@ async function pageTokens<T extends { nextPageToken: string }>(known: string[], 
 }
 
 export default function AdminPage({ sectionKey = "overview" }: { sectionKey?: string }) {
+  const router = useRouter();
   const [auth, setAuth] = useState<"checking" | "signedOut" | "signedIn">("checking");
-  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
   useEffect(() => {
     let active = true;
-    fetch("/api/admin/session", { cache: "no-store" }).then((res) => {
-      if (active) {
-        setAuth(res.ok ? "signedIn" : "signedOut");
-        if (!res.ok && res.status !== 401) setError("Could not check the admin session.");
+    const checkSession = async () => {
+      try {
+        const response = await fetch("/api/admin/session", { cache: "no-store" });
+        if (!active) return;
+        if (response.ok) { setAuth("signedIn"); setError(""); }
+        else if (response.status === 401) setAuth("signedOut");
+        else setError("The admin service could not check your session.");
+      } catch {
+        if (active) setError("Could not connect to the admin service.");
       }
-    }).catch(() => { if (active) { setAuth("signedOut"); setError("Could not connect to the admin service."); } });
-    return () => { active = false; };
+    };
+    void checkSession();
+    const timer = window.setInterval(() => { if (!document.hidden) void checkSession(); }, 60_000);
+    window.addEventListener("focus", checkSession);
+    return () => { active = false; window.clearInterval(timer); window.removeEventListener("focus", checkSession); };
   }, []);
-  async function login(e: React.FormEvent) {
-    e.preventDefault(); setBusy(true); setError("");
-    try {
-      const res = await fetch("/api/admin/session", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-      setPassword(""); setAuth("signedIn");
-    } catch (err) { setError(err instanceof Error ? err.message : "Sign in failed."); }
-    finally { setBusy(false); }
-  }
   async function logout() {
     try {
       const res = await fetch("/api/admin/session", { method: "DELETE" });
@@ -102,24 +97,17 @@ export default function AdminPage({ sectionKey = "overview" }: { sectionKey?: st
       setAuth("signedOut"); setError("");
     } catch { setError("Sign out failed. Try again."); }
   }
+  useEffect(() => {
+    if (auth === "signedOut") router.replace(`/admin/sign-in?returnTo=${encodeURIComponent(sectionKey === "overview" ? "/admin" : `/admin/${sectionKey}`)}`);
+  }, [auth, router, sectionKey]);
   return <div className="admin-shell">
     <header className="admin-topbar">
       <Link href="/" className="admin-brand"><BrandMark size={34} /><span>Church Friendlies</span></Link>
       <span className="admin-topbar-label">Administration</span>
       <DonateButton />
     </header>
-    {error && <p role="alert" className="admin-error">{error}</p>}
-    {auth === "checking" && <p role="status">Checking session…</p>}
-    {auth === "signedOut" && <form onSubmit={login} className="admin-panel admin-signin grid gap-3">
-      <SectionArt kind="admin" className="admin-signin-art" />
-      <p className="admin-eyebrow">Administration</p>
-      <h2 className="text-xl font-black">Admin sign in</h2>
-      <p className="admin-note">Enter your administrator password to access the dashboard.</p>
-      <label htmlFor="admin-password">Password</label>
-      <input id="admin-password" type="password" autoComplete="current-password" required value={password}
-        onChange={(e) => setPassword(e.target.value)} className="admin-input" />
-      <button disabled={busy} className="admin-primary">Sign in</button>
-    </form>}
+    {error && auth !== "signedOut" && <p role="alert" className="admin-error">{error} <button className="admin-button" onClick={() => window.location.reload()}>Retry</button></p>}
+    {auth !== "signedIn" && <p role="status" className="admin-loading">{auth === "checking" ? "Checking admin session…" : "Opening sign in…"}</p>}
     {auth === "signedIn" && <Dashboard sectionKey={sectionKey} onLogout={() => void logout()} />}
   </div>;
 }

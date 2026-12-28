@@ -41,6 +41,11 @@ export default function DailyPage() {
         <p>{score}{profile ? " church points" : " points"}</p>
         <p>Come back tomorrow for a new challenge.</p></div>
     </FeatureBanner>
+    {profile && firebaseConfigured && <section className="rounded-2xl bg-white p-4 ring-1 ring-slate-200">
+      <h2 className="font-black">Take your progress to another device</h2>
+      <p className="my-2 text-sm text-slate-600">Link Google or save a private recovery key for this profile.</p>
+      <Link className="account-button inline-block" href="/account">Save or restore progress</Link>
+    </section>}
     {!profile && <section className="rounded-2xl bg-white p-4 ring-1 ring-slate-200">
       <h2 className="text-lg font-black">Want to save your name or score for a church?</h2>
       <p className="my-2 text-sm text-slate-600">You can keep playing as a guest. Add a name and church to include today’s score in the church leaderboard.</p>

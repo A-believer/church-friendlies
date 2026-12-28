@@ -18,8 +18,8 @@ import { openReferrals } from "./ReferralCenter";
 import { acknowledgeSimplifiedId, initializeProfileId, resumeWithProfileId, rotateRecoveryKey } from "@/lib/profile-id";
 import { normalizeGamerId, validGamerId } from "@/lib/gamer-id";
 
-export function openAccount() { window.dispatchEvent(new Event("open-player-account")); }
-export function openResume() { window.dispatchEvent(new Event("open-resume-profile")); }
+export function openAccount() { window.location.assign("/account"); }
+export function openResume() { window.location.assign("/account?mode=resume"); }
 
 export function PlayerCard({ profile, onEdit }: { profile: Profile; onEdit: () => void }) {
   const reduced = useReducedMotion();
@@ -77,6 +77,7 @@ export function PlayerCard({ profile, onEdit }: { profile: Profile; onEdit: () =
 
 export default function AccountCenter() {
   const pathname = usePathname();
+  const pageMode = pathname === "/account";
   const { profile, loaded, setProfile } = useProfile();
   const dialog = useRef<HTMLDialogElement>(null);
   const [name, setName] = useState("");
@@ -94,13 +95,17 @@ export default function AccountCenter() {
   const [status, setStatus] = useState("");
   useEffect(() => {
     const open = () => { setName(profile?.displayName ?? ""); setError(""); setStatus(""); setConflict(null);
-      setResume(false); setShowKey(false); if (!dialog.current?.open) dialog.current?.showModal(); };
+      setResume(false); setShowKey(false); if (!pageMode && !dialog.current?.open) dialog.current?.showModal(); };
     window.addEventListener("open-player-account", open);
     const openResumeDialog = () => { open(); setResume(true); setEnteredId(""); setEnteredKey(""); };
     window.addEventListener("open-resume-profile", openResumeDialog);
-    if (loaded && profile && !profile.displayName) open();
+    if (pageMode) {
+      const resumeMode = new URLSearchParams(window.location.search).get("mode") === "resume";
+      setResume(resumeMode);
+      setEnteredId(""); setEnteredKey(""); setError(""); setStatus("");
+    } else if (loaded && profile && !profile.displayName) open();
     return () => { window.removeEventListener("open-player-account", open); window.removeEventListener("open-resume-profile", openResumeDialog); };
-  }, [loaded, profile]);
+  }, [loaded, profile, pageMode]);
   useEffect(() => {
     if (!firebaseConfigured) return;
     let active = true;
@@ -167,7 +172,8 @@ export default function AccountCenter() {
         localStorage.setItem("churchfriendlies.accountName", clean);
         window.location.reload();
       }
-      dialog.current?.close();
+      if (pageMode) window.location.assign("/");
+      else dialog.current?.close();
     } catch { setError("Could not save your name. Please try again."); }
     finally { setBusy(false); }
   }
@@ -177,7 +183,9 @@ export default function AccountCenter() {
     catch (e) {
       const credential = googleConflict(e);
       if (credential) { setConflict(credential); setError("This Google account already exists. Switching opens its progress. Your current guest XP will remain on the guest account."); }
-      else setError("Google sign-in could not be completed. Check your connection and sign-in settings.");
+      else if ((e as { code?: string })?.code === "auth/popup-closed-by-user") setError("Google sign-in was closed before it finished. Try again when you’re ready.");
+      else if ((e as { code?: string })?.code === "auth/popup-blocked") setError("Your browser blocked the Google sign-in window. Allow pop-ups for this site and try again.");
+      else setError("Google sign-in could not be completed. Check your connection and try again.");
     } finally { setBusy(false); }
   }
   async function switchAccount() {
@@ -196,6 +204,7 @@ export default function AccountCenter() {
     finally { setBusy(false); }
   }
   async function renewKey() {
+    if (!window.confirm("Creating a new recovery key immediately invalidates your previous key. Continue?")) return;
     setBusy(true); setError(""); setStatus("");
     try {
       const result = await rotateRecoveryKey();
@@ -229,19 +238,21 @@ export default function AccountCenter() {
     <button className="account-button" onClick={() => { dismissNotice(); openAccount(); }}>Player profile</button>
     <button className="account-button" onClick={dismissNotice} aria-label="Dismiss profile notice">×</button>
   </div>}
-  <dialog ref={dialog} className="account-dialog" onClose={() => { setEnteredKey(""); setShowKey(false); }}
+  <dialog ref={dialog} className={`account-dialog${pageMode ? " account-page-panel" : ""}`} open={pageMode || undefined} onClose={() => { setEnteredKey(""); setShowKey(false); }}
     onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }}>
     <div className="grid gap-4">
-      <div className="flex items-center justify-between gap-3"><h2 className="text-xl font-black">Player profile</h2>
-        <button className="account-button" onClick={() => dialog.current?.close()} aria-label="Close profile">✕</button></div>
+      <div className="flex items-center justify-between gap-3"><div><p className="admin-eyebrow">Account & progress</p><h1 className="text-xl font-black">Player profile</h1></div>
+        {pageMode ? <a className="account-button" href="/">Back to game</a> : <button className="account-button" onClick={() => dialog.current?.close()} aria-label="Close profile">✕</button>}</div>
+      {firebaseConfigured && !resume && <p className="text-sm">Your progress is saved automatically on this device. Link Google or save your recovery key to restore it on another device.</p>}
       {firebaseConfigured && resume ? <form className="grid gap-2" onSubmit={e => { e.preventDefault(); void resumeAccount(); }}>
-        <p>Enter your profile ID and private recovery key to open your saved progress on this device. Your current profile will be left behind.</p>
+        <p>Enter your profile ID and private recovery key to open saved progress on this device. Your current profile will remain separate.</p>
         <label htmlFor="resume-id">Profile ID</label>
         <input id="resume-id" className="admin-input" value={enteredId} maxLength={15} placeholder="e.g. MINT-DOVE-482"
           onChange={e => setEnteredId(normalizeGamerId(e.target.value))} autoComplete="username" required />
         <label htmlFor="resume-key">Private recovery key</label>
-        <input id="resume-key" className="admin-input" type="password" value={enteredKey} maxLength={43}
+        <input id="resume-key" className="admin-input" type={showKey ? "text" : "password"} value={enteredKey} maxLength={43}
           onChange={e => setEnteredKey(e.target.value)} autoComplete="current-password" required />
+        <button type="button" className="account-button justify-self-start" onClick={() => setShowKey(v => !v)}>{showKey ? "Hide recovery key" : "Show recovery key"}</button>
         <button className="invite-action" disabled={busy || !validGamerId(enteredId) || enteredKey.trim().length !== 43}>Resume profile</button>
         <button type="button" className="account-button" onClick={() => { setResume(false); setError(""); }}>Back to profile</button>
       </form> : <>
@@ -253,7 +264,7 @@ export default function AccountCenter() {
       {firebaseConfigured && <section className="grid gap-2">
         <div className="referral-id"><small>Profile ID · also your referral ID</small><strong>{profileId || "Unavailable"}</strong></div>
         {!profileId && <button className="account-button" disabled={busy} onClick={() => void retryProfileId()}>Sync profile ID</button>}
-        <p className="text-sm">Save your private recovery key to resume on another device. Share only your profile ID with friends.</p>
+        <p className="text-sm">Save your private recovery key somewhere private to resume on another device. Share only your profile ID with friends. Replacing the key makes the old one unusable.</p>
         {recoveryKey && <>
           {showKey && <input className="admin-input" aria-label="Private recovery key" readOnly value={recoveryKey} onFocus={e => e.target.select()} />}
           <button className="account-button" onClick={() => setShowKey(!showKey)}>{showKey ? "Hide" : "Show"} recovery key</button>
@@ -262,13 +273,16 @@ export default function AccountCenter() {
         <button className="account-button" disabled={busy || !profileId} onClick={() => void renewKey()}>{recoveryKey ? "Replace recovery key" : "Create recovery key"}</button>
         <button className="account-button" onClick={() => { setResume(true); setError(""); setStatus(""); }}>Resume with a profile ID</button>
       </section>}
-      {firebaseConfigured && !google && <button className="account-button" disabled={busy} onClick={() => void login()}>Continue with Google</button>}
+      {firebaseConfigured && !google && <button className="account-button" disabled={busy} onClick={() => void login()}>{busy ? "Connecting…" : "Continue with Google"}</button>}
       {firebaseConfigured && <button className="account-button" onClick={() => {
-        dialog.current?.close();
-        openReferrals();
+        if (pageMode) window.location.assign("/?openReferrals=1");
+        else { dialog.current?.close(); openReferrals(); }
       }}>Share ID & earn XP</button>}
       {google && <p>Connected to Google</p>}
-      {conflict && <button className="invite-action" disabled={busy} onClick={() => void switchAccount()}>Switch to existing account</button>}
+      {conflict && <div className="flex flex-wrap gap-2">
+        <button className="invite-action" disabled={busy} onClick={() => void switchAccount()}>{busy ? "Switching…" : "Switch to existing account"}</button>
+        <button className="account-button" disabled={busy} onClick={() => { setConflict(null); setError(""); }}>Keep current progress</button>
+      </div>}
       </>}
       {status && <p role="status">{status}</p>}
       {error && <p role="alert">{error}</p>}

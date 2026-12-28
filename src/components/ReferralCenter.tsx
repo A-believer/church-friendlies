@@ -40,6 +40,10 @@ export default function ReferralCenter() {
     }
     window.addEventListener("open-referrals", open);
     const url = new URL(window.location.href);
+    if (url.searchParams.get("openReferrals") === "1") {
+      url.searchParams.delete("openReferrals"); window.history.replaceState(null, "", url);
+      void open();
+    }
     const ref = url.searchParams.get("ref")?.toUpperCase();
     if (ref && validGamerId(ref)) {
       void referralRequest("claim", ref).then(() => {
