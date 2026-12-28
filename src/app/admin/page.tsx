@@ -433,7 +433,7 @@ function LeaderboardTable({ refresh }: { refresh: number }) {
   return <section className="admin-panel grid gap-4">
     <div className="admin-heading"><h3 className="text-xl font-black">Denomination standings</h3>
       <div className="flex flex-wrap gap-3">
-        <label className="admin-filter">Week starting Sunday
+        <label className="admin-filter">Competition week
           <select className="admin-input" value={selectedWeek} onChange={e => { setSelectedWeek(e.target.value); setBoardEntries(null); setPage(0); }}>
             <option value="">All time</option>
             {weeks.map((week, i) => <option value={week} key={week}>Week {seasonWeekNumber(week) ?? weeks.length - i} · {i === 0 ? "In progress" : "Completed"}</option>)}
