@@ -795,7 +795,7 @@ ui-0793,Leading this week!,Mener cette semaine !
 ui-0794,Learn on {1} different days,Apprendre sur {1} différents jours
 ui-0795,Learning goals,Objectifs d'apprentissage
 ui-0796,Learning goals couldn’t load.,Les objectifs d'apprentissage ne pouvaient pas se charger.
-ui-0797,Learning streak,Apprentissage
+ui-0797,Learning streak,Série d’apprentissage
 ui-0798,learning-action,apprentissage-action
 ui-0799,learning-actions,actions d'apprentissage
 ui-0800,learning-art,apprentissage-art
@@ -1365,7 +1365,7 @@ ui-1363,Progress is temporarily unavailable.,Les progrès sont temporairement in
 ui-1364,Progress is too large.,Les progrès sont trop importants.
 ui-1365,Progress milestone,Progrès accomplis
 ui-1366,Progress required.,Progrès requis.
-ui-1367,Progress resets at the start of Monday. Score at least one correct answer for a round to count.,Les progrès se réinitialisent au début de lundi. Score au moins une réponse correcte pour un tour à compter.
+ui-1367,Progress resets at the start of Monday. Score at least one correct answer for a round to count.,La progression est réinitialisée au début de la semaine le lundi. Pour qu’une manche compte, donnez au moins une bonne réponse.
 ui-1368,progress-band,Groupe de progrès
 ui-1369,progress-band-track,progression-bande-piste
 ui-1370,progress-save-error,progrès-sauvetage-erreur
@@ -1973,3 +1973,30 @@ ui-1971,No passage text is available for this chapter.,Aucun texte biblique n’
 ui-1972,Read {0},Lire {0}
 ui-1973,Section locked,Section verrouillée
 ui-1974,{0} of {1} stories complete,{0} histoires terminées sur {1}
+ui-1975,Protect your progress,Protégez votre progression
+ui-1976,Keep your progress if you change devices,Gardez votre progression si vous changez d’appareil
+ui-1977,"Your guest progress is saved on this device. Link Google from your player profile to restore it on another device.","Votre progression d’invité est enregistrée sur cet appareil. Associez Google depuis votre profil pour la retrouver sur un autre appareil."
+ui-1978,Protect progress,Protéger la progression
+ui-1979,New here?,Vous découvrez le jeu ?
+ui-1980,"Start with the Daily challenge, then decide whether to add your name and church. A round is five questions, and you can play without creating an account.","Commencez par le défi du jour, puis décidez si vous souhaitez ajouter votre nom et votre église. Une manche comporte cinq questions et vous pouvez jouer sans créer de compte."
+ui-1981,Review {1} missed question{2},Réviser {1} question{2}
+ui-1982,A short retry helps the answer stick.,Une courte révision aide à retenir la réponse.
+ui-1983,Start review,Commencer la révision
+ui-1984,"Pick up with “{1}.”","Reprenez avec « {1} »."
+ui-1985,Continue the story you started.,Continuez l’histoire commencée.
+ui-1986,Continue story,Continuer l’histoire
+ui-1987,Try {1},Essayer {1}
+ui-1988,"You’ve mastered {1}. Take on the next level.",Vous maîtrisez {1}. Passez au niveau suivant.
+ui-1989,You’re ready to take on the next difficulty.,Vous êtes prêt à essayer le niveau de difficulté suivant.
+ui-1990,Try next level,Essayer le niveau suivant
+ui-1991,"Weekly goal: {1}/{2} daily challenge days · {3}-day streak","Objectif de la semaine : {1}/{2} jours de défi quotidien · série de {3} jours"
+ui-1992,Take today’s challenge,Relever le défi du jour
+ui-1993,Five questions make a good next step for your week.,Cinq questions constituent une bonne prochaine étape pour votre semaine.
+ui-1994,Play daily challenge,Jouer au défi du jour
+ui-1995,Your next step,Votre prochaine étape
+ui-1996,{1} day{2},{1} jour{2}
+ui-1997,Best {1} days,Meilleure série : {1} jours
+ui-1998,{1} protection,Protection de série : {1}
+ui-1999,Complete a round with a correct answer each day. Reach 7 days to earn protection.,Terminez une manche avec au moins une bonne réponse chaque jour. Atteignez 7 jours pour obtenir une protection.
+ui-2000,{1} days,{1} jours
+ui-2001,{1}/10 completed,{1}/10 terminés

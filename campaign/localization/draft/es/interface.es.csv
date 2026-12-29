@@ -795,7 +795,7 @@ ui-0793,Leading this week!,¡Llevando esta semana!
 ui-0794,Learn on {1} different days,Aprender en {1} diferentes días
 ui-0795,Learning goals,Objetivos de aprendizaje
 ui-0796,Learning goals couldn’t load.,Los objetivos de aprendizaje no podían cargar.
-ui-0797,Learning streak,Cura de aprendizaje
+ui-0797,Learning streak,Racha de aprendizaje
 ui-0798,learning-action,acción de aprendizaje
 ui-0799,learning-actions,Aprendizaje-acciones
 ui-0800,learning-art,aprendizaje-arte
@@ -1365,7 +1365,7 @@ ui-1363,Progress is temporarily unavailable.,El progreso no está disponible tem
 ui-1364,Progress is too large.,El progreso es demasiado grande.
 ui-1365,Progress milestone,Evolución del progreso
 ui-1366,Progress required.,Progresos necesarios.
-ui-1367,Progress resets at the start of Monday. Score at least one correct answer for a round to count.,El progreso se reinicia a principios del lunes. Puntuación al menos una respuesta correcta para una ronda a contar.
+ui-1367,Progress resets at the start of Monday. Score at least one correct answer for a round to count.,El progreso se reinicia al comenzar el lunes. Para que una ronda cuente, responde correctamente al menos una pregunta.
 ui-1368,progress-band,banda de progreso
 ui-1369,progress-band-track,seguimiento de la banda
 ui-1370,progress-save-error,progreso-salvo-error
@@ -1874,7 +1874,7 @@ ui-1872,website,sitio web
 ui-1873,week,semana
 ui-1874,Week starting Sunday,Semana de inicio Domingo
 ui-1875,weekly,semanales
-ui-1876,Weekly challenges,Problemas semanales
+ui-1876,Weekly challenges,Desafíos semanales
 ui-1877,Weekly challenges · Monday noon,Desafíos semanales · Lunes mediodía
 ui-1878,Weekly competition,Concurso semanal
 ui-1879,Weekly finalization failed.,La finalización semanal falló.
@@ -1973,3 +1973,30 @@ ui-1971,No passage text is available for this chapter.,No hay texto bíblico dis
 ui-1972,Read {0},Leer {0}
 ui-1973,Section locked,Sección bloqueada
 ui-1974,{0} of {1} stories complete,{0} de {1} historias completadas
+ui-1975,Protect your progress,Protege tu progreso
+ui-1976,Keep your progress if you change devices,Conserva tu progreso si cambias de dispositivo
+ui-1977,"Your guest progress is saved on this device. Link Google from your player profile to restore it on another device.","Tu progreso de invitado se guarda en este dispositivo. Vincula Google desde tu perfil para recuperarlo en otro dispositivo."
+ui-1978,Protect progress,Proteger el progreso
+ui-1979,New here?,¿Eres nuevo?
+ui-1980,"Start with the Daily challenge, then decide whether to add your name and church. A round is five questions, and you can play without creating an account.","Empieza con el desafío diario y luego decide si quieres añadir tu nombre e iglesia. Cada ronda tiene cinco preguntas y puedes jugar sin crear una cuenta."
+ui-1981,Review {1} missed question{2},Repasar {1} pregunta{2}
+ui-1982,A short retry helps the answer stick.,Un breve repaso ayuda a recordar la respuesta.
+ui-1983,Start review,Empezar el repaso
+ui-1984,"Pick up with “{1}.”","Continúa con «{1}»."
+ui-1985,Continue the story you started.,Continúa la historia que empezaste.
+ui-1986,Continue story,Continuar la historia
+ui-1987,Try {1},Prueba {1}
+ui-1988,"You’ve mastered {1}. Take on the next level.",Ya dominas {1}. Enfréntate al siguiente nivel.
+ui-1989,You’re ready to take on the next difficulty.,Ya puedes probar el siguiente nivel de dificultad.
+ui-1990,Try next level,Probar el siguiente nivel
+ui-1991,"Weekly goal: {1}/{2} daily challenge days · {3}-day streak",Meta semanal: {1}/{2} días de desafío diario · racha de {3} días
+ui-1992,Take today’s challenge,Acepta el desafío de hoy
+ui-1993,Five questions make a good next step for your week.,Cinco preguntas son un buen paso para seguir aprendiendo esta semana.
+ui-1994,Play daily challenge,Jugar al desafío diario
+ui-1995,Your next step,Tu siguiente paso
+ui-1996,{1} day{2},{1} día{2}
+ui-1997,Best {1} days,Mejor racha: {1} días
+ui-1998,{1} protection,{1} protección de racha
+ui-1999,Complete a round with a correct answer each day. Reach 7 days to earn protection.,Completa una ronda con al menos una respuesta correcta cada día. Alcanza 7 días para obtener protección de racha.
+ui-2000,{1} days,{1} días
+ui-2001,{1}/10 completed,{1}/10 completados

@@ -62,7 +62,7 @@ export default function LearningGoals() {
       <summary>
         <span className="streak-summary-copy"><span className="learning-eyebrow">Daily habit</span>
           <span className="streak-title">Learning streak</span>
-          <span className="streak-summary-count">{data.streak} day{data.streak === 1 ? "" : "s"}</span>
+          <span className="streak-summary-count">{t("{1} day{2}").replace("{1}", String(data.streak)).replace("{2}", data.streak === 1 ? "" : "s")}</span>
         </span>
         <RetentionArt kind="streak" />
       </summary>
@@ -74,10 +74,10 @@ export default function LearningGoals() {
           </span><small>{day.label}</small>
         </div>)}
       </div>
-      <div className="learning-stats"><span>Best {data.best} days</span><span>{data.shields} protection</span></div>
-      <p className="learning-description">Complete a round with a correct answer each day. Reach 7 days to earn protection.</p>
+      <div className="learning-stats"><span>{t("Best {1} days").replace("{1}", String(data.best))}</span><span>{t("{1} protection").replace("{1}", String(data.shields))}</span></div>
+      <p className="learning-description">{t("Complete a round with a correct answer each day. Reach 7 days to earn protection.")}</p>
       <div className="learning-badges">{[3, 7, 30].map(n =>
-        <span key={n} data-earned={data.best >= n}>{data.best >= n ? "✓" : "○"} {n} days</span>)}</div>
+        <span key={n} data-earned={data.best >= n}>{data.best >= n ? "✓" : "○"} {t("{1} days").replace("{1}", String(n))}</span>)}</div>
       {data.streak > 0 && <ShareProgressButton stats={{ kind: "streak", streak: data.streak, best: data.best }} />}
       <ShareMyProgress />
       </div>
@@ -90,7 +90,7 @@ export default function LearningGoals() {
           <span><span className="learning-eyebrow">This week</span><span className="learning-quest-title">Weekly challenges</span></span>
           <RetentionArt kind="quest" />
         </span>
-        <span className="learning-dropdown-status"><span>{plan.name} · {completed}/10 completed</span></span>
+        <span className="learning-dropdown-status"><span>{plan.name} · {t("{1}/10 completed").replace("{1}", String(completed))}</span></span>
       </summary>
       <p className="learning-description">Progress resets at the start of Monday. Score at least one correct answer for a round to count.</p>
       <div className="learning-quest-list">

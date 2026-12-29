@@ -36,4 +36,4 @@ The Spanish USFM source had two empty verse placeholders. They are filled from t
 
 Untranslated custom questions are left out of Spanish and French game rounds. User and church names remain as entered. Machine-generated copy should be reviewed before it is treated as final editorial translation.
 
-Run `npm run audit:locales` to compare Spanish and French key coverage and find unchanged source strings. The report is a coverage aid only: it cannot judge fluency, biblical accuracy, or theological nuance. A fluent speaker should review flagged strings in context before a locale is described as editorially complete.
+Run `npm run audit:locales` to check every phrase in the interface source against both the locale interface file and the runtime dictionary. Pass a report filename to save the full list of gaps and unchanged strings, for example `npm run audit:locales -- locale-audit.json`. Unchanged strings can be proper names or intentional English; the report cannot judge fluency, biblical accuracy, or theological nuance.

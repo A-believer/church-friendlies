@@ -14,10 +14,12 @@ import { LEVELS, LEVEL_INFO } from "@/lib/questions";
 import { usePlayerLevel } from "@/lib/use-player-level";
 import { weeklyPlan, weeklyValue } from "@/lib/weekly-quests";
 import type { Retention } from "@/lib/learning-retention";
+import { useLanguage } from "@/components/LanguageProvider";
 
 type Recommendation = { title: string; reason: string; href: string; label: string };
 
 export default function HomeNextAction() {
+  const { t } = useLanguage();
   const [story, setStory] = useState<ReturnType<typeof readStoryProgress> | null>(null);
   const [reviews, setReviews] = useState<ReviewRecord[]>([]);
   const [retention, setRetention] = useState<Retention | null>(null);
@@ -72,11 +74,13 @@ export default function HomeNextAction() {
   if (storyToContinue && story) {
     const chapterIndex = story.completed[storyToContinue.id]?.length ?? 0;
     const chapter = storyToContinue.chapters[chapterIndex];
-    recommendation = { title: `Continue ${storyToContinue.title}`, reason: chapter ? `Pick up with “${chapter.title}.”` : "Continue the story you started.",
-      href: chapter ? `/story/book/${librarySlug(storyToContinue.title)}/${chapter.id}` : `/story/book/${librarySlug(storyToContinue.title)}`, label: "Continue story" };
+    recommendation = { title: t("Continue {1}").replace("{1}", t(storyToContinue.title)), reason: chapter
+      ? t("Pick up with “{1}.”").replace("{1}", t(chapter.title)) : t("Continue the story you started."),
+      href: chapter ? `/story/book/${librarySlug(storyToContinue.title)}/${chapter.id}` : `/story/book/${librarySlug(storyToContinue.title)}`, label: t("Continue story") };
   } else {
     const dueCount = reviews.filter(item => item.dueAt <= now).length;
-    if (dueCount) recommendation = { title: `Review ${dueCount} missed question${dueCount === 1 ? "" : "s"}`, reason: "A short retry helps the answer stick.", href: "/review", label: "Start review" };
+    if (dueCount) recommendation = { title: t("Review {1} missed question{2}").replace("{1}", String(dueCount)).replace("{2}", dueCount === 1 ? "" : "s"),
+      reason: t("A short retry helps the answer stick."), href: "/review", label: t("Start review") };
   }
 
   if (!recommendation) {
@@ -85,9 +89,10 @@ export default function HomeNextAction() {
     const next = LEVELS.slice(Math.max(1, highestPlayed + 1)).find(difficulty => DIFFICULTY_UNLOCK[difficulty] <= level);
     if (next) {
       const mastered = highestPlayed >= 0 && (progress[LEVELS[highestPlayed]]?.perfect ?? 0) >= 3;
-      recommendation = { title: `Try ${LEVEL_INFO[next].name}`,
-        reason: mastered ? `You’ve mastered ${LEVEL_INFO[LEVELS[highestPlayed]].name}. Take on the next level.` : "You’re ready to take on the next difficulty.",
-        href: `/solo?level=${next}`, label: "Try next level" };
+      recommendation = { title: t("Try {1}").replace("{1}", t(LEVEL_INFO[next].name)),
+        reason: mastered ? t("You’ve mastered {1}. Take on the next level.").replace("{1}", t(LEVEL_INFO[LEVELS[highestPlayed]].name))
+          : t("You’re ready to take on the next difficulty."),
+        href: `/solo?level=${next}`, label: t("Try next level") };
     }
   }
   let weeklyNote = "";
@@ -96,13 +101,14 @@ export default function HomeNextAction() {
     const dailyQuest = plan.quests.find(q => q.metric === "dailyDays");
     if (dailyQuest) {
       const value = weeklyValue(retention.weeklyLog, dailyQuest.metric);
-      if (value < dailyQuest.goal) weeklyNote = `Weekly goal: ${value}/${dailyQuest.goal} daily challenge days · ${retention.streak}-day streak`;
+      if (value < dailyQuest.goal) weeklyNote = t("Weekly goal: {1}/{2} daily challenge days · {3}-day streak")
+        .replace("{1}", String(value)).replace("{2}", String(dailyQuest.goal)).replace("{3}", String(retention.streak));
     }
   }
-  recommendation ??= { title: "Take today’s challenge", reason: "Five questions make a good next step for your week.", href: "/daily", label: "Play daily challenge" };
+  recommendation ??= { title: t("Take today’s challenge"), reason: t("Five questions make a good next step for your week."), href: "/daily", label: t("Play daily challenge") };
 
-  return <section aria-label="Your next step" className="rounded-3xl bg-gradient-to-br from-indigo-700 to-violet-800 p-5 text-white shadow-md">
-    <p className="text-xs font-extrabold uppercase tracking-wider text-indigo-200">Your next step</p>
+  return <section aria-label={t("Your next step")} className="rounded-3xl bg-gradient-to-br from-indigo-700 to-violet-800 p-5 text-white shadow-md">
+    <p className="text-xs font-extrabold uppercase tracking-wider text-indigo-200">{t("Your next step")}</p>
     <h2 className="mt-1 text-2xl font-black">{recommendation.title}</h2>
     <p className="mt-1 text-sm text-indigo-100">{recommendation.reason}</p>
     {weeklyNote && <p className="mt-2 text-xs font-semibold text-indigo-200">{weeklyNote}</p>}
