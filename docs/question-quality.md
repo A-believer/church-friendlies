@@ -16,6 +16,8 @@ Review every active question against these points:
 
 Run `npm run audit:questions` to report templated prompts, exact duplicates, highly similar prompts, and numeric citations that do not resolve against the local public-domain KJV chapter and verse data. References the script cannot parse are listed separately for manual review. Similarity findings are review hints, not automatic failures. Citation matching does not prove that a reference supports an answer or that its wording is correct.
 
+The full JSON report includes authored explanation coverage and a list of questions that still use the generic passage-reading fallback. Treat that list as an editorial work queue. Explanations must be checked against their cited passage and should not be generated from the answer key alone.
+
 To write the full report to a file, run `node scripts/audit-question-bank.cjs question-audit.json`.
 
 The existing `scripts/audit-nkjv.cjs` can check whether a citation exists and compare explicit fill-in quotations when given an authorized NKJV JSON file. It does not perform semantic review. Keep licensed text and generated review exports outside version control unless the license permits them.

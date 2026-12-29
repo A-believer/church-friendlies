@@ -15,6 +15,9 @@ const questionSeen = new Map();
 const promptPairs = [];
 const unparsedReferences = [];
 const normalized = QUESTIONS.map(q => ({ q, text: normalize(q.question) }));
+const missingExplanations = QUESTIONS.filter(q => !q.explanation?.trim()).map(q => ({
+  id: q.id, difficulty: q.difficulty, question: q.question, reference: q.reference,
+}));
 
 for (const { q, text } of normalized) {
   if (/which bible book contains chapter .* verse .* with these themes or words:/i.test(q.question)) {
@@ -89,11 +92,14 @@ const byDifficulty = Object.fromEntries(LEVELS.map(level => [level, {
 const report = {
   generatedAt: new Date().toISOString(),
   note: "Automated findings are review hints. They do not validate biblical meaning or the correctness of an answer.",
-  totalQuestions: QUESTIONS.length, byDifficulty, unparsedReferences,
+  totalQuestions: QUESTIONS.length,
+  explanationCoverage: { authored: QUESTIONS.length - missingExplanations.length, missing: missingExplanations.length, needsEditorialReview: missingExplanations },
+  byDifficulty, unparsedReferences,
   findings: [...flags, ...promptPairs].sort((a, b) => a.difficulty.localeCompare(b.difficulty) || a.id.localeCompare(b.id)),
 };
 const outputPath = process.argv[2];
 if (outputPath) fs.writeFileSync(outputPath, `${JSON.stringify(report, null, 2)}\n`);
 console.log(JSON.stringify({ totalQuestions: report.totalQuestions, byDifficulty, findingCount: report.findings.length,
   unparsedReferenceCount: unparsedReferences.length,
+  explanationCoverage: { authored: report.explanationCoverage.authored, missing: report.explanationCoverage.missing },
   ...(outputPath ? { outputPath } : {}), findings: report.findings, unparsedReferences }, null, 2));

@@ -470,7 +470,7 @@ export default function BattlePage() {
           setSave("saving");
           finishGame(roundId).then(position => { setRank(position); setSave("saved"); }).catch(() => setSave("error"));
         }} />}
-        <ResultExtras results={myResults} profile={profile} />
+        <ResultExtras results={myResults} profile={profile} roundId={roundId} />
       </div>
     );
   }

@@ -18,6 +18,7 @@
     "lint": "eslint",
     "test:questions": "node scripts/validate-questions.cjs",
     "audit:questions": "node scripts/audit-question-bank.cjs",
+    "audit:locales": "node scripts/audit-locales.cjs",
     "test:game-stats": "node scripts/validate-game-stats.cjs",
     "test:question-bank": "node scripts/validate-question-bank.cjs",
     "test:admin-pagination": "node scripts/validate-admin-pagination.cjs",

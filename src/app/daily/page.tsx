@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import QuizRunner, { type AnswerResult } from "@/components/QuizRunner";
 import AnswerReview from "@/components/AnswerReview";
 import { SaveStatus } from "@/components/AnswerReview";
@@ -13,6 +13,7 @@ import { useProfile } from "@/lib/profile";
 import { finishGame } from "@/lib/leaderboard";
 import { savePlayerProfile } from "@/lib/player-profile";
 import { firebaseConfigured } from "@/lib/firebase";
+import { recordRoundForProgressReminder } from "@/lib/progress-reminder";
 
 export default function DailyPage() {
   const { profile, setProfile, loaded } = useProfile();
@@ -22,6 +23,7 @@ export default function DailyPage() {
   const [roundId, setRoundId] = useState("");
   const [save, setSave] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [rank, setRank] = useState<number | null>(null);
+  useEffect(() => { if (results && roundId) recordRoundForProgressReminder(roundId); }, [results, roundId]);
   const saveRound = useCallback(async (id: string, selectedProfile = profile ?? undefined) => {
     setSave("saving");
     try { setRank(await finishGame(id, selectedProfile)); setSave("saved"); }

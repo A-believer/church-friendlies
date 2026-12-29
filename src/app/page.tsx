@@ -20,8 +20,11 @@ import { useProfile, type Profile } from "@/lib/profile";
 import { ensureSignedIn, firebaseConfigured } from "@/lib/firebase";
 import { savePlayerProfile } from "@/lib/player-profile";
 import { customDenomination, resolveDenomination } from "@/lib/denominations";
+import GuestProgressReminder from "@/components/GuestProgressReminder";
+import { useLanguage } from "@/components/LanguageProvider";
 
 export default function Home() {
+  const { t } = useLanguage();
   const router = useRouter();
   const { profile, setProfile, loaded } = useProfile();
   const [editing, setEditing] = useState(false);
@@ -109,6 +112,7 @@ export default function Home() {
           onCancel={() => { setEditing(false); clearInvite(); }} />
       )}
       {!editing && <HomeNextAction />}
+      {!editing && profile && <GuestProgressReminder />}
       {denomNotice && <p className="denomination-change-notice" role="status">{denomNotice}</p>}
       {denomError && <p className="denomination-change-notice error" role="alert">{denomError}</p>}
       {!profile && !editing ? <section id="game-modes" aria-labelledby="game-heading" className="home-games">
@@ -116,6 +120,9 @@ export default function Home() {
           <h2 id="game-heading">Try a round first</h2>
           <p className="text-sm text-slate-600">Play solo or take today’s challenge as a guest. You can add your name and church after your round.</p>
         </div>
+        <p className="rounded-2xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-950">
+          <strong>{t("New here?")}</strong> {t("Start with the Daily challenge, then decide whether to add your name and church. A round is five questions, and you can play without creating an account.")}
+        </p>
         <div className="home-game-grid">
           <ModeCard href="/daily" icon="daily" title="Daily challenge" description="Play today’s five questions." />
           <ModeCard href="/solo" icon="book" title="Solo Walk" description="Practice at your own pace." />

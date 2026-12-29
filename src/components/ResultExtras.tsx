@@ -9,14 +9,16 @@ import Link from "next/link";
 import { ensureSignedIn } from "@/lib/firebase";
 import { gameRequest } from "@/lib/game-client";
 import { addLocalQuestionMisses, mergeQuestionReviews, writeMergedQuestionReviews, type ReviewRecord } from "@/lib/question-review-client";
+import { recordRoundForProgressReminder } from "@/lib/progress-reminder";
 
-export default function ResultExtras({ results, profile }: { results: AnswerResult[]; profile: Profile }) {
+export default function ResultExtras({ results, profile, roundId }: { results: AnswerResult[]; profile: Profile; roundId?: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
+    if (roundId) recordRoundForProgressReminder(roundId);
     if (profile.denomKey !== "unaffiliated" || localStorage.getItem("churchfriendlies.discoveryShown")) return;
     dialog.current?.showModal();
     localStorage.setItem("churchfriendlies.discoveryShown", "yes");
-  }, [profile.denomKey]);
+  }, [profile.denomKey, roundId]);
   return (
     <>
       <details className="rounded-2xl bg-white ring-1 ring-slate-200">

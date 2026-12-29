@@ -110,7 +110,7 @@ export default function SoloPage() {
           setSave("saving");
           finishGame(roundId, profile ?? undefined).then(position => { setRank(position); setSave("saved"); }).catch(() => setSave("error"));
         }} />}
-        <ResultExtras results={results} profile={profile ?? { denomKey: "guest", denomName: "Guest", denomAbbr: "GUEST", country: "Unknown" }} />
+        <ResultExtras results={results} profile={profile ?? { denomKey: "guest", denomName: "Guest", denomAbbr: "GUEST", country: "Unknown" }} roundId={roundId} />
       </div>
     );
   }

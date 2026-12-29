@@ -24,11 +24,12 @@ export function openResume() { window.location.assign("/account?mode=resume"); }
 export function PlayerCard({ profile, onEdit }: { profile: Profile; onEdit: () => void }) {
   const reduced = useReducedMotion();
   const menu = useRef<HTMLDetailsElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [xp, setXp] = useState(0);
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    const closeOutside = (event: PointerEvent) => { if (!menu.current?.contains(event.target as Node)) menu.current?.removeAttribute("open"); };
-    const closeOnBlur = (event: FocusEvent) => { if (!menu.current?.contains(event.relatedTarget as Node | null)) menu.current?.removeAttribute("open"); };
+    const closeOutside = (event: PointerEvent) => { if (!menu.current?.contains(event.target as Node)) { menu.current?.removeAttribute("open"); setMenuOpen(false); } };
+    const closeOnBlur = (event: FocusEvent) => { if (!menu.current?.contains(event.relatedTarget as Node | null)) { menu.current?.removeAttribute("open"); setMenuOpen(false); } };
     document.addEventListener("pointerdown", closeOutside);
     menu.current?.addEventListener("focusout", closeOnBlur);
     return () => { document.removeEventListener("pointerdown", closeOutside); menu.current?.removeEventListener("focusout", closeOnBlur); };
@@ -50,19 +51,21 @@ export function PlayerCard({ profile, onEdit }: { profile: Profile; onEdit: () =
   const p = xpProgress(xp);
   function select(action: () => void) {
     if (menu.current) menu.current.open = false;
+    setMenuOpen(false);
     action();
+  }
+  function toggleMenu() {
+    const next = !menuOpen;
+    if (menu.current) menu.current.open = next;
+    setMenuOpen(next);
   }
   return <header className="home-header">
     <div className="home-brand"><BrandMark size={30} /><h1>Church Friendlies</h1><DonateButton /></div>
     <div className="home-player">
       <div className="player-badge" aria-hidden>✦</div>
       <div className="player-details">
-      <div className="player-heading"><button className="player-name" onClick={() => {
-        if (menu.current) menu.current.open = !menu.current.open;
-      }}>{profile.displayName || "Player"}</button><span>{profile.denomAbbr}</span></div>
-      <button className="player-xp-button" aria-label="Open XP and profile menu" onClick={() => {
-        if (menu.current) menu.current.open = !menu.current.open;
-      }}><span className="xp-track" role="progressbar" aria-label="Level progress" aria-valuemin={0}
+      <div className="player-heading"><button className="player-name" aria-expanded={menuOpen} aria-controls="player-menu-items" onClick={toggleMenu}>{profile.displayName || "Player"}</button><span>{profile.denomAbbr}</span></div>
+      <button className="player-xp-button" aria-label="Open XP and profile menu" aria-expanded={menuOpen} aria-controls="player-menu-items" onClick={toggleMenu}><span className="xp-track" role="progressbar" aria-label="Level progress" aria-valuemin={0}
         aria-valuemax={100} aria-valuenow={Math.round(p.fraction * 100)}>
         <motion.span key={p.level} initial={reduced ? false : { width: "0%" }}
           animate={{ width: (p.fraction * 100) + "%" }} transition={{ duration: reduced ? 0 : .9, ease: "easeOut" }} />
@@ -70,9 +73,9 @@ export function PlayerCard({ profile, onEdit }: { profile: Profile; onEdit: () =
       <small>{ready ? p.xp.toLocaleString() + " XP" + (p.maxed ? " · Max level" : "") : "XP syncing"}</small>
       </button>
       </div>
-      <details ref={menu} className="player-menu">
-        <summary aria-label={"Level " + p.level + " and player menu"}>Level {p.level}</summary>
-        <div className="player-menu-items">
+      <details ref={menu} className="player-menu" onToggle={event => setMenuOpen(event.currentTarget.open)}>
+        <summary aria-label={"Level " + p.level + " and player menu"} aria-expanded={menuOpen}>Level {p.level}</summary>
+        <div id="player-menu-items" className="player-menu-items">
           <button onClick={() => select(openAccount)}>Player profile</button>
           <button onClick={() => select(onEdit)}>Change denomination</button>
           {firebaseConfigured && <button onClick={() => select(openReferrals)}>Share ID & earn XP</button>}
@@ -249,10 +252,10 @@ export default function AccountCenter() {
     <button className="account-button" onClick={() => { dismissNotice(); openAccount(); }}>Player profile</button>
     <button className="account-button" onClick={dismissNotice} aria-label="Dismiss profile notice">×</button>
   </div>}
-  <dialog ref={dialog} className={`account-dialog${pageMode ? " account-page-panel" : ""}`} open={pageMode || undefined} onClose={() => { setEnteredKey(""); setShowKey(false); }}
+  <dialog ref={dialog} aria-labelledby="player-profile-title" className={`account-dialog${pageMode ? " account-page-panel" : ""}`} open={pageMode || undefined} onClose={() => { setEnteredKey(""); setShowKey(false); }}
     onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }}>
     <div className="grid gap-4">
-      <div className="flex items-center justify-between gap-3"><div><p className="admin-eyebrow">Account & progress</p><h1 className="text-xl font-black">Player profile</h1></div>
+      <div className="flex items-center justify-between gap-3"><div><p className="admin-eyebrow">Account & progress</p><h1 id="player-profile-title" className="text-xl font-black">Player profile</h1></div>
         {pageMode ? <a className="account-button" href="/">Back to game</a> : <button className="account-button" onClick={() => dialog.current?.close()} aria-label="Close profile">✕</button>}</div>
       {firebaseConfigured && !resume && <p className="text-sm">Your progress is saved automatically on this device. Link Google to restore it easily on another device; the profile ID and recovery key are an optional backup.</p>}
       {firebaseConfigured && resume ? <form className="grid gap-2" onSubmit={e => { e.preventDefault(); void resumeAccount(); }}>
